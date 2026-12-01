@@ -1,0 +1,324 @@
+{
+  "slug": "2026-12-01-spacex-starmind-orbital-ai",
+  "date": "2026-12-01",
+  "topic": "미국 FCC, 스페이스X 'AI 데이터센터 위성 100만 기(스타마인드)' 승인",
+  "category": "AI 뉴스",
+  "accent": "#00c2ff",
+  "accent2": "#7c5cff",
+  "badge": "오늘의 AI 뉴스",
+  "channel_label": "AI 뉴스 30초",
+  "why_selected": "'위성 100만 기'라는 숫자와 'AI 컴퓨터가 우주로'라는 의외성이 첫 2초 훅에 가장 강하고, 11월 25일 FCC 승인이라 이번 주 시의성이 있다. 메타AI·제미나이 둘 다 '궤도 AI 데이터센터'(스페이스X·구글-블루오리진)를 화제로 꼽았고, 우주 쓰레기·밤하늘 논란으로 찬반 댓글이 붙기 좋다.",
+  "title": "위성 100만 개가 전부 AI 컴퓨터? 미국이 승인했다",
+  "hook": "위성 100만 개가 전부 AI 컴퓨터라면? 이게 진짜 승인됐어요.",
+  "scenes": [
+    {
+      "narration": "위성 100만 개가 전부 AI 컴퓨터라면? 이게 진짜 승인됐어요.",
+      "onscreen": "AI 위성 100만",
+      "visual": "지구 궤도를 감싸는 위성 점들과 큰 숫자 100만",
+      "keyword": "100만",
+      "motif": "hook",
+      "big": "100만"
+    },
+    {
+      "narration": "미국 FCC가 사상 처음으로 우주 데이터센터 위성 100만 기를 허가했어요.",
+      "onscreen": "미국 최초 우주 승인",
+      "visual": "회전하는 링 가운데 승인 도장",
+      "keyword": "최초",
+      "motif": "ring",
+      "big": "승인",
+      "source_label": "USA TODAY · 2026.11.25"
+    },
+    {
+      "narration": "지상 데이터센터는 전기와 땅, 냉각이 너무 많이 들거든요.",
+      "onscreen": "전기·땅·냉각 한계",
+      "visual": "열기처럼 출렁이는 파형",
+      "keyword": "냉각",
+      "motif": "wave",
+      "big": "열"
+    },
+    {
+      "narration": "그래서 위성끼리 빛으로 연결해 우주에서 바로 계산하는 거예요.",
+      "onscreen": "우주에서 AI 계산",
+      "visual": "위성 노드들이 빛의 선으로 연결되는 네트워크",
+      "keyword": "우주",
+      "motif": "nodes",
+      "big": "빛"
+    },
+    {
+      "narration": "머스크는 2027년 말 시연, 이르면 2028년 배치를 예고했어요.",
+      "onscreen": "2028년 배치 목표",
+      "visual": "2027→2028 막대가 차오르는 타임라인",
+      "keyword": "2028년",
+      "motif": "bars",
+      "big": "2028"
+    },
+    {
+      "narration": "우주 데이터센터, 찬성인가요 반대인가요? 댓글 남기고 구독해 주세요!",
+      "onscreen": "찬성? 반대? 댓글!",
+      "visual": "구독 버튼 클릭 모션",
+      "keyword": "댓글",
+      "motif": "subscribe"
+    }
+  ],
+  "cta": "우주 데이터센터, 찬성인가요 반대인가요? 댓글 남기고 구독해 주세요!",
+  "description": "미국 FCC가 스페이스X의 우주 데이터센터 위성군 '스타마인드' 최대 100만 기 배치를 사상 처음으로 승인했어요.\n지상의 전기·냉각 한계를 넘으려는 시도, 머스크는 2027년 말 시연·이르면 2028년 배치를 예고했어요.\n출처: USA TODAY (2026.11.25)",
+  "hashtags": [
+    "#shorts",
+    "#스페이스X",
+    "#우주데이터센터",
+    "#AI뉴스"
+  ],
+  "sources": [
+    {
+      "title": "FCC approves SpaceX plan for 1 million data center satellites in space - USA TODAY",
+      "url": "https://www.usatoday.com/story/tech/space/2026/11/25/fcc-approves-spacex-data-center-satellites/92959168007/"
+    }
+  ],
+  "research": {
+    "topic_from": [
+      "gemini",
+      "meta_ai"
+    ],
+    "script_from": "gemini",
+    "files": [
+      "research/meta_raw.md",
+      "research/gemini_raw.md",
+      "research/gemini_script.md",
+      "research/factcheck.md"
+    ],
+    "shorts_trends": [
+      "훅: 첫 2~3초 안에 결론·숫자로 호기심 자극",
+      "자막: 하단·우측 UI를 피한 중앙 안전 영역, 굵은 핵심 자막",
+      "컷: 1.5~3초 단위 빠른 전환",
+      "끝맺음: 반전·루프형 클로징 + 댓글 질문",
+      "해시태그: 핵심 3~5개"
+    ]
+  },
+  "candidates": {
+    "A": "images/candA.png",
+    "B": "images/candB.png",
+    "chosen": "B",
+    "reason": "B는 워터마크 없고 해상도(941×1672)·9:16 비율이 맞으며 위성 격자가 촘촘해 '100만 기' 느낌이 강함 (A는 오른쪽 아래 제미나이 워터마크).",
+    "used_in": [
+      "scene1",
+      "scene4"
+    ]
+  },
+  "notes": [
+    "영상 클립 토큰 없음 → 자체 모션그래픽",
+    "제미나이 대본 수정: '띄워요'→'허가했어요'(아직 발사 전), 장면 2·5 49자→38자 내외로 줄임",
+    "배경 이미지: 제미나이(A)·ChatGPT(B) 같은 프롬프트로 2안 → B 채택, 1·4장면에 사용",
+    "스틸 확인은 TTS를 한 번만 만들고 장면별로 뽑음 (--still 반복 호출 시 edge-tts 재호출로 멈춤)"
+  ],
+  "tts_rate": 14,
+  "render": {
+    "duration": 30.0,
+    "fps": 30,
+    "size": "1080x1920",
+    "voice": "ko-KR-SunHiNeural",
+    "timeline": [
+      {
+        "speech_start": 0.2,
+        "speech_end": 4.793,
+        "start": 0.0,
+        "end": 4.948
+      },
+      {
+        "speech_start": 5.103,
+        "speech_end": 9.553,
+        "start": 4.948,
+        "end": 9.708
+      },
+      {
+        "speech_start": 9.863,
+        "speech_end": 13.803,
+        "start": 9.708,
+        "end": 13.959
+      },
+      {
+        "speech_start": 14.114,
+        "speech_end": 17.667,
+        "start": 13.959,
+        "end": 17.823
+      },
+      {
+        "speech_start": 17.978,
+        "speech_end": 22.851,
+        "start": 17.823,
+        "end": 23.006
+      },
+      {
+        "speech_start": 23.161,
+        "speech_end": 28.4,
+        "start": 23.006,
+        "end": 30.0
+      }
+    ],
+    "captions": [
+      {
+        "start": 0.2,
+        "end": 1.037,
+        "text": "위성 100만 개가",
+        "scene": 0
+      },
+      {
+        "start": 1.037,
+        "end": 3.246,
+        "text": "전부 AI 컴퓨터라면?",
+        "scene": 0
+      },
+      {
+        "start": 3.246,
+        "end": 4.737,
+        "text": "이게 진짜 승인됐어요",
+        "scene": 0
+      },
+      {
+        "start": 5.103,
+        "end": 6.945,
+        "text": "미국 FCC가 사상 처음으로",
+        "scene": 1
+      },
+      {
+        "start": 6.945,
+        "end": 8.513,
+        "text": "우주 데이터센터 위성 100만",
+        "scene": 1
+      },
+      {
+        "start": 8.513,
+        "end": 9.511,
+        "text": "기를 허가했어요",
+        "scene": 1
+      },
+      {
+        "start": 9.863,
+        "end": 12.088,
+        "text": "지상 데이터센터는 전기와 땅",
+        "scene": 2
+      },
+      {
+        "start": 12.088,
+        "end": 13.744,
+        "text": "냉각이 너무 많이 들거든요",
+        "scene": 2
+      },
+      {
+        "start": 14.114,
+        "end": 15.777,
+        "text": "그래서 위성끼리 빛으로 연결해",
+        "scene": 3
+      },
+      {
+        "start": 15.777,
+        "end": 17.63,
+        "text": "우주에서 바로 계산하는 거예요",
+        "scene": 3
+      },
+      {
+        "start": 17.978,
+        "end": 20.212,
+        "text": "머스크는 2027년 말 시연",
+        "scene": 4
+      },
+      {
+        "start": 20.212,
+        "end": 21.593,
+        "text": "이르면 2028년",
+        "scene": 4
+      },
+      {
+        "start": 21.593,
+        "end": 22.81,
+        "text": "배치를 예고했어요",
+        "scene": 4
+      },
+      {
+        "start": 23.161,
+        "end": 24.416,
+        "text": "우주 데이터센터",
+        "scene": 5
+      },
+      {
+        "start": 24.416,
+        "end": 26.712,
+        "text": "찬성인가요 반대인가요?",
+        "scene": 5
+      },
+      {
+        "start": 26.712,
+        "end": 28.935000000000002,
+        "text": "댓글 남기고 구독해 주세요!",
+        "scene": 5
+      }
+    ],
+    "motifs": [
+      "hook",
+      "ring",
+      "wave",
+      "nodes",
+      "bars",
+      "subscribe"
+    ],
+    "visual_mode": "images+motion"
+  },
+  "files": {
+    "video": "final.mp4",
+    "thumb": "thumb.jpg",
+    "srt": "captions.srt",
+    "audio": "audio.wav"
+  },
+  "review": [
+    {
+      "item": "훅",
+      "score": 4,
+      "why": "첫 2초 '위성 100만 개가 전부 AI 컴퓨터라면?' — 숫자+의외성. 화면 큰 글자도 한 줄로 고침"
+    },
+    {
+      "item": "정확성",
+      "score": 5,
+      "why": "100만 기·11/25 승인·미국 최초·빛 통신·2027 말 시연/2028 배치 모두 USA TODAY 원문 확인. '띄워요'는 '허가'로 수정"
+    },
+    {
+      "item": "메시지 하나",
+      "score": 5,
+      "why": "'AI 데이터센터가 우주로 간다' 하나. 경쟁사·우주쓰레기 곁가지는 뺌"
+    },
+    {
+      "item": "화면",
+      "score": 4,
+      "why": "6장면 스틸 확인: 1장면 '기?' 줄바꿈 고침, 나머지 겹침·잘림 없음. 3장면 wave 모티프의 '지금 말하는 중' 라벨은 주제와 약간 어긋남"
+    },
+    {
+      "item": "길이",
+      "score": 5,
+      "why": "30.0초, 1080×1920·30fps, 219자, tts_rate 14 (25 이하)"
+    }
+  ],
+  "uploads": {
+    "youtube": {
+      "status": "uploaded",
+      "url": "https://youtube.com/shorts/Ev6zVvbcVcY",
+      "at": "2026-12-01 09:31",
+      "privacy": "public"
+    },
+    "tiktok": {
+      "status": "login_needed",
+      "url": "",
+      "at": "2026-12-01 09:31",
+      "privacy": ""
+    },
+    "instagram": {
+      "status": "uploaded",
+      "url": "https://www.instagram.com/reel/DgYsK6DByfy/",
+      "at": "2026-12-01 09:31",
+      "privacy": "public"
+    },
+    "facebook": {
+      "status": "uploaded",
+      "url": "https://www.facebook.com/reel/29266671202984352/",
+      "at": "2026-12-01 09:31",
+      "privacy": "public"
+    }
+  }
+}

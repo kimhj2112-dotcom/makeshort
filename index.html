@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>makeshort · 쇼츠 제작 작업실</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="rec"></span>makeshort</a>
+    <nav><a href="#shorts">완성된 쇼츠</a><a href="docs/SCRIPT_RULES.md" target="_blank">제작 규칙</a></nav>
+  </header>
+
+  <section class="hero">
+    <div class="glow" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">메타AI · 제미나이 → Claude → 모션그래픽 → 유튜브 · 틱톡 · 인스타 · 페이스북</span>
+        <h1>오늘 뜬 AI 뉴스를<br><span class="hl">한 번의 클릭</span>으로 30초 쇼츠로.</h1>
+        <p class="lead">쇼츠 만들기를 누르면 Paseo로 Claude가 실행돼 메타AI·제미나이에게 최신 AI 뉴스와 인기 상승 주제를 받고, 제미나이로 대본과 쇼츠 트렌드를 받아 사실을 확인한 뒤, 영상 토큰이 없으면 자체 모션그래픽으로 30초 세로 영상을 만듭니다.</p>
+        <div class="make">
+          <input id="topic" placeholder="주제 힌트 (비우면 오늘 뜨는 AI 뉴스에서 자동 선정)" maxlength="200">
+          <button id="btnMake" class="btn-make">🎬 쇼츠 만들기</button>
+        </div>
+        <div class="variant" id="variant" aria-live="polite">
+          <div class="v-head"><b>🧬 이번 생성 버전 <span id="vNum">v–</span></b>
+            <button type="button" class="btn v-roll" id="btnRoll" title="고정하지 않은 항목을 다시 뽑아요">🎲 다시 뽑기</button></div>
+          <div class="v-grid" id="vGrid"></div>
+          <div class="hint">매번 최근 쇼츠와 겹치지 않게 <b>주제 형식 · 모션그래픽 · 음악 · 목소리(일레븐랩스) · AI 재료</b>를 바꿔요. 항목을 골라 고정할 수도 있어요.</div>
+        </div>
+        <div class="hint" id="makeHint" style="margin-top:8px">Paseo 연결 확인 중…</div>
+        <ol class="pipeline" id="pipeline">
+          <li style="--i:0" data-s="topic"><b>①</b>주제 (메타AI·제미나이)</li>
+          <li style="--i:1" data-s="scripting"><b>②</b>대본·사실 확인</li>
+          <li style="--i:2" data-s="visuals"><b>③</b>영상 재료</li>
+          <li style="--i:3" data-s="voice"><b>④</b>내레이션·자막</li>
+          <li style="--i:4" data-s="rendering"><b>⑤</b>모션그래픽 렌더</li>
+          <li style="--i:5" data-s="reviewing"><b>⑥</b>평가·등록</li>
+          <li style="--i:6" data-s="uploading"><b>⑦</b>올리기</li>
+        </ol>
+        <div class="jobs" id="jobs"></div>
+      </div>
+      <div class="phone" id="heroPhone"><div class="ph">아직 만든 쇼츠가 없어요</div></div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section class="block" id="shorts">
+      <div class="sec-head"><h2>완성된 쇼츠</h2><span id="count"></span></div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <footer>makeshort · 로컬 작업실 — 영상 파일은 이 PC에만 있고, 올리기는 버튼을 눌렀을 때만 합니다</footer>
+  <div class="toast" id="toast"></div>
+  <script src="assets/common.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

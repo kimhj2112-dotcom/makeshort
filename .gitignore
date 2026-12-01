@@ -1,0 +1,11 @@
+data/
+__pycache__/
+*.tmp
+shorts/*/_tmp/
+shorts/*/*.wav
+shorts/*/*.mp4
+shorts/*/still.png
+shorts/*/stills/
+shorts/*/clips/
+shorts/*/music/
+shorts/*/*.mp3

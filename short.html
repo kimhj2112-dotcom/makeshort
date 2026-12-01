@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>makeshort</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="rec"></span>makeshort</a>
+    <nav><a href="./#shorts">← 쇼츠 목록</a></nav>
+  </header>
+
+  <main class="wrap">
+    <div class="detail">
+      <div class="phone" id="phone"></div>
+      <div>
+        <div id="head" class="reveal"></div>
+
+        <div class="panel reveal" style="--d:1">
+          <h4>📤 올리기 — 유튜브 · 틱톡 · 인스타그램 · 페이스북</h4>
+          <div class="linkbox">
+            <label for="linkIn">📎 업로드 주소 붙여넣기 — 주소를 넣으면 어느 플랫폼인지 알아서 맞춰 저장해요</label>
+            <div class="linkrow">
+              <input id="linkIn" type="url" inputmode="url" placeholder="예: https://studio.youtube.com/channel/UC…/videos/upload  ·  https://www.facebook.com/내페이지/reels …">
+              <button class="btn primary" id="btnLink">저장</button>
+            </div>
+          </div>
+          <div class="plats" id="plats"></div>
+          <div class="upload-row">
+            <label class="hint">유튜브 공개 범위
+              <select id="privacy">
+                <option value="private">비공개 (먼저 확인)</option>
+                <option value="unlisted">일부 공개</option>
+                <option value="public">공개</option>
+              </select>
+            </label>
+            <button class="btn primary" id="btnUpload">🚀 고른 곳에 올리기 (에이전트)</button>
+            <a class="btn" id="dl" download>⬇️ mp4 내려받기</a>
+            <a class="btn" id="dlSrt" download>💬 자막 srt</a>
+          </div>
+          <div class="hint" style="margin-top:8px">「올리기」는 Paseo에서 Claude가 ego 브라우저(로그인된 계정)로 직접 올립니다. 로그인이 필요하면 멈추고 알려 드려요. 손으로 올리려면 문구를 복사하고 업로드 페이지 열기를 누르세요.</div>
+        </div>
+
+        <div class="panel reveal" style="--d:2">
+          <h4>🎞 장면 (누르면 그 장면으로 이동)</h4>
+          <div class="scenes" id="scenes"></div>
+          <div class="upload-row"><button class="btn" id="btnRender">🔁 이 PC에서 다시 렌더</button><span class="hint">short.json 을 고친 뒤 누르면 2~3분 뒤 새 영상이 됩니다</span></div>
+        </div>
+
+        <div class="panel reveal" style="--d:3" id="infoPanel"></div>
+      </div>
+    </div>
+  </main>
+  <footer>makeshort</footer>
+  <div class="toast" id="toast"></div>
+  <script src="assets/common.js"></script>
+  <script src="assets/short.js"></script>
+</body>
+</html>

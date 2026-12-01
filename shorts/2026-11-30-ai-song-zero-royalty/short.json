@@ -1,0 +1,291 @@
+{
+  "slug": "2026-11-30-ai-song-zero-royalty",
+  "date": "2026-11-30",
+  "topic": "멜론 1위 차지한 AI 발라드곡, 저작권료 0원 논란",
+  "category": "AI 뉴스",
+  "accent": "#ff3d6e",
+  "accent2": "#7c5cff",
+  "badge": "오늘의 AI 뉴스",
+  "channel_label": "AI 뉴스 30초",
+  "why_selected": "음원 차트 1위와 저작권료 0원이라는 숫자 대비가 첫 2초 훅에 가장 강하고, 11월 30일 음저협 공청회와 맞물려 시의성과 댓글 참여(찬반)가 높다. 메타AI 추천(AI 콘텐츠 에이전트)은 다음 편 후보로 남김.",
+  "title": "멜론 1위 AI 노래, 저작권료가 0원인 이유",
+  "hook": "멜론 차트 1위를 찍은 AI 노래, 저작권료는 0원이라는 사실 아시나요?",
+  "scenes": [
+    {
+      "narration": "멜론 차트 1위를 찍은 AI 노래, 저작권료는 0원이라는 사실 아시나요?",
+      "onscreen": "멜론 1위 AI곡 0원?",
+      "visual": "1위 트로피와 0원 숫자가 크게 줌인",
+      "keyword": "0원",
+      "motif": "hook",
+      "big": "0원"
+    },
+    {
+      "narration": "AI 뮤지션 머무르의 발라드곡이 실제 멜론 톱100 정상을 차지했어요.",
+      "onscreen": "AI 뮤지션 차트 1위",
+      "visual": "차트 순위가 1위까지 급상승하는 그래프",
+      "keyword": "1위",
+      "motif": "bars",
+      "big": "1위"
+    },
+    {
+      "narration": "하지만 현행 규정상 AI를 활용한 음원은 저작권 등록 자체가 막혀 있어요.",
+      "onscreen": "AI 음원 저작권 등록 차단",
+      "visual": "AI 노드 네트워크 위 차단 표시",
+      "keyword": "차단",
+      "motif": "nodes"
+    },
+    {
+      "narration": "대신 저작권료는 한 푼도 못 받아도 음원 유통 수익은 따로 정산받죠.",
+      "onscreen": "유통 수익은 따로 정산",
+      "visual": "회전하는 링 가운데 정산 표시",
+      "keyword": "유통 수익",
+      "motif": "ring",
+      "big": "정산"
+    },
+    {
+      "narration": "바로 오늘 음저협이 AI 음악 기준 공청회를 열면서 논란이 뜨거워졌어요.",
+      "onscreen": "오늘 AI 음악 공청회",
+      "visual": "찬반 말풍선이 오가는 채팅 화면",
+      "keyword": "공청회",
+      "motif": "chat"
+    },
+    {
+      "narration": "AI 창작물 저작권, 여러분 생각은 어떠신가요? 구독하고 소식 받아보세요!",
+      "onscreen": "여러분 생각은? 댓글로!",
+      "visual": "구독 버튼 클릭 모션",
+      "keyword": "댓글",
+      "motif": "subscribe"
+    }
+  ],
+  "cta": "AI 창작물 저작권, 여러분 생각은 어떠신가요? 구독하고 소식 받아보세요!",
+  "description": "AI 뮤지션 '머무르'의 발라드곡이 멜론 톱100 1위를 달성했지만, 현행 규정상 저작권료는 0원입니다.\n음저협 공청회까지 열린 AI 음악 저작권 논란의 핵심과 실제 수익 구조를 30초 만에 정리해 드려요.",
+  "hashtags": [
+    "#shorts",
+    "#AI음악",
+    "#멜론1위",
+    "#AI저작권",
+    "#AI뉴스"
+  ],
+  "sources": [
+    {
+      "title": "'AI 곡'이 멜론 1위, '대박' 날 줄 알았는데…저작권료 0원, 그럼 수익은? - 헤럴드경제",
+      "url": "https://biz.heraldcorp.com/article/10950968"
+    }
+  ],
+  "research": {
+    "topic_from": [
+      "gemini",
+      "meta_ai"
+    ],
+    "script_from": "gemini",
+    "files": [
+      "research/gemini_raw.md",
+      "research/meta_raw.md"
+    ],
+    "shorts_trends": [
+      "훅: 첫 2~3초 안에 반전 수치·통계를 던지는 호기심형, 마지막을 첫 장면에 잇는 루프형",
+      "자막: 무음 시청 60% 이상 → 화면 중앙에 큰 키워드 강조 텍스트",
+      "컷: 2~3초마다 화면 전환, 25~35초로 압축",
+      "끝맺음: 고유 해석 + 댓글 토론·구독 유도",
+      "해시태그: #shorts 포함 3~5개"
+    ]
+  },
+  "candidates": {
+    "note": "영상 클립 토큰(힉스필드 유료·Veo) 없이 자체 모션그래픽으로 제작",
+    "chosen": "motion"
+  },
+  "notes": [],
+  "tts_rate": 17,
+  "render": {
+    "duration": 30.0,
+    "fps": 30,
+    "size": "1080x1920",
+    "voice": "ko-KR-SunHiNeural",
+    "timeline": [
+      {
+        "speech_start": 0.2,
+        "speech_end": 4.523,
+        "start": 0.0,
+        "end": 4.657
+      },
+      {
+        "speech_start": 4.791,
+        "speech_end": 9.043,
+        "start": 4.657,
+        "end": 9.177
+      },
+      {
+        "speech_start": 9.311,
+        "speech_end": 13.725,
+        "start": 9.177,
+        "end": 13.859
+      },
+      {
+        "speech_start": 13.993,
+        "speech_end": 17.984,
+        "start": 13.859,
+        "end": 18.118
+      },
+      {
+        "speech_start": 18.252,
+        "speech_end": 22.668,
+        "start": 18.118,
+        "end": 22.802
+      },
+      {
+        "speech_start": 22.936,
+        "speech_end": 28.4,
+        "start": 22.802,
+        "end": 30.0
+      }
+    ],
+    "captions": [
+      {
+        "start": 0.2,
+        "end": 2.344,
+        "text": "멜론 차트 1위를 찍은 AI 노래",
+        "scene": 0
+      },
+      {
+        "start": 2.344,
+        "end": 3.562,
+        "text": "저작권료는 0원이라는",
+        "scene": 0
+      },
+      {
+        "start": 3.562,
+        "end": 4.47,
+        "text": "사실 아시나요?",
+        "scene": 0
+      },
+      {
+        "start": 4.791,
+        "end": 6.652,
+        "text": "AI 뮤지션 머무르의 발라드곡이",
+        "scene": 1
+      },
+      {
+        "start": 6.652,
+        "end": 7.784,
+        "text": "실제 멜론 톱 100",
+        "scene": 1
+      },
+      {
+        "start": 7.784,
+        "end": 8.992,
+        "text": "정상을 차지했어요",
+        "scene": 1
+      },
+      {
+        "start": 9.311,
+        "end": 10.819,
+        "text": "하지만 현행 규정상 AI를",
+        "scene": 2
+      },
+      {
+        "start": 10.819,
+        "end": 12.187,
+        "text": "활용한 음원은 저작권",
+        "scene": 2
+      },
+      {
+        "start": 12.187,
+        "end": 13.682,
+        "text": "등록 자체가 막혀 있어요",
+        "scene": 2
+      },
+      {
+        "start": 13.993,
+        "end": 15.966,
+        "text": "대신 저작권료는 한 푼도 못 받아도",
+        "scene": 3
+      },
+      {
+        "start": 15.966,
+        "end": 17.932,
+        "text": "음원 유통 수익은 따로 정산받죠",
+        "scene": 3
+      },
+      {
+        "start": 18.252,
+        "end": 19.834,
+        "text": "바로 오늘 음저협이 AI",
+        "scene": 4
+      },
+      {
+        "start": 19.834,
+        "end": 21.362,
+        "text": "음악 기준 공청회를 열면서",
+        "scene": 4
+      },
+      {
+        "start": 21.362,
+        "end": 22.623,
+        "text": "논란이 뜨거워졌어요",
+        "scene": 4
+      },
+      {
+        "start": 22.936,
+        "end": 24.568,
+        "text": "AI 창작물 저작권",
+        "scene": 5
+      },
+      {
+        "start": 24.568,
+        "end": 26.847,
+        "text": "여러분 생각은 어떠신가요?",
+        "scene": 5
+      },
+      {
+        "start": 26.847,
+        "end": 28.932000000000002,
+        "text": "구독하고 소식 받아보세요!",
+        "scene": 5
+      }
+    ],
+    "motifs": [
+      "hook",
+      "bars",
+      "nodes",
+      "ring",
+      "chat",
+      "subscribe"
+    ],
+    "visual_mode": "motion"
+  },
+  "files": {
+    "video": "final.mp4",
+    "thumb": "thumb.jpg",
+    "srt": "captions.srt",
+    "audio": "audio.wav"
+  },
+  "uploads": {
+    "youtube": {
+      "status": "uploaded",
+      "url": "https://youtube.com/shorts/52fub3b3n5Y",
+      "at": "2026-12-01 09:44",
+      "privacy": "private",
+      "note": "맞춤 썸네일은 전화번호 인증 필요로 미적용, 변경/합성 콘텐츠=예"
+    },
+    "tiktok": {
+      "status": "login_needed",
+      "url": "",
+      "at": "2026-12-01 09:45",
+      "privacy": ""
+    },
+    "instagram": {
+      "status": "uploaded",
+      "url": "https://www.instagram.com/kimhj2112/reel/DgYuTnmBqqy/",
+      "at": "2026-12-01 09:47",
+      "privacy": "public",
+      "note": "AI 레이블 켬"
+    },
+    "facebook": {
+      "status": "uploaded",
+      "url": "https://www.facebook.com/reel/2191680984755613/",
+      "at": "2026-12-01 09:49",
+      "privacy": "friends",
+      "note": "AI 레이블 켬, 공개 대상 친구만"
+    }
+  }
+}

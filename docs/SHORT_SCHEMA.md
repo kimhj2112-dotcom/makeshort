@@ -1,0 +1,58 @@
+# short.json 형식
+
+`shorts/<slug>/short.json` (UTF-8). 렌더러가 `render` · `files` · `tts_rate` 를 채운다.
+
+```json
+{
+  "slug": "2026-11-30-ai-song-zero-royalty",
+  "date": "2026-11-30",
+  "topic": "주제 한 줄",
+  "category": "AI 뉴스",
+  "accent": "#ff3d6e",            // 강조색 (없으면 #ff5a36)
+  "accent2": "#7c5cff",           // 보조색
+  "badge": "오늘의 AI 뉴스",       // 첫 장면 깜빡이는 배지
+  "channel_label": "AI 뉴스 30초", // 왼쪽 위 라벨
+  "why_selected": "고른 이유 2문장",
+  "title": "유튜브 제목 40자 이내",
+  "hook": "첫 문장",
+  "scenes": [
+    {
+      "narration": "읽을 문장 (30~40자)",
+      "onscreen": "화면 큰 글자 12자 안팎",
+      "visual": "장면 설명",
+      "keyword": "강조 단어 (onscreen 안에 있으면 형광펜, 자막 안에 있으면 노란색)",
+      "motif": "hook | bars | ring | nodes | chat | wave | subscribe",
+      "big": "그래픽 가운데 큰 글자 (4자 이내, 선택)",
+      "image": "images/scene1.png (선택 · 있으면 켄번스 배경)",
+      "source_label": "화면 아래 작은 출처 (선택)"
+    }
+  ],
+  "cta": "마지막 문장",
+  "description": "설명문 2~3줄",
+  "hashtags": ["#shorts", "#AI뉴스"],
+  "sources": [{ "title": "", "url": "" }],
+  "platform_copy": { "tiktok": "선택: 플랫폼별 문구를 직접 지정" },
+  "research": { "topic_from": ["gemini", "meta_ai"], "script_from": "gemini", "shorts_trends": [] },
+  "candidates": { "A": "images/candA.png", "B": "images/candB.png", "chosen": "A | B | motion", "reason": "한 줄" },
+  "review": [{ "item": "훅", "score": 4, "why": "" }],
+  "uploads": { "youtube": { "status": "uploaded", "url": "", "at": "", "privacy": "private" } },
+  "notes": []
+}
+```
+
+## 생성 버전 (variant) — 매번 다르게
+
+```json
+"variant": { "version": 4, "angle": "versus", "motion": "glitch", "music": "synthwave", "voice": "news_m",
+             "route": "meta_motion", "accent": "#00ff9c", "accent2": "#ff2bd6", "seed": 693,
+             "music_file": "music/bgm.mp3 (선택 · AI로 만든 음악)", "voice_used": {"engine": "elevenlabs", "name": "Eric"} }
+```
+
+- 사이트(`tools/variant.py`)가 최근 쇼츠와 겹치지 않게 뽑아 프롬프트로 준다. 목록: `python tools/variant.py --list`
+- `motion`: neon · glitch · kinetic · cinema · blueprint → 배경·장식·장면 전환·글자 등장·자막 상자가 바뀐다
+- `music`: lofi · synthwave · ambient · house · trap → 직접 합성. `music_file` / `music/bgm.mp3` 가 있으면 그 파일
+- `voice`: 일레븐랩스(`tools/eleven.py`, 키는 환경변수 `ELEVENLABS_API_KEY`) → 없으면 edge-tts 목소리·음높이
+- 장면 배경 영상: `scenes[i].clip` 또는 `clips/scene{i+1}.mp4` (메타AI·제미나이 클립) — 이미지보다 우선
+- 새 motif: `counter`(숫자 카운트업), `versus`(장면에 `"vs": ["A", "B"]`)
+
+내레이션을 직접 녹음했거나 일레븐랩스(Yeonhee)로 만들었으면 `narration_override.mp3` 로 넣는다 — 장면 길이는 글자 수 비율로 나눈다.
