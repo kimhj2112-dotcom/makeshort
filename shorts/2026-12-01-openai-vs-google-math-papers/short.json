@@ -1,0 +1,344 @@
+{
+  "slug": "2026-12-01-openai-vs-google-math-papers",
+  "date": "2026-12-01",
+  "topic": "AI 수학자 맞대결: 오픈AI 수학 논문 9편 vs 구글 6편, 이틀 만에 15편",
+  "category": "AI 맞대결",
+  "accent": "#ffb347",
+  "accent2": "#c0392b",
+  "badge": "AI 수학 맞대결",
+  "channel_label": "AI 맞대결 30초",
+  "why_selected": "메타AI가 꼽은 이번 주 1위 화제(이틀 만에 AI 수학 논문 15편)로, '오픈AI 9 vs 구글 6'이라는 숫자 대결이 versus 형식에 딱 맞아요. 지난 쇼츠(멜론 AI곡·RSA 소문·스페이스X)와 회사·소재가 겹치지 않고, 어느 편이 이겼는지 댓글로 편을 고르기 좋아요.",
+  "title": "AI 수학자 대결, 오픈AI 9편 vs 구글 6편 승자는?",
+  "hook": "이틀 만에 수학 논문 15편, 쓴 건 사람이 아니에요.",
+  "scenes": [
+    {
+      "narration": "이틀 만에 수학 논문 15편, 쓴 건 사람이 아니에요.",
+      "onscreen": "이틀 만에 논문 15편",
+      "visual": "어두운 서재 위로 떠오르는 수식, 필름 그레인",
+      "keyword": "15편",
+      "motif": "hook",
+      "big": "15편",
+      "image": "images/scene1.png"
+    },
+    {
+      "narration": "11월 24일 오픈AI가 9편, 다음 날 구글이 6편을 올렸어요.",
+      "onscreen": "9편 vs 6편",
+      "visual": "왼쪽 오픈AI, 오른쪽 구글 원이 맞붙는 대결 화면",
+      "keyword": "6편",
+      "motif": "versus",
+      "vs": [
+        "오픈AI 9",
+        "구글 6"
+      ],
+      "big": "9 vs 6",
+      "source_label": "liveinthefuture.org · 11/29 주간 AI"
+    },
+    {
+      "narration": "오픈AI 대표 논문은 111쪽, 행렬 곱셈 지수가 2.25라고 주장해요.",
+      "onscreen": "111쪽 논문",
+      "visual": "111까지 올라가는 숫자와 눈금 원",
+      "keyword": "111쪽",
+      "motif": "counter",
+      "big": "111쪽",
+      "source_label": "davidborish.com"
+    },
+    {
+      "narration": "구글은 제미나이 4 기반 AI 팀 코젠틱이 인수분해 해법을 냈어요.",
+      "onscreen": "AI 팀 코젠틱",
+      "visual": "여러 AI 에이전트가 이어진 연결망",
+      "keyword": "코젠틱",
+      "motif": "nodes",
+      "big": "AI팀"
+    },
+    {
+      "narration": "그런데 15편 모두 아직 동료 심사 전, 진짜 승부는 지금부터예요.",
+      "onscreen": "심사 통과 0편",
+      "visual": "찬반 말풍선이 오가는 화면",
+      "keyword": "0편",
+      "motif": "chat",
+      "big": "0편"
+    },
+    {
+      "narration": "당신은 오픈AI 편, 구글 편? 댓글로 골라 주고 구독도 눌러 주세요.",
+      "onscreen": "오픈AI? 구글?",
+      "visual": "구독 버튼과 댓글 질문",
+      "keyword": "구글",
+      "motif": "subscribe"
+    }
+  ],
+  "cta": "당신은 오픈AI 편, 구글 편? 댓글로 골라 주고 구독도 눌러 주세요.",
+  "description": "11월 24~25일 이틀 동안 오픈AI가 9편, 구글이 6편, AI가 쓴 수학 논문 15편이 쏟아졌어요.\n111쪽 행렬 곱셈 논문 vs 제미나이 4 기반 코젠틱의 인수분해 — 단, 15편 모두 아직 동료 심사 전이에요.\n당신은 어느 편인가요?",
+  "hashtags": [
+    "#shorts",
+    "#AI맞대결",
+    "#오픈AI",
+    "#구글",
+    "#AI수학"
+  ],
+  "sources": [
+    {
+      "title": "Weekly AI Roundup — Nov 29, 2026 (Live in the Future)",
+      "url": "https://liveinthefuture.org/stories/weekly-ai-roundup-nov-29-2026"
+    },
+    {
+      "title": "OpenAI and Google post fifteen AI-written math papers in two days (David Borish)",
+      "url": "https://www.davidborish.com/post/openai-and-google-post-fifteen-ai-written-math-papers-in-two-days"
+    }
+  ],
+  "research": {
+    "topic_from": [
+      "meta_ai",
+      "gemini"
+    ],
+    "script_from": "claude (제미나이 대본 요청 2회 오류 → 확인된 사실로 직접 작성)",
+    "shorts_trends": [
+      "훅: 첫 1~2초에 결론·자극적 숫자, 인사 없이 본론",
+      "자막: 화면 중앙 하단 안전 영역, 1~2줄 굵은 고딕, 키워드만 색 강조",
+      "컷 속도: 1.5~3초마다 줌·구도 전환",
+      "길이: 정보형 30~45초, 무음 구간 제거",
+      "끝맺음: 첫 문장과 이어지는 루프, 해시태그 #Shorts 포함 3~5개"
+    ]
+  },
+  "variant": {
+    "version": 4,
+    "angle": "versus",
+    "motion": "cinema",
+    "music": "ambient",
+    "voice": "bright_f",
+    "route": "gemini_motion",
+    "accent": "#ffb347",
+    "accent2": "#c0392b",
+    "seed": 6361,
+    "voice_used": {
+      "engine": "elevenlabs",
+      "name": "Jessica - Playful, Bright, Warm",
+      "model": "eleven_multilingual_v2"
+    }
+  },
+  "notes": [
+    "제미나이 웹검색 할당량 소진 — 뉴스 조사는 메타AI 답 + WebFetch 원문 확인으로 대체",
+    "제미나이 대본 요청 2회 모두 오류('요청을 처리하는 데 어려움') — 확인된 사실로 Claude가 대본 직접 작성",
+    "제미나이 Veo: \"full capacity\" 트래픽 초과로 클립 생성 실패, 제미나이 이미지도 오류 → 메타AI 이미지를 1장면 배경으로",
+    "배경음악: 제미나이 불안정으로 음악 생성 건너뜀 → render.py ambient 프리셋 합성",
+    "일레븐랩스 Yeonhee: 무료 계정은 라이브러리 목소리 API 불가(402) → 기본 목소리 Jessica(후보 2순위)로 생성"
+  ],
+  "candidates": {
+    "A": null,
+    "B": "images/meta_1.png",
+    "chosen": "B",
+    "reason": "제미나이 Veo(트래픽 초과)·이미지(오류) 실패 → 메타AI Imagine 1장: 9:16·글자/워터마크 없음·따뜻한 필름 톤이 cinema에 맞음"
+  },
+  "override_speed": 1.031,
+  "render": {
+    "duration": 30.0,
+    "fps": 30,
+    "size": "1080x1920",
+    "voice": "elevenlabs:narration_override.mp3",
+    "music": "synth:ambient",
+    "motion_style": "cinema",
+    "clips": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "timeline": [
+      {
+        "speech_start": 0.2,
+        "speech_end": 3.915,
+        "start": 0.0,
+        "end": 3.915
+      },
+      {
+        "speech_start": 3.915,
+        "speech_end": 8.643,
+        "start": 3.915,
+        "end": 8.643
+      },
+      {
+        "speech_start": 8.643,
+        "speech_end": 14.047,
+        "start": 8.643,
+        "end": 14.047
+      },
+      {
+        "speech_start": 14.047,
+        "speech_end": 18.775,
+        "start": 14.047,
+        "end": 18.775
+      },
+      {
+        "speech_start": 18.775,
+        "speech_end": 23.504,
+        "start": 18.775,
+        "end": 23.504
+      },
+      {
+        "speech_start": 23.504,
+        "speech_end": 28.401,
+        "start": 23.504,
+        "end": 30.0
+      }
+    ],
+    "captions": [
+      {
+        "start": 0.2,
+        "end": 1.659,
+        "text": "이틀 만에 수학 논문",
+        "scene": 0
+      },
+      {
+        "start": 1.659,
+        "end": 3.252,
+        "text": "15편 쓴 건 사람이",
+        "scene": 0
+      },
+      {
+        "start": 3.252,
+        "end": 3.915,
+        "text": "아니에요",
+        "scene": 0
+      },
+      {
+        "start": 3.915,
+        "end": 5.723,
+        "text": "11월 24일 오픈AI가",
+        "scene": 1
+      },
+      {
+        "start": 5.723,
+        "end": 7.392,
+        "text": "9편 다음 날 구글이",
+        "scene": 1
+      },
+      {
+        "start": 7.392,
+        "end": 8.643,
+        "text": "6편을 올렸어요",
+        "scene": 1
+      },
+      {
+        "start": 8.643,
+        "end": 10.25,
+        "text": "오픈AI 대표 논문은",
+        "scene": 2
+      },
+      {
+        "start": 10.25,
+        "end": 11.856,
+        "text": "111쪽 행렬 곱셈",
+        "scene": 2
+      },
+      {
+        "start": 11.856,
+        "end": 13.317,
+        "text": "지수가 2.25라고",
+        "scene": 2
+      },
+      {
+        "start": 13.317,
+        "end": 14.047,
+        "text": "주장해요",
+        "scene": 2
+      },
+      {
+        "start": 14.047,
+        "end": 15.803,
+        "text": "구글은 제미나이 4 기반",
+        "scene": 3
+      },
+      {
+        "start": 15.803,
+        "end": 17.695,
+        "text": "AI 팀 코젠틱이 인수분해",
+        "scene": 3
+      },
+      {
+        "start": 17.695,
+        "end": 18.775,
+        "text": "해법을 냈어요",
+        "scene": 3
+      },
+      {
+        "start": 18.775,
+        "end": 20.532,
+        "text": "그런데 15편 모두 아직",
+        "scene": 4
+      },
+      {
+        "start": 20.532,
+        "end": 22.558,
+        "text": "동료 심사 전 진짜 승부는",
+        "scene": 4
+      },
+      {
+        "start": 22.558,
+        "end": 23.504,
+        "text": "지금부터예요",
+        "scene": 4
+      },
+      {
+        "start": 23.504,
+        "end": 25.357,
+        "text": "당신은 오픈AI 편 구글",
+        "scene": 5
+      },
+      {
+        "start": 25.357,
+        "end": 26.945,
+        "text": "편? 댓글로 골라 주고",
+        "scene": 5
+      },
+      {
+        "start": 26.945,
+        "end": 29.001,
+        "text": "구독도 눌러 주세요",
+        "scene": 5
+      }
+    ],
+    "motifs": [
+      "hook",
+      "versus",
+      "counter",
+      "nodes",
+      "chat",
+      "subscribe"
+    ],
+    "visual_mode": "images+motion"
+  },
+  "files": {
+    "video": "final.mp4",
+    "thumb": "thumb.jpg",
+    "srt": "captions.srt",
+    "audio": "audio.wav"
+  },
+  "review": [
+    {
+      "item": "훅",
+      "score": 4,
+      "why": "'이틀 만에 논문 15편, 쓴 건 사람이 아니에요' — 숫자+의외성, 0.2초부터 15편 큰 원 + 메타AI 배경"
+    },
+    {
+      "item": "정확성",
+      "score": 4,
+      "why": "9/6편·11/24~25·111쪽·2.25(주장)·코젠틱/제미나이4·심사 0편 모두 2개 원문 확인. 단 2차 매체라 공식 저장소는 직접 못 봄"
+    },
+    {
+      "item": "메시지 하나",
+      "score": 5,
+      "why": "'AI 수학자 대결, 승부는 심사 후' 하나. 인수분해-암호 곁가지·논문 철회 이야기는 뺌"
+    },
+    {
+      "item": "화면",
+      "score": 4,
+      "why": "최종 영상 6프레임 직접 확인, 겹침·잘림 없음. 2장면 '구글 6' 줄바꿈은 '9편 vs 6편'으로 고침. VS 원 속 '오픈AI 9' 글씨가 조금 작음"
+    },
+    {
+      "item": "길이",
+      "score": 5,
+      "why": "30.0초·1080×1920·30fps, 224자, 일레븐랩스 속도 1.031배(1.15 이하)"
+    }
+  ]
+}

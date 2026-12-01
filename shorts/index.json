@@ -50,6 +50,52 @@
       "variant_labels": null
     },
     {
+      "slug": "2026-12-01-openai-vs-google-math-papers",
+      "title": "AI 수학자 대결, 오픈AI 9편 vs 구글 6편 승자는?",
+      "topic": "AI 수학자 맞대결: 오픈AI 수학 논문 9편 vs 구글 6편, 이틀 만에 15편",
+      "date": "2026-12-01",
+      "category": "AI 맞대결",
+      "accent": "#ffb347",
+      "hook": "이틀 만에 수학 논문 15편, 쓴 건 사람이 아니에요.",
+      "hashtags": [
+        "#shorts",
+        "#AI맞대결",
+        "#오픈AI",
+        "#구글",
+        "#AI수학"
+      ],
+      "scenes": 6,
+      "chars": 219,
+      "duration": 30.0,
+      "visual_mode": "images+motion",
+      "video": "shorts/2026-12-01-openai-vs-google-math-papers/final.mp4",
+      "thumb": "shorts/2026-12-01-openai-vs-google-math-papers/thumb.jpg",
+      "uploads": {},
+      "variant": {
+        "version": 4,
+        "angle": "versus",
+        "motion": "cinema",
+        "music": "ambient",
+        "voice": "bright_f",
+        "route": "gemini_motion",
+        "accent": "#ffb347",
+        "accent2": "#c0392b",
+        "seed": 6361,
+        "voice_used": {
+          "engine": "elevenlabs",
+          "name": "Jessica - Playful, Bright, Warm",
+          "model": "eleven_multilingual_v2"
+        }
+      },
+      "variant_labels": {
+        "angle": "A vs B 대결",
+        "motion": "시네마 필름",
+        "music": "앰비언트 72bpm",
+        "voice": "밝은 20대 여성",
+        "route": "제미나이 영상/이미지 + 메타AI 이미지"
+      }
+    },
+    {
       "slug": "2026-12-01-ai-rsa-2048-rumor",
       "title": "49년 버틴 인터넷 암호, AI가 정말 뚫었을까?",
       "topic": "AI가 인터넷 암호 RSA-2048을 뚫었다는 소문, 사실일까",
