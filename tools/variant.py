@@ -57,11 +57,12 @@ VOICES = {
 }
 
 # AI 영상 재료 경로 — ego 브라우저로 누가 무엇을 만드는지 (무료 범위만)
+# retired: 새로 뽑지 않는다 (메타 약관이 자동 조작을 금지). 예전 쇼츠의 이름 표시용으로만 남긴다
 ROUTES = {
-    "meta_motion": {"label": "메타AI 움직이는 배경 + 제미나이 이미지",
+    "meta_motion": {"retired": True, "label": "메타AI 움직이는 배경 + 제미나이 이미지",
                     "plan": "메타AI(meta.ai) Imagine 으로 장면 배경을 만들고 '움직이게(Animate)'로 짧은 영상 클립 → clips/; 제미나이 이미지는 후보로"},
-    "gemini_motion": {"label": "제미나이 영상/이미지 + 메타AI 이미지",
-                      "plan": "제미나이에서 무료 범위 안의 짧은 영상(Veo) 또는 이미지 → clips/·images/; 메타AI 이미지는 후보로"},
+    "gemini_motion": {"label": "제미나이 영상/이미지",
+                      "plan": "제미나이에서 무료 범위 안의 짧은 영상(Veo) 또는 이미지 → clips/·images/"},
     "dual_image": {"label": "제미나이 vs ChatGPT 이미지 2안",
                    "plan": "같은 프롬프트로 제미나이(A) · ChatGPT(B) 이미지 2안을 만들어 비교 후 고르기"},
     "pure_motion": {"label": "자체 모션그래픽만",
@@ -109,7 +110,7 @@ def next_version():
 def pick(overrides=None, seed=None):
     """최근 2~3편에 쓴 값은 피해서 하나씩 고른다. overrides 로 특정 값 고정 가능."""
     rng = random.Random(seed)
-    overrides = {k: v for k, v in (overrides or {}).items() if k in KINDS and v in KINDS[k]}
+    overrides = {k: v for k, v in (overrides or {}).items() if k in KINDS and v in KINDS[k] and not KINDS[k][v].get("retired")}
     hist = recent()
     v = {"version": next_version()}
     avoid_n = {"angle": 3, "motion": 3, "music": 3, "voice": 2, "route": 1}
@@ -118,7 +119,8 @@ def pick(overrides=None, seed=None):
             v[kind] = overrides[kind]
             continue
         used = {h.get(kind) for h in hist[:avoid_n[kind]]}
-        pool = [k for k in table if k not in used] or list(table)
+        live = [k for k in table if not table[k].get("retired")]
+        pool = [k for k in live if k not in used] or live
         v[kind] = rng.choice(pool)
     acc, acc2 = rng.choice(PALETTES[v["motion"]])
     v["accent"], v["accent2"] = acc, acc2
@@ -154,7 +156,7 @@ def prompt_block(v):
 
 
 def catalog():
-    return {k: {kk: {"label": vv["label"], **({"desc": vv["desc"]} if "desc" in vv else {})} for kk, vv in t.items()}
+    return {k: {kk: {"label": vv["label"], **({"desc": vv["desc"]} if "desc" in vv else {})} for kk, vv in t.items() if not vv.get("retired")}
             for k, t in KINDS.items()}
 
 

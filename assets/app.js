@@ -39,7 +39,8 @@ function jobHtml(j) {
   const cls = j.stale ? "stale" : st === "done" ? "done" : st === "failed" ? "failed" : "active";
   const kind = j.kind === "upload" ? "업로드" : j.kind === "render" ? "다시 렌더" : "쇼츠 제작";
   const title = `${kind}${j.variant ? ` v${j.variant.version}` : ""} · ${j.topic || "주제 자동 선정 중"}`;
-  const vl = j.variant_labels ? `<div class="meta">${Object.values(j.variant_labels).map((x) => `<span class="chip v">${esc(x)}</span>`).join("")}</div>` : "";
+  const tpl = j.template ? `<a class="chip ok" href="${esc(j.template.url)}" target="_blank" rel="noopener">🎞️ 템플릿 · ${esc(j.template.kind_label)}</a>` : "";
+  const vl = j.variant_labels || tpl ? `<div class="meta">${tpl}${Object.values(j.variant_labels || {}).map((x) => `<span class="chip v">${esc(x)}</span>`).join("")}</div>` : "";
   const sub = j.stale ? `에이전트가 '${esc(j.agent_status)}' 상태로 멈췄어요 — Paseo 앱에서 확인하세요`
     : `${LABEL[st] || st}${j.agent_id ? ` · Paseo ${esc(j.agent_id.slice(0, 7))}` : ""} · ${esc((j.updated || j.created || "").replace("T", " "))}`;
   const log = (j.log || []).slice(-1).map((l) => `<div class="s">${esc(l)}</div>`).join("");
@@ -90,9 +91,14 @@ async function make(force = false) {
   try {
     // 화면에 보이는 버전 그대로 보낸다 (서버가 버전 번호·시드는 다시 매김)
     const variant = vNext ? Object.fromEntries(V_KINDS.map(([k]) => [k, vNext[k]])) : null;
-    const job = await post("api/make", { topic: $("#topic").value.trim() || null, force, variant });
+    const meta = $("#meta").value.trim();
+    const template = tplValue();
+    if (template === false) { $("#tplBox").open = true; $("#tplUrl").focus(); return toast("템플릿 링크가 올바르지 않아요 (https:// 주소)"); }
+    const job = await post("api/make", { topic: $("#topic").value.trim() || null, force, variant, meta, template });
     const L = job.variant_labels || {};
-    toast(`v${job.variant?.version ?? ""} 시작 · ${L.motion || ""} · ${L.music || ""} · ${L.voice || ""}`);
+    toast(`v${job.variant?.version ?? ""} 시작${job.template ? ` · 템플릿(${job.template.kind_label})` : ""} · ${L.motion || ""} · ${L.music || ""} · ${L.voice || ""}`);
+    if (meta && !job.meta) toast("서버가 예전 버전이라 메타AI 답은 빠졌어요. 서버 창을 닫고 start.bat 을 다시 실행해 주세요"); else $("#meta").value = "";
+    if (template && !job.template) toast("서버가 예전 버전이라 템플릿은 빠졌어요. 서버 창을 닫고 start.bat 을 다시 실행해 주세요");
     for (const k in vPinned) delete vPinned[k];
     loadVariant();
   } catch (e) {
@@ -100,6 +106,50 @@ async function make(force = false) {
     toast(`실패: ${e.message}`);
   } finally { btn.disabled = false; loadJobs().catch(() => {}); }
 }
+
+// ── 숏폼 템플릿 링크 (선택) ── 링크의 형식(훅·컷·자막·색감…)을 참고해 만든다
+const TPL_KINDS = [
+  [/(^|\.)youtube\.com$|(^|\.)youtu\.be$/, "유튜브 쇼츠"], [/(^|\.)tiktok\.com$/, "틱톡"], [/(^|\.)instagram\.com$/, "인스타 릴스"],
+  [/(^|\.)facebook\.com$|(^|\.)fb\.watch$/, "페이스북 릴스"], [/(^|\.)canva\.com$/, "캔바 템플릿"], [/(^|\.)capcut\.com$/, "캡컷 템플릿"],
+];
+function tplKind(url) {
+  try {
+    const u = new URL(url.trim());
+    if (u.protocol !== "https:") return null;
+    return (TPL_KINDS.find(([re]) => re.test(u.hostname.toLowerCase())) || [, "기타 링크"])[1];
+  } catch { return null; }
+}
+// 링크가 없으면 null, 잘못됐으면 false
+function tplValue() {
+  const url = $("#tplUrl").value.trim();
+  if (!url) return null;
+  if (!tplKind(url)) return false;
+  const aspects = [...document.querySelectorAll("#tplAspects input:checked")].map((i) => i.value);
+  return { url, aspects, strength: $("#tplStrength input:checked")?.value || "close", note: $("#tplNote").value.trim() };
+}
+function tplRefresh() {
+  const url = $("#tplUrl").value.trim(), k = url ? tplKind(url) : null, chip = $("#tplKind");
+  chip.textContent = !url ? "링크 없음" : k || "https 주소가 아니에요";
+  chip.className = `chip ${!url ? "" : k ? "ok" : "bad"}`;
+  $("#tplOn").hidden = !k;
+}
+$("#tplUrl").addEventListener("input", tplRefresh);
+$("#tplAspects").addEventListener("change", (e) => {
+  if (!document.querySelector("#tplAspects input:checked")) { e.target.checked = true; toast("하나 이상은 골라 주세요"); }
+});
+
+// ── 메타AI (선택) ── 메타 약관이 자동 조작을 금지해서, 질문 복사까지만 돕고 보내기는 사람이 한다
+$("#btnMeta").addEventListener("click", () => {
+  const today = new Date().toLocaleDateString("sv"), topic = $("#topic").value.trim();
+  const box = document.createElement("textarea"); // 휴대폰(http)에서는 clipboard API 가 없어 이 방식을 쓴다
+  box.value = `${today} 기준 최근 일주일 동안 가장 화제가 된 AI 뉴스 5개와, 지금 인스타그램·스레드·페이스북에서 인기가 오르는 AI 관련 주제 5개를 알려줘.${topic ? ` 특히 '${topic}'과 관련된 것을 먼저.` : ""} 각각 한 줄 요약과 왜 뜨는지, 출처 링크도 줘. 마지막에 30초 쇼츠로 만들면 반응이 가장 좋을 주제 1개를 추천해줘.`;
+  box.style.cssText = "position:fixed;opacity:0";
+  document.body.append(box); box.select();
+  const ok = document.execCommand("copy");
+  box.remove();
+  if (!ok) return toast("질문을 복사하지 못했어요. 다시 눌러 주세요");
+  window.open("https://www.meta.ai/", "_blank", "noopener");
+});
 
 $("#btnMake").addEventListener("click", (e) => { ripple(e); make(); });
 $("#btnRoll").addEventListener("click", (e) => { ripple(e); loadVariant(); });

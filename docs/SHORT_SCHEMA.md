@@ -56,3 +56,14 @@
 - 새 motif: `counter`(숫자 카운트업), `versus`(장면에 `"vs": ["A", "B"]`)
 
 내레이션을 직접 녹음했거나 일레븐랩스(Yeonhee)로 만들었으면 `narration_override.mp3` 로 넣는다 — 장면 길이는 글자 수 비율로 나눈다.
+
+## 숏폼 템플릿 참고 (선택)
+
+사이트의 「🎞️ 숏폼 템플릿 링크로 만들기」에 링크를 넣으면 에이전트가 그 영상의 형식만 분석해 따른다 (내용·문구·음원은 새로).
+
+```json
+"template": { "url": "https://www.youtube.com/shorts/...", "aspects": ["structure", "pace", "captions"], "summary": "분석 요약 2줄" },
+"target_seconds": 20,                       // 선택 · 15~60초 · 없으면 MAKESHORT_SECONDS(30)
+"variant": { "...": "...", "template_overrides": { "motion": "kinetic", "accent": "#ffd400" } }
+```
+- `aspects`: structure(훅·구성) · pace(컷 속도·장면 수·길이) · captions(자막 스타일) · look(색감·전환 → motion·accent) · audio(음악 → music) · tone(말투 → voice)

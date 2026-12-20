@@ -1,6 +1,138 @@
 {
   "shorts": [
     {
+      "slug": "2026-12-02-anthropic-claude-delay",
+      "title": "속보: 클로드 다음 모델, 최소 6주 늦춘다…왜?",
+      "topic": "앤트로픽, 차세대 클로드 사전학습 최소 6주 연기(11월→1월) + 14일 대기 규칙",
+      "date": "2026-12-02",
+      "category": "AI 속보",
+      "accent": "#ff5a36",
+      "hook": "AI 속보! 앤트로픽이 다음 클로드 학습을 최소 6주 미뤘어요.",
+      "hashtags": [
+        "#shorts",
+        "#AI속보",
+        "#클로드",
+        "#앤트로픽",
+        "#AI안전"
+      ],
+      "scenes": 6,
+      "chars": 204,
+      "duration": 30.0,
+      "visual_mode": "images+motion",
+      "video": "shorts/2026-12-02-anthropic-claude-delay/final.mp4",
+      "thumb": "shorts/2026-12-02-anthropic-claude-delay/thumb.jpg",
+      "uploads": {
+        "youtube": {
+          "status": "uploaded",
+          "url": "https://youtube.com/shorts/kCQmyU3d_zU",
+          "at": "2026-12-02 05:20",
+          "privacy": "private",
+          "note": "채널 reaallabout(@김현진-k1f8b). 맞춤 썸네일은 전화번호 인증 필요해 생략"
+        },
+        "tiktok": {
+          "status": "login_needed",
+          "url": "",
+          "at": "2026-12-02 05:20",
+          "privacy": ""
+        },
+        "facebook": {
+          "status": "uploaded",
+          "url": "https://www.facebook.com/reel/2604539790043348/",
+          "at": "2026-12-02 05:25",
+          "privacy": "friends",
+          "note": "지정 주소(reel/1618916576356532)는 남의 릴스라 로그인된 계정(김현진)의 릴스 만들기로 업로드. AI 레이블 켬"
+        }
+      },
+      "variant": {
+        "version": 5,
+        "angle": "breaking",
+        "motion": "neon",
+        "music": "lofi",
+        "voice": "news_m",
+        "route": "meta_motion",
+        "accent": "#ff5a36",
+        "accent2": "#7c5cff",
+        "seed": 2380,
+        "voice_used": {
+          "engine": "elevenlabs",
+          "name": "Eric - Smooth, Trustworthy",
+          "model": "eleven_multilingual_v2"
+        }
+      },
+      "variant_labels": {
+        "angle": "속보 브리핑",
+        "motion": "네온 블롭",
+        "music": "로파이 테크 100bpm",
+        "voice": "또렷한 뉴스 앵커(남)",
+        "route": "메타AI 움직이는 배경 + 제미나이 이미지"
+      }
+    },
+    {
+      "slug": "2026-12-02-ai-fake-dating-rumor",
+      "title": "열애설 사진의 정체는 AI? 김지원·지창욱 팩트체크",
+      "topic": "AI 합성 사진으로 번진 김지원·지창욱 가짜 열애설 팩트체크",
+      "date": "2026-12-02",
+      "category": "연예 팩트체크",
+      "accent": "#e8c07d",
+      "hook": "팔짱 낀 사진 1장에 열애설이 터졌어요. 그런데 이 사진, 진짜일까요?",
+      "hashtags": [
+        "#shorts",
+        "#팩트체크",
+        "#AI합성",
+        "#열애설",
+        "#연예뉴스"
+      ],
+      "scenes": 6,
+      "chars": 228,
+      "duration": 30.0,
+      "visual_mode": "clips+motion",
+      "video": "shorts/2026-12-02-ai-fake-dating-rumor/final.mp4",
+      "thumb": "shorts/2026-12-02-ai-fake-dating-rumor/thumb.jpg",
+      "uploads": {
+        "youtube": {
+          "status": "uploaded",
+          "url": "https://youtube.com/shorts/vt6i9tTM6BA",
+          "at": "2026-12-02 13:45",
+          "privacy": "private"
+        },
+        "facebook": {
+          "status": "uploaded",
+          "url": "https://www.facebook.com/reel/1168087432457864",
+          "at": "2026-12-02 13:55",
+          "privacy": "friends"
+        },
+        "tiktok": {
+          "status": "login_needed",
+          "url": "",
+          "at": "2026-12-02 13:56",
+          "privacy": ""
+        }
+      },
+      "variant": {
+        "version": 6,
+        "angle": "myth",
+        "motion": "cinema",
+        "music": "synthwave",
+        "voice": "calm_m",
+        "route": "gemini_motion",
+        "accent": "#e8c07d",
+        "accent2": "#8e44ad",
+        "seed": 660,
+        "voice_used": {
+          "engine": "elevenlabs",
+          "name": "Brian - Deep, Resonant and Comforting",
+          "model": "eleven_multilingual_v2"
+        }
+      },
+      "variant_labels": {
+        "angle": "오해 vs 사실",
+        "motion": "시네마 필름",
+        "music": "신스웨이브 116bpm",
+        "voice": "차분한 남성 내레이터",
+        "route": "제미나이 영상/이미지 + 메타AI 이미지"
+      }
+    },
+    {
       "slug": "2026-12-01-spacex-starmind-orbital-ai",
       "title": "위성 100만 개가 전부 AI 컴퓨터? 미국이 승인했다",
       "topic": "미국 FCC, 스페이스X 'AI 데이터센터 위성 100만 기(스타마인드)' 승인",
@@ -70,7 +202,14 @@
       "visual_mode": "images+motion",
       "video": "shorts/2026-12-01-openai-vs-google-math-papers/final.mp4",
       "thumb": "shorts/2026-12-01-openai-vs-google-math-papers/thumb.jpg",
-      "uploads": {},
+      "uploads": {
+        "youtube": {
+          "status": "uploaded",
+          "url": "https://youtube.com/shorts/NdP-BeB5sDk",
+          "at": "2026-12-01 23:13",
+          "privacy": "public"
+        }
+      },
       "variant": {
         "version": 4,
         "angle": "versus",
@@ -119,8 +258,9 @@
         "youtube": {
           "status": "uploaded",
           "url": "https://youtube.com/shorts/MnEEf7j2MNQ",
-          "at": "2026-12-01 21:55",
-          "privacy": "private"
+          "at": "2026-12-01 23:25",
+          "privacy": "public",
+          "note": "21:55 비공개 업로드분을 공개로 전환 (재업로드 안 함)"
         },
         "tiktok": {
           "status": "login_needed",

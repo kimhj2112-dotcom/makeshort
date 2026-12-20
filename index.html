@@ -16,9 +16,9 @@
     <div class="glow" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="wrap">
       <div>
-        <span class="eyebrow">메타AI · 제미나이 → Claude → 모션그래픽 → 유튜브 · 틱톡 · 인스타 · 페이스북</span>
+        <span class="eyebrow">제미나이 → Claude → 모션그래픽 → 유튜브 · 틱톡 · 인스타 · 페이스북</span>
         <h1>오늘 뜬 AI 뉴스를<br><span class="hl">한 번의 클릭</span>으로 30초 쇼츠로.</h1>
-        <p class="lead">쇼츠 만들기를 누르면 Paseo로 Claude가 실행돼 메타AI·제미나이에게 최신 AI 뉴스와 인기 상승 주제를 받고, 제미나이로 대본과 쇼츠 트렌드를 받아 사실을 확인한 뒤, 영상 토큰이 없으면 자체 모션그래픽으로 30초 세로 영상을 만듭니다.</p>
+        <p class="lead">쇼츠 만들기를 누르면 Paseo로 Claude가 실행돼 제미나이에게 최신 AI 뉴스와 인기 상승 주제를 받고, 제미나이로 대본과 쇼츠 트렌드를 받아 사실을 확인한 뒤, 영상 토큰이 없으면 자체 모션그래픽으로 30초 세로 영상을 만듭니다.</p>
         <div class="make">
           <input id="topic" placeholder="주제 힌트 (비우면 오늘 뜨는 AI 뉴스에서 자동 선정)" maxlength="200">
           <button id="btnMake" class="btn-make">🎬 쇼츠 만들기</button>
@@ -29,9 +29,43 @@
           <div class="v-grid" id="vGrid"></div>
           <div class="hint">매번 최근 쇼츠와 겹치지 않게 <b>주제 형식 · 모션그래픽 · 음악 · 목소리(일레븐랩스) · AI 재료</b>를 바꿔요. 항목을 골라 고정할 수도 있어요.</div>
         </div>
+        <details class="variant metabox tplbox" id="tplBox">
+          <summary>🎞️ 숏폼 템플릿 링크로 만들기 (선택) <span class="chip v" id="tplOn" hidden>켜짐</span></summary>
+          <p class="hint">마음에 드는 쇼츠·릴스·틱톡·캔바/캡컷 템플릿 링크를 넣으면, 에이전트가 그 영상을 먼저 보고 <b>형식</b>을 분석해 같은 틀로 만들어요. 내용·문구·음원은 베끼지 않고 새로 만듭니다.</p>
+          <div class="tpl-url">
+            <input id="tplUrl" type="url" inputmode="url" maxlength="500" placeholder="https://www.youtube.com/shorts/…  ·  tiktok · instagram reel · canva · capcut" aria-label="템플릿 링크">
+            <span class="chip" id="tplKind">링크 없음</span>
+          </div>
+          <fieldset class="tpl-set">
+            <legend>무엇을 참고할까요?</legend>
+            <div class="tpl-opts" id="tplAspects">
+              <label><input type="checkbox" value="structure" checked> 🪝 훅·구성 순서</label>
+              <label><input type="checkbox" value="pace" checked> ✂️ 컷 속도·장면 수·길이</label>
+              <label><input type="checkbox" value="captions" checked> 🔤 자막·큰 글자 스타일</label>
+              <label><input type="checkbox" value="look"> 🎨 색감·레이아웃·전환</label>
+              <label><input type="checkbox" value="audio"> 🎵 음악·효과음 분위기</label>
+              <label><input type="checkbox" value="tone"> 🗣️ 말투·내레이션 속도</label>
+            </div>
+          </fieldset>
+          <fieldset class="tpl-set">
+            <legend>얼마나 비슷하게?</legend>
+            <div class="tpl-opts" id="tplStrength">
+              <label><input type="radio" name="tplStrength" value="light"> 살짝 참고</label>
+              <label><input type="radio" name="tplStrength" value="close" checked> 형식은 최대한 비슷하게</label>
+            </div>
+          </fieldset>
+          <input id="tplNote" maxlength="300" placeholder="특히 따라 할 점 (선택) — 예: 첫 1초에 숫자 크게, 화면 위쪽 질문 자막" aria-label="템플릿 메모">
+          <div class="hint">고른 항목은 위 <b>생성 버전</b>보다 템플릿을 따라요 (예: 색감을 고르면 모션그래픽을 템플릿에 가장 가까운 것으로 바꿈).</div>
+        </details>
+        <details class="variant metabox">
+          <summary>메타AI 의견도 넣기 (선택)</summary>
+          <p class="hint">누르면 질문이 복사되고 메타AI가 열려요. 붙여넣어 보낸 뒤, 답을 복사해 아래에 넣으세요.</p>
+          <button type="button" class="btn" id="btnMeta">메타AI에게 묻기</button>
+          <textarea id="meta" rows="4" maxlength="20000" aria-label="메타AI 답" placeholder="메타AI의 답을 여기에 붙여넣으세요"></textarea>
+        </details>
         <div class="hint" id="makeHint" style="margin-top:8px">Paseo 연결 확인 중…</div>
         <ol class="pipeline" id="pipeline">
-          <li style="--i:0" data-s="topic"><b>①</b>주제 (메타AI·제미나이)</li>
+          <li style="--i:0" data-s="topic"><b>①</b>주제 (제미나이)</li>
           <li style="--i:1" data-s="scripting"><b>②</b>대본·사실 확인</li>
           <li style="--i:2" data-s="visuals"><b>③</b>영상 재료</li>
           <li style="--i:3" data-s="voice"><b>④</b>내레이션·자막</li>

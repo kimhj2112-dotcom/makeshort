@@ -340,5 +340,13 @@
       "score": 5,
       "why": "30.0초·1080×1920·30fps, 224자, 일레븐랩스 속도 1.031배(1.15 이하)"
     }
-  ]
+  ],
+  "uploads": {
+    "youtube": {
+      "status": "uploaded",
+      "url": "https://youtube.com/shorts/NdP-BeB5sDk",
+      "at": "2026-12-01 23:13",
+      "privacy": "public"
+    }
+  }
 }

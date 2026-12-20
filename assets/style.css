@@ -24,6 +24,25 @@ a { color: inherit; }
 button { font: inherit; cursor: pointer; }
 .wrap { width: min(1180px, 100% - 32px); margin: 0 auto; }
 
+/* 메타AI 답 붙여넣기 */
+.metabox { margin-top: 14px; }
+.metabox summary { cursor: pointer; font-weight: 600; }
+.metabox textarea { display: block; width: 100%; margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2); color: var(--ink); font: inherit; font-size: 14px; resize: vertical; }
+
+/* 숏폼 템플릿 링크 */
+.tplbox input[type=url], .tplbox #tplNote { width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2); color: var(--ink); font: inherit; font-size: 14px; }
+.tplbox #tplNote { margin-top: 10px; }
+.tpl-url { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.tpl-url .chip { white-space: nowrap; }
+.tpl-url .chip.ok { border-color: var(--accent-2); }
+.tpl-url .chip.bad { color: var(--accent); }
+.tpl-set { border: 0; padding: 0; margin: 12px 0 0; }
+.tpl-set legend { font-size: 12px; color: var(--sub); margin-bottom: 6px; }
+.tpl-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.tpl-opts label { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.04); font-size: 13px; cursor: pointer; transition: border-color .2s, background .2s; }
+.tpl-opts label:has(input:checked) { border-color: var(--accent-2); background: color-mix(in srgb, var(--accent-2) 16%, transparent); }
+.tpl-opts input { accent-color: var(--accent-2); margin: 0; }
+
 /* 상단 */
 .topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 14px clamp(16px, 4vw, 48px); background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }

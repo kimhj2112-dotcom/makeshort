@@ -1,0 +1,377 @@
+{
+  "slug": "2026-12-02-ai-fake-dating-rumor",
+  "date": "2026-12-02",
+  "topic": "AI 합성 사진으로 번진 김지원·지창욱 가짜 열애설 팩트체크",
+  "category": "연예 팩트체크",
+  "accent": "#e8c07d",
+  "accent2": "#8e44ad",
+  "badge": "팩트체크",
+  "channel_label": "오해 vs 사실 30초",
+  "why_selected": "사용자 힌트 '연예계 뉴스'에 맞춰, 메타AI가 추천한 이번 주 화제 중 오해-사실 구도가 가장 선명한 건. 지난 쇼츠(AI 음악·RSA·수학·우주·앤트로픽)와 소재가 겹치지 않고, 소속사 공식 입장으로 바로 확인되는 사실이라 팩트체크 형식에 맞다.",
+  "title": "열애설 사진의 정체는 AI? 김지원·지창욱 팩트체크",
+  "hook": "팔짱 낀 사진 1장에 열애설이 터졌어요. 그런데 이 사진, 진짜일까요?",
+  "scenes": [
+    {
+      "narration": "팔짱 낀 사진 1장에 열애설이 터졌어요. 그런데 이 사진, 진짜일까요?",
+      "onscreen": "사진 1장, 진짜일까?",
+      "keyword": "진짜",
+      "motif": "hook",
+      "big": "1장",
+      "visual": "밤거리 실루엣 · 팩트체크 배지"
+    },
+    {
+      "narration": "12월 1일, 모자·마스크 쓴 남녀 사진이 지창욱·김지원이라며 퍼졌어요.",
+      "onscreen": "SNS로 번진 목격담",
+      "keyword": "목격담",
+      "motif": "chat",
+      "big": "12.1",
+      "visual": "커뮤니티·SNS 말풍선이 쌓임"
+    },
+    {
+      "narration": "오해는 데이트 사진. 하지만 김지원 측은 본인이 아니라고 했어요.",
+      "onscreen": "오해 vs 사실",
+      "keyword": "사실",
+      "motif": "versus",
+      "vs": [
+        "데이트 사진",
+        "본인 아님"
+      ],
+      "visual": "좌 오해 / 우 사실",
+      "source_label": "마이데일리 2026.12.01"
+    },
+    {
+      "narration": "지창욱 측은 AI로 생성된 이미지라며 열애설을 전면 부인했어요.",
+      "onscreen": "AI가 만든 사진",
+      "keyword": "AI",
+      "motif": "ring",
+      "big": "AI",
+      "visual": "필름이 픽셀로 부서짐",
+      "source_label": "한국경제 2026.12.02",
+      "image": "images/scene4.png"
+    },
+    {
+      "narration": "눈매가 다르다는 지적도 나왔죠. 이젠 목격 사진도 출처부터 확인해야 해요.",
+      "onscreen": "공유 전, 출처 먼저",
+      "keyword": "출처",
+      "motif": "nodes",
+      "big": "출처",
+      "visual": "공유 네트워크가 끊김"
+    },
+    {
+      "narration": "여러분은 목격 사진, 바로 믿나요? 댓글로 알려주고 구독해 주세요.",
+      "onscreen": "목격 사진, 믿나요?",
+      "keyword": "댓글",
+      "motif": "subscribe",
+      "visual": "댓글·구독"
+    }
+  ],
+  "cta": "목격 사진, 바로 믿나요? 댓글로 알려주고 구독해 주세요.",
+  "description": "12월 1일 퍼진 김지원·지창욱 팔짱 사진, 양측 소속사가 '본인 아님', 'AI 생성 이미지'라며 열애설을 부인했어요.\n오해와 사실을 30초로 정리합니다. 공유 전엔 출처부터!",
+  "hashtags": [
+    "#shorts",
+    "#팩트체크",
+    "#AI합성",
+    "#열애설",
+    "#연예뉴스"
+  ],
+  "sources": [
+    {
+      "title": "[공식] 김지원·지창욱, 초고속 열애설 부인…\"AI로 생성된 이미지\" (마이데일리, 2026-12-01)",
+      "url": "https://www.mydaily.co.kr/page/view/2026120116370456840"
+    },
+    {
+      "title": "지창욱·김지원, 팔짱 끼고 데이트?…열애설 알고 보니 '황당' (한국경제, 2026-12-02)",
+      "url": "https://www.hankyung.com/article/202612023564H"
+    },
+    {
+      "title": "AI 조작 사진부터 욕실 속 바지까지… (엑스포츠뉴스, 2026-12-02)",
+      "url": "https://www.xportsnews.com/article/2224983"
+    }
+  ],
+  "research": {
+    "topic_from": [
+      "meta_ai",
+      "gemini"
+    ],
+    "script_from": "gemini",
+    "shorts_trends": [
+      "1.5~2초 안 숫자+의외성 훅",
+      "12자 이내 굵은 자막, 핵심 단어 색 강조",
+      "1.5~3초 컷 전환",
+      "15~35초, 첫 문장과 이어지는 루프형 끝맺음",
+      "#shorts 포함 해시태그 3~5개"
+    ]
+  },
+  "variant": {
+    "version": 6,
+    "angle": "myth",
+    "motion": "cinema",
+    "music": "synthwave",
+    "voice": "calm_m",
+    "route": "gemini_motion",
+    "accent": "#e8c07d",
+    "accent2": "#8e44ad",
+    "seed": 660,
+    "voice_used": {
+      "engine": "elevenlabs",
+      "name": "Brian - Deep, Resonant and Comforting",
+      "model": "eleven_multilingual_v2"
+    }
+  },
+  "notes": [
+    "제미나이는 1단계에서 웹검색 한도 0으로 뉴스를 못 찾음 → 주제는 메타AI 추천 + 기사 3건 직접 확인으로 정함",
+    "실존 인물 이미지는 만들지 않음 (배경은 얼굴 없는 분위기 컷만)",
+    "배경음악: 제미나이·메타AI 화면에 무료 음악 생성 기능이 보이지 않아 render.py synthwave 프리셋으로 합성"
+  ],
+  "candidates": {
+    "A": "clips/scene1.mp4 (제미나이 Veo, 10초 720x1280)",
+    "B": "images/candB.png (메타AI Imagine)",
+    "chosen": "A+B",
+    "reason": "Veo 클립은 얼굴 없는 밤거리 실루엣이라 '목격 사진' 장면에, 메타AI 이미지는 필름이 픽셀로 부서져 'AI 합성' 장면에 맞아 둘 다 씀"
+  },
+  "override_speed": 1.098,
+  "render": {
+    "duration": 30.0,
+    "fps": 30,
+    "size": "1080x1920",
+    "voice": "elevenlabs:narration_override.mp3",
+    "music": "synth:synthwave",
+    "motion_style": "cinema",
+    "clips": [
+      "clips/scene1.mp4",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "timeline": [
+      {
+        "speech_start": 0.2,
+        "speech_end": 4.899,
+        "start": 0.0,
+        "end": 4.9
+      },
+      {
+        "speech_start": 4.9,
+        "speech_end": 10.069,
+        "start": 4.9,
+        "end": 10.07
+      },
+      {
+        "speech_start": 10.07,
+        "speech_end": 14.456,
+        "start": 10.07,
+        "end": 14.457
+      },
+      {
+        "speech_start": 14.457,
+        "speech_end": 18.843,
+        "start": 14.457,
+        "end": 18.844
+      },
+      {
+        "speech_start": 18.844,
+        "speech_end": 23.856,
+        "start": 18.844,
+        "end": 23.857
+      },
+      {
+        "speech_start": 23.857,
+        "speech_end": 28.4,
+        "start": 23.857,
+        "end": 30.0
+      }
+    ],
+    "captions": [
+      {
+        "start": 0.2,
+        "end": 1.636,
+        "text": "팔짱 낀 사진 1장에",
+        "scene": 0
+      },
+      {
+        "start": 1.636,
+        "end": 2.941,
+        "text": "열애설이 터졌어요",
+        "scene": 0
+      },
+      {
+        "start": 2.941,
+        "end": 4.116,
+        "text": "그런데 이 사진",
+        "scene": 0
+      },
+      {
+        "start": 4.116,
+        "end": 4.899,
+        "text": "진짜일까요?",
+        "scene": 0
+      },
+      {
+        "start": 4.9,
+        "end": 5.905,
+        "text": "12월 1일",
+        "scene": 1
+      },
+      {
+        "start": 5.905,
+        "end": 7.485,
+        "text": "모자·마스크 쓴 남녀",
+        "scene": 1
+      },
+      {
+        "start": 7.485,
+        "end": 7.916,
+        "text": "사진이",
+        "scene": 1
+      },
+      {
+        "start": 7.916,
+        "end": 9.351,
+        "text": "지창욱·김지원이라며",
+        "scene": 1
+      },
+      {
+        "start": 9.351,
+        "end": 10.069,
+        "text": "퍼졌어요",
+        "scene": 1
+      },
+      {
+        "start": 10.07,
+        "end": 11.489,
+        "text": "오해는 데이트 사진",
+        "scene": 2
+      },
+      {
+        "start": 11.489,
+        "end": 13.295,
+        "text": "하지만 김지원 측은 본인이",
+        "scene": 2
+      },
+      {
+        "start": 13.295,
+        "end": 14.456,
+        "text": "아니라고 했어요",
+        "scene": 2
+      },
+      {
+        "start": 14.457,
+        "end": 16.318,
+        "text": "지창욱 측은 AI로 생성된",
+        "scene": 3
+      },
+      {
+        "start": 16.318,
+        "end": 18.046,
+        "text": "이미지라며 열애설을 전면",
+        "scene": 3
+      },
+      {
+        "start": 18.046,
+        "end": 18.843,
+        "text": "부인했어요",
+        "scene": 3
+      },
+      {
+        "start": 18.844,
+        "end": 20.386,
+        "text": "눈매가 다르다는 지적도",
+        "scene": 4
+      },
+      {
+        "start": 20.386,
+        "end": 22.186,
+        "text": "나왔죠. 이젠 목격 사진도",
+        "scene": 4
+      },
+      {
+        "start": 22.186,
+        "end": 23.856,
+        "text": "출처부터 확인해야 해요",
+        "scene": 4
+      },
+      {
+        "start": 23.857,
+        "end": 25.674,
+        "text": "여러분은 목격 사진 바로",
+        "scene": 5
+      },
+      {
+        "start": 25.674,
+        "end": 27.362,
+        "text": "믿나요? 댓글로 알려주고",
+        "scene": 5
+      },
+      {
+        "start": 27.362,
+        "end": 29.0,
+        "text": "구독해 주세요",
+        "scene": 5
+      }
+    ],
+    "motifs": [
+      "hook",
+      "chat",
+      "versus",
+      "ring",
+      "nodes",
+      "subscribe"
+    ],
+    "visual_mode": "clips+motion"
+  },
+  "files": {
+    "video": "final.mp4",
+    "thumb": "thumb.jpg",
+    "srt": "captions.srt",
+    "audio": "audio.wav"
+  },
+  "review": [
+    {
+      "item": "훅",
+      "score": 4,
+      "why": "'사진 1장, 진짜일까?' — 숫자+질문으로 2초 안에 궁금증. 큰 숫자 원 아래로 Veo 밤거리 실루엣이 깔림"
+    },
+    {
+      "item": "정확성",
+      "score": 5,
+      "why": "마이데일리·한국경제·엑스포츠뉴스 원문 확인. 'AI 생성'은 지창욱 측, '본인 아님'은 김지원 측 발언으로 구분해 씀"
+    },
+    {
+      "item": "메시지 하나",
+      "score": 5,
+      "why": "'목격 사진도 출처부터' 하나로 정리, 곁가지(규현·혜린 건) 뺌"
+    },
+    {
+      "item": "화면",
+      "score": 4,
+      "why": "8장 스틸에서 겹침·잘림 없음. 마지막 장면 '믿는다 vs 안 믿는다' 줄바꿈이 어색해 '목격 사진, 믿나요?'로 고침"
+    },
+    {
+      "item": "길이",
+      "score": 5,
+      "why": "30.0초, 말은 0.2~28.4초(228자, 약 8자/초) — 일레븐랩스 원래 속도로 들어감"
+    }
+  ],
+  "uploads": {
+    "youtube": {
+      "status": "uploaded",
+      "url": "https://youtube.com/shorts/vt6i9tTM6BA",
+      "at": "2026-12-02 13:45",
+      "privacy": "private"
+    },
+    "facebook": {
+      "status": "uploaded",
+      "url": "https://www.facebook.com/reel/1168087432457864",
+      "at": "2026-12-02 13:55",
+      "privacy": "friends"
+    },
+    "tiktok": {
+      "status": "login_needed",
+      "url": "",
+      "at": "2026-12-02 13:56",
+      "privacy": ""
+    }
+  }
+}

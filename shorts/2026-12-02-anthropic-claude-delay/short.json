@@ -1,0 +1,373 @@
+{
+  "slug": "2026-12-02-anthropic-claude-delay",
+  "date": "2026-12-02",
+  "topic": "앤트로픽, 차세대 클로드 사전학습 최소 6주 연기(11월→1월) + 14일 대기 규칙",
+  "category": "AI 속보",
+  "accent": "#ff5a36",
+  "accent2": "#7c5cff",
+  "badge": "방금 뜬 AI 속보",
+  "channel_label": "AI 속보 30초",
+  "why_selected": "메타AI가 꼽은 이번 주 화제 1위이고, 11월 30일 발표라 오늘 기준 가장 따끈한 속보예요. 지난 쇼츠(멜론 AI곡·RSA 소문·스페이스X·오픈AI vs 구글)와 회사·소재가 겹치지 않고, '속도 vs 안전' 찬반으로 댓글이 붙기 좋아요.",
+  "title": "속보: 클로드 다음 모델, 최소 6주 늦춘다…왜?",
+  "hook": "AI 속보! 앤트로픽이 다음 클로드 학습을 최소 6주 미뤘어요.",
+  "scenes": [
+    {
+      "narration": "AI 속보! 앤트로픽이 다음 클로드 학습을 최소 6주 미뤘어요.",
+      "onscreen": "클로드 6주 연기",
+      "visual": "보라 네온 블롭 사이로 멈춰 선 AI 코어, 깜빡이는 속보 배지",
+      "keyword": "6주",
+      "motif": "hook",
+      "big": "6주",
+      "image": "images/scene1.png"
+    },
+    {
+      "narration": "11월 학습을 1월로 늦췄는데, 사고 때문은 아니래요.",
+      "onscreen": "11월 → 내년 1월",
+      "visual": "11월과 1월이 맞서는 대결 화면",
+      "keyword": "내년 1월",
+      "motif": "versus",
+      "vs": [
+        "11월",
+        "1월"
+      ],
+      "big": "11 vs 1",
+      "source_label": "MacRumors · 2026-11-30"
+    },
+    {
+      "narration": "모델 보안과, AI가 의도대로 움직이는지 점검하려고요.",
+      "onscreen": "보안·정렬 점검",
+      "visual": "모델을 감싸는 네온 고리",
+      "keyword": "보안",
+      "motif": "ring",
+      "big": "보안",
+      "source_label": "Android Authority · 12/1",
+      "image": "images/scene3.png"
+    },
+    {
+      "narration": "새 모델로 다음 AI를 만들기 전 14일 대기, 법으론 60~90일을 제안했죠.",
+      "onscreen": "14일 대기 규칙",
+      "visual": "14까지 올라가는 카운터",
+      "keyword": "14일",
+      "motif": "counter",
+      "big": "14일",
+      "source_label": "TechTimes · 12/1"
+    },
+    {
+      "narration": "다음 클로드 출시는 늦어질 수 있지만, 점검은 더 깐깐해져요.",
+      "onscreen": "출시는 늦을 수도",
+      "visual": "일정 막대가 1월 쪽으로 밀리는 그래프",
+      "keyword": "늦을",
+      "motif": "bars",
+      "big": "1월",
+      "image": "images/scene5.png"
+    },
+    {
+      "narration": "속도보다 안전, 찬성인가요? 댓글 남기고 구독해 주세요.",
+      "onscreen": "속도 vs 안전?",
+      "visual": "구독 버튼과 찬반 댓글 질문",
+      "keyword": "안전",
+      "motif": "subscribe"
+    }
+  ],
+  "cta": "속도보다 안전, 찬성인가요? 댓글 남기고 구독해 주세요.",
+  "description": "앤트로픽이 차세대 클로드 모델 사전학습을 11월에서 1월로, 최소 6주 미뤘어요(사고 때문이 아닌 보안·정렬 점검).\n새 모델을 다음 모델 개발에 쓰기 전 14일을 기다리고, 법으로는 60~90일 대기를 제안했어요.\n속도보다 안전, 여러분은 찬성인가요?",
+  "hashtags": [
+    "#shorts",
+    "#AI속보",
+    "#클로드",
+    "#앤트로픽",
+    "#AI안전"
+  ],
+  "sources": [
+    {
+      "title": "Anthropic Delays Next Claude Model, Wants Rivals to Follow (MacRumors, 2026-11-30)",
+      "url": "https://www.macrumors.com/2026/11/30/anthropic-ai-development-delay/"
+    },
+    {
+      "title": "Anthropic Delays AI Model Six Weeks, Asks Congress to Mandate 60-to-90-Day Self-Improvement Pause (TechTimes, 2026-12-01)",
+      "url": "https://www.techtimes.com/articles/331878/20261201/anthropic-delays-ai-model-six-weeks-asks-congress-mandate-60-90-day-self-improvement-pause.htm"
+    },
+    {
+      "title": "Anthropic has delayed its next Claude model by at least six weeks (Android Authority, 2026-12-01)",
+      "url": "https://www.androidauthority.com/anthropic-claude-model-delay-six-weeks-3741590/"
+    }
+  ],
+  "research": {
+    "topic_from": [
+      "meta_ai",
+      "gemini"
+    ],
+    "script_from": "gemini",
+    "shorts_trends": [
+      "첫 1~2초 안에 결론·충격 수치·질문, 길이 15~35초",
+      "1.5~2.5초마다 화면 변화(줌·B-roll)",
+      "하단 안전 영역 2줄 이하 굵은 자막, 핵심 단어만 색 강조",
+      "마지막 문장을 첫 문장과 이어 루프 유도",
+      "해시태그 #Shorts 포함 3~5개"
+    ]
+  },
+  "variant": {
+    "version": 5,
+    "angle": "breaking",
+    "motion": "neon",
+    "music": "lofi",
+    "voice": "news_m",
+    "route": "meta_motion",
+    "accent": "#ff5a36",
+    "accent2": "#7c5cff",
+    "seed": 2380,
+    "voice_used": {
+      "engine": "elevenlabs",
+      "name": "Eric - Smooth, Trustworthy",
+      "model": "eleven_multilingual_v2"
+    }
+  },
+  "notes": [
+    "제미나이 1단계 답은 '실시간 웹검색 제한'으로 뉴스 목록을 주지 않아 주제는 메타AI 답 + WebSearch로 골랐음",
+    "제미나이 대본에서 '개발이 6주 멈췄다'(→학습 연기, 다른 연구는 계속), '90일 요구'(→60~90일 제안), '더 안전한 AI 출시 예고'(추측) 를 고쳤음",
+    "메타AI '움직이게(Animate)' 요청 → '영상 생성은 지금 사용할 수 없어요' 답이라 클립 대신 Imagine 이미지 3장(장면 1·3·5)을 켄번스 배경으로 씀",
+    "제미나이 이미지 후보는 시간 관계로 생략 (메타 이미지 품질 충분)",
+    "메타AI·제미나이 화면에 무료 음악 생성 기능이 보이지 않아 render.py lofi 프리셋으로 배경음 합성",
+    "일레븐랩스 첫 음성은 override_speed 1.223 → 대본을 줄여 다시 만듦 (1.039). 내레이션 204자로 규칙 하한(200)에 가까움"
+  ],
+  "candidates": {
+    "A": "images/meta_scene1.webp",
+    "chosen": "meta",
+    "reason": "메타AI Imagine 9:16 네온 블롭 이미지 3장 — 글자·워터마크 없음, 보라/주황 강조색과 맞음"
+  },
+  "override_speed": 1.039,
+  "render": {
+    "duration": 30.0,
+    "fps": 30,
+    "size": "1080x1920",
+    "voice": "elevenlabs:narration_override.mp3",
+    "music": "synth:lofi",
+    "motion_style": "neon",
+    "clips": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "timeline": [
+      {
+        "speech_start": 0.2,
+        "speech_end": 4.929,
+        "start": 0.0,
+        "end": 4.929
+      },
+      {
+        "speech_start": 4.929,
+        "speech_end": 9.133,
+        "start": 4.929,
+        "end": 9.133
+      },
+      {
+        "speech_start": 9.133,
+        "speech_end": 13.512,
+        "start": 9.133,
+        "end": 13.512
+      },
+      {
+        "speech_start": 13.512,
+        "speech_end": 19.468,
+        "start": 13.512,
+        "end": 19.468
+      },
+      {
+        "speech_start": 19.468,
+        "speech_end": 24.022,
+        "start": 19.468,
+        "end": 24.022
+      },
+      {
+        "speech_start": 24.022,
+        "speech_end": 28.401,
+        "start": 24.022,
+        "end": 30.0
+      }
+    ],
+    "captions": [
+      {
+        "start": 0.2,
+        "end": 1.92,
+        "text": "AI 속보! 앤트로픽이",
+        "scene": 0
+      },
+      {
+        "start": 1.92,
+        "end": 3.783,
+        "text": "다음 클로드 학습을 최소",
+        "scene": 0
+      },
+      {
+        "start": 3.783,
+        "end": 4.929,
+        "text": "6주 미뤘어요",
+        "scene": 0
+      },
+      {
+        "start": 4.929,
+        "end": 6.581,
+        "text": "11월 학습을 1월로",
+        "scene": 1
+      },
+      {
+        "start": 6.581,
+        "end": 8.382,
+        "text": "늦췄는데 사고 때문은",
+        "scene": 1
+      },
+      {
+        "start": 8.382,
+        "end": 9.133,
+        "text": "아니래요",
+        "scene": 1
+      },
+      {
+        "start": 9.133,
+        "end": 10.853,
+        "text": "모델 보안과 AI가",
+        "scene": 2
+      },
+      {
+        "start": 10.853,
+        "end": 12.417,
+        "text": "의도대로 움직이는지",
+        "scene": 2
+      },
+      {
+        "start": 12.417,
+        "end": 13.512,
+        "text": "점검하려고요",
+        "scene": 2
+      },
+      {
+        "start": 13.512,
+        "end": 15.255,
+        "text": "새 모델로 다음 AI를",
+        "scene": 3
+      },
+      {
+        "start": 15.255,
+        "end": 17.144,
+        "text": "만들기 전 14일 대기",
+        "scene": 3
+      },
+      {
+        "start": 17.144,
+        "end": 18.741,
+        "text": "법으론 60~90일을",
+        "scene": 3
+      },
+      {
+        "start": 18.741,
+        "end": 19.468,
+        "text": "제안했죠",
+        "scene": 3
+      },
+      {
+        "start": 19.468,
+        "end": 21.46,
+        "text": "다음 클로드 출시는 늦어질",
+        "scene": 4
+      },
+      {
+        "start": 21.46,
+        "end": 23.168,
+        "text": "수 있지만 점검은 더",
+        "scene": 4
+      },
+      {
+        "start": 23.168,
+        "end": 24.022,
+        "text": "깐깐해져요",
+        "scene": 4
+      },
+      {
+        "start": 24.022,
+        "end": 25.23,
+        "text": "속도보다 안전",
+        "scene": 5
+      },
+      {
+        "start": 25.23,
+        "end": 27.193,
+        "text": "찬성인가요? 댓글 남기고",
+        "scene": 5
+      },
+      {
+        "start": 27.193,
+        "end": 29.001,
+        "text": "구독해 주세요",
+        "scene": 5
+      }
+    ],
+    "motifs": [
+      "hook",
+      "versus",
+      "ring",
+      "counter",
+      "bars",
+      "subscribe"
+    ],
+    "visual_mode": "images+motion"
+  },
+  "files": {
+    "video": "final.mp4",
+    "thumb": "thumb.jpg",
+    "srt": "captions.srt",
+    "audio": "audio.wav"
+  },
+  "review": [
+    {
+      "item": "훅",
+      "score": 4,
+      "why": "첫 2초 '속보 + 클로드 6주 연기' 숫자 배지와 6주 원 — 다만 '왜?'를 더 세게 던질 여지"
+    },
+    {
+      "item": "정확성",
+      "score": 5,
+      "why": "MacRumors·TechTimes·Android Authority 원문 확인, 기사마다 다른 직원 수·추측성 문장은 뺌"
+    },
+    {
+      "item": "메시지 하나",
+      "score": 5,
+      "why": "'속도 대신 안전 점검으로 학습 연기' 하나, 무슨 일→왜→나한테 영향 순서"
+    },
+    {
+      "item": "화면",
+      "score": 4,
+      "why": "최종 프레임 6장 확인, 겹침·잘림 없음. 11월 안 '1월' 형광펜 겹침은 '내년 1월'로 고침"
+    },
+    {
+      "item": "길이",
+      "score": 5,
+      "why": "30.0초 · 1080x1920 · 30fps, 일레븐랩스 Eric 1.04배 (첫 렌더 1.22배라 대본 235→209자로 줄임)"
+    }
+  ],
+  "uploads": {
+    "youtube": {
+      "status": "uploaded",
+      "url": "https://youtube.com/shorts/kCQmyU3d_zU",
+      "at": "2026-12-02 05:20",
+      "privacy": "private",
+      "note": "채널 reaallabout(@김현진-k1f8b). 맞춤 썸네일은 전화번호 인증 필요해 생략"
+    },
+    "tiktok": {
+      "status": "login_needed",
+      "url": "",
+      "at": "2026-12-02 05:20",
+      "privacy": ""
+    },
+    "facebook": {
+      "status": "uploaded",
+      "url": "https://www.facebook.com/reel/2604539790043348/",
+      "at": "2026-12-02 05:25",
+      "privacy": "friends",
+      "note": "지정 주소(reel/1618916576356532)는 남의 릴스라 로그인된 계정(김현진)의 릴스 만들기로 업로드. AI 레이블 켬"
+    }
+  }
+}

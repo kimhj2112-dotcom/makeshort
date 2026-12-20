@@ -1178,6 +1178,9 @@ def render(slug, voice=None, still=None):
         raise SystemExit(f"{folder / 'short.json'} 없음")
     if not short.get("scenes"):
         raise SystemExit("scenes 가 비어 있음")
+    global TARGET_SEC
+    if isinstance(short.get("target_seconds"), (int, float)):  # 템플릿 길이를 따를 때 (15~60초)
+        TARGET_SEC = float(min(60, max(15, short["target_seconds"])))
     pitch = "+0Hz"
     if not voice:
         voice, pitch = variant_voice(short)

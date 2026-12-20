@@ -316,8 +316,9 @@
     "youtube": {
       "status": "uploaded",
       "url": "https://youtube.com/shorts/MnEEf7j2MNQ",
-      "at": "2026-12-01 21:55",
-      "privacy": "private"
+      "at": "2026-12-01 23:25",
+      "privacy": "public",
+      "note": "21:55 비공개 업로드분을 공개로 전환 (재업로드 안 함)"
     },
     "tiktok": {
       "status": "login_needed",
