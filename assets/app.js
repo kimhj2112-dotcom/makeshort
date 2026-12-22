@@ -138,7 +138,7 @@ $("#tplAspects").addEventListener("change", (e) => {
   if (!document.querySelector("#tplAspects input:checked")) { e.target.checked = true; toast("하나 이상은 골라 주세요"); }
 });
 
-// ── 메타AI (선택) ── 메타 약관이 자동 조작을 금지해서, 질문 복사까지만 돕고 보내기는 사람이 한다
+// ── 메타AI (선택) ── 에이전트가 직접 검색하지만, 사용자가 받은 답을 붙여넣으면 그것을 대신 쓴다
 $("#btnMeta").addEventListener("click", () => {
   const today = new Date().toLocaleDateString("sv"), topic = $("#topic").value.trim();
   const box = document.createElement("textarea"); // 휴대폰(http)에서는 clipboard API 가 없어 이 방식을 쓴다
