@@ -22,6 +22,12 @@ ANGLES = {
     "myth": {"label": "오해 vs 사실", "guide": "퍼지고 있는 소문·오해 하나를 짚고 기사 원문으로 사실을 바로잡기", "badge": "팩트체크"},
     "howto": {"label": "30초 따라하기", "guide": "새로 나온 AI 기능 하나를 시청자가 바로 써 볼 수 있게 3단계로", "badge": "30초 AI 꿀팁"},
     "future": {"label": "미래 예측", "guide": "오늘 소식이 1년 뒤 일상을 어떻게 바꿀지 구체적 장면 3개로", "badge": "1년 뒤 AI"},
+    "explainer": {"label": "1분 개념 설명", "guide": "요즘 자주 들리는 AI 용어 하나를 '한 줄 정의 → 쉬운 비유 → 오늘 뉴스 속 예시'로", "badge": "AI 용어 30초"},
+    "numbers": {"label": "숫자로 보는 AI", "guide": "오늘 소식의 핵심 숫자 3개를 하나씩 크게 보여 주고 그 숫자가 뜻하는 것을 한 줄로", "badge": "숫자로 보는 AI"},
+    "story": {"label": "비하인드 스토리", "guide": "소식 뒤의 사람·회사 이야기를 '처음 → 위기 → 지금' 짧은 이야기로", "badge": "AI 비하인드"},
+    "quiz": {"label": "퀴즈 · 맞혀 보세요", "guide": "첫 장면에 질문을 던지고 보기 2~3개를 보여 준 뒤, 끝에서 정답과 이유를 공개", "badge": "AI 퀴즈"},
+    "reaction": {"label": "반응 모음", "guide": "소식 하나에 대한 전문가·커뮤니티 반응을 찬성·반대로 나눠 3개 정리하고 시청자 의견 묻기", "badge": "다들 뭐래?"},
+    "checklist": {"label": "체크리스트", "guide": "오늘 소식과 관련해 시청자가 지금 확인하거나 해 볼 일 3가지를 체크 표시로 하나씩", "badge": "지금 체크"},
 }
 
 # 모션그래픽 형식 — render.py 의 STYLE 과 짝을 이룬다
@@ -31,6 +37,10 @@ MOTIONS = {
     "kinetic": {"label": "키네틱 타이포", "desc": "장면마다 바뀌는 색 블록 · 사선 줄무늬 · 줌 펀치 + 플래시"},
     "cinema": {"label": "시네마 필름", "desc": "레터박스 · 필름 그레인 · 따뜻한 톤 · 검정 디졸브 · 페이드업"},
     "blueprint": {"label": "블루프린트", "desc": "남색 모눈 · 선 그림 · 패널 슬라이드 · 왼쪽에서 밀려 등장"},
+    "aurora": {"label": "오로라 그라데이션", "desc": "청록·보라 오로라 빛 · 은은한 그레인 · 부드러운 디졸브 · 페이드업"},
+    "pop": {"label": "팝아트 컬러", "desc": "장면마다 바뀌는 쨍한 색 · 물방울 점 · 대각선 와이프 · 쾅 등장 + 색 박스 자막"},
+    "terminal": {"label": "해커 터미널", "desc": "검정 화면 · 초록 모눈 · 스캔라인 · 글리치 컷 · 타자 등장"},
+    "minimal": {"label": "미니멀 모노", "desc": "짙은 회색 단색 · 장식 없음 · 패널 슬라이드 · 깔끔한 자막"},
 }
 
 # 배경음악 — render.py 가 직접 합성 (저작권 없음). AI 음악 파일이 있으면 그걸 쓴다
@@ -76,6 +86,10 @@ PALETTES = {
     "kinetic": [("#ffd400", "#ff3d00"), ("#00e0b8", "#ff2e63"), ("#ff8a00", "#3a86ff")],
     "cinema": [("#ffb347", "#c0392b"), ("#e8c07d", "#8e44ad"), ("#f4a261", "#2a9d8f")],
     "blueprint": [("#4fc3f7", "#ffca28"), ("#80deea", "#ff7043"), ("#90caf9", "#ffee58")],
+    "aurora": [("#3ef0c0", "#8b5cf6"), ("#22d3ee", "#c084fc"), ("#5eead4", "#6366f1")],
+    "pop": [("#ff2e88", "#ffd400"), ("#00b4ff", "#ff5c00"), ("#7cff4f", "#ff2e88")],
+    "terminal": [("#39ff14", "#00e5ff"), ("#00ff9c", "#ffd400"), ("#4ade80", "#22d3ee")],
+    "minimal": [("#ff5a36", "#3b82f6"), ("#3b82f6", "#facc15"), ("#10b981", "#f43f5e")],
 }
 
 KINDS = {"angle": ANGLES, "motion": MOTIONS, "music": MUSICS, "voice": VOICES, "route": ROUTES}
@@ -110,6 +124,7 @@ def next_version():
 def pick(overrides=None, seed=None):
     """최근 2~3편에 쓴 값은 피해서 하나씩 고른다. overrides 로 특정 값 고정 가능."""
     rng = random.Random(seed)
+    prompt = " ".join(str((overrides or {}).get("motion_prompt") or "").split())[:300]
     overrides = {k: v for k, v in (overrides or {}).items() if k in KINDS and v in KINDS[k] and not KINDS[k][v].get("retired")}
     hist = recent()
     v = {"version": next_version()}
@@ -125,6 +140,8 @@ def pick(overrides=None, seed=None):
     acc, acc2 = rng.choice(PALETTES[v["motion"]])
     v["accent"], v["accent2"] = acc, acc2
     v["seed"] = rng.randint(1, 9999)
+    if prompt:
+        v["motion_prompt"] = prompt
     return v
 
 
@@ -143,6 +160,8 @@ def prompt_block(v):
         f"- 생성 버전: **v{v['version']}**",
         f"- 주제 형식 `{v['angle']}` — {a['label']}: {a['guide']} (첫 장면 배지 예: '{a['badge']}')",
         f"- 모션그래픽 `{v['motion']}` — {MOTIONS[v['motion']]['label']}: {MOTIONS[v['motion']]['desc']} · 강조색 {v['accent']} / {v['accent2']}",
+        *([f"- 모션그래픽 프롬프트(사용자가 직접 씀): 「{v['motion_prompt']}」 — 2단계 「모션그래픽 프롬프트」 규칙대로 반영"]
+          if v.get("motion_prompt") else []),
         f"- 배경음악 `{v['music']}` — {MUSICS[v['music']]['label']}: {MUSICS[v['music']]['desc']}",
         f"- 목소리 `{v['voice']}` — {vo['label']} · 일레븐랩스 후보 목소리 {', '.join(vo['eleven']['names'])} ({vo['eleven']['hint']}) · 대체 edge-tts {vo['edge']['name']}",
         f"- AI 재료 경로 `{v['route']}` — {ROUTES[v['route']]['plan']}",

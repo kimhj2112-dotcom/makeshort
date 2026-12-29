@@ -27,7 +27,9 @@
           <div class="v-head"><b>🧬 이번 생성 버전 <span id="vNum">v–</span></b>
             <button type="button" class="btn v-roll" id="btnRoll" title="고정하지 않은 항목을 다시 뽑아요">🎲 다시 뽑기</button></div>
           <div class="v-grid" id="vGrid"></div>
-          <div class="hint">매번 최근 쇼츠와 겹치지 않게 <b>주제 형식 · 모션그래픽 · 음악 · 목소리(일레븐랩스) · AI 재료</b>를 바꿔요. 항목을 골라 고정할 수도 있어요.</div>
+          <label class="v-prompt"><small>🎨 모션그래픽 프롬프트 (선택)</small>
+            <input id="vMotionPrompt" maxlength="300" placeholder="원하는 화면 느낌 — 예: 파스텔 하늘색, 둥근 도형이 통통 튀게, 자막은 크게" aria-label="모션그래픽 프롬프트"></label>
+          <div class="hint">매번 최근 쇼츠와 겹치지 않게 <b>주제 형식 · 모션그래픽 · 음악 · 목소리(일레븐랩스) · AI 재료</b>를 바꿔요. 항목을 골라 고정할 수도 있어요. 프롬프트를 쓰면 색·분위기·장면 모션을 그 느낌에 맞춰요.</div>
         </div>
         <details class="variant metabox tplbox" id="tplBox">
           <summary>🎞️ 숏폼 템플릿 링크로 만들기 (선택) <span class="chip v" id="tplOn" hidden>켜짐</span></summary>

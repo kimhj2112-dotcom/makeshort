@@ -822,6 +822,14 @@ STYLES = {
                "caption": "plain", "motifs": ["ring", "wave", "versus", "nodes", "chat"]},
     "blueprint": {"bg": ((12, 34, 78), (5, 16, 44)), "deco": ["blueprint"], "trans": "slide", "enter": "slide",
                   "caption": "box", "motifs": ["nodes", "bars", "versus", "counter", "ring"]},
+    "aurora": {"bg": ((6, 28, 34), (20, 8, 40)), "deco": ["blobs", "grain"], "trans": "fade", "enter": "fadeup",
+               "caption": "stroke", "motifs": ["wave", "ring", "nodes", "chat", "bars"]},
+    "pop": {"bg": "scene", "deco": ["dots"], "trans": "wipe", "enter": "slam",
+            "caption": "accentbox", "motifs": ["counter", "versus", "bars", "chat", "ring"]},
+    "terminal": {"bg": ((0, 6, 2), (2, 14, 6)), "deco": ["lines", "scan"], "trans": "glitch", "enter": "type",
+                 "caption": "box", "motifs": ["counter", "nodes", "wave", "bars", "chat"]},
+    "minimal": {"bg": ((26, 26, 30), (14, 14, 17)), "deco": [], "trans": "slide", "enter": "slide",
+                "caption": "plain", "motifs": ["bars", "counter", "ring", "versus", "nodes"]},
 }
 
 
@@ -903,7 +911,7 @@ class Renderer:
         self.style_name = self.variant.get("motion") if self.variant.get("motion") in STYLES else "neon"
         st = self.st = STYLES[self.style_name]
         n = len(short["scenes"])
-        if st["bg"] == "scene":  # 키네틱: 장면마다 다른 색 블록
+        if st["bg"] == "scene":  # 키네틱 · 팝: 장면마다 다른 색 블록
             def mix(c, k):
                 return tuple(int(v * k) for v in c[:3])
             self.bgs = [gradient(mix(accent if i % 2 == 0 else accent2, 0.42), mix(accent2 if i % 2 == 0 else accent, 0.16)) for i in range(n)]

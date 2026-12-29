@@ -31,7 +31,7 @@
    - 길이 · 장면 수 · 평균 컷 간격(초)
    - 훅(첫 2초에 무엇을 어떻게) · 흐름(장면별 역할 한 줄씩) · 끝맺음/CTA
    - 자막: 위치 · 크기 · 한 줄 글자 수 · 강조 방식 · 등장 애니메이션
-   - 색감·레이아웃·전환 → 가장 가까운 `motion` 프리셋(neon·glitch·kinetic·cinema·blueprint)과 강조색 두 개(#hex)
+   - 색감·레이아웃·전환 → 가장 가까운 `motion` 프리셋(neon·glitch·kinetic·cinema·blueprint·aurora·pop·terminal·minimal)과 강조색 두 개(#hex)
    - 음악 분위기(장르·bpm 추정) → 가장 가까운 `music` 프리셋 · 말투 → 가장 가까운 `voice` 프리셋
 4. **적용** (참고 강도가 '최대한 비슷하게'면 아래를 그대로, '살짝 참고'면 생성 버전과 충돌하지 않는 것만):
    - `structure` → 2단계 제미나이 대본 요청에 "장면 흐름: <분석한 흐름>" 과 훅 방식을 덧붙인다. 주제 형식(angle)보다 템플릿 흐름이 우선.
@@ -93,6 +93,11 @@
 - 장면마다 `motif` 와 `big` 을 붙인다 (SCRIPT_RULES 5절). 첫 장면 `hook`, 마지막 `subscribe`.
   가운데 장면 motif 는 hook·subscribe 를 뺀 `ring · nodes · bars · chat · wave · counter(숫자 카운트업) · versus(A vs B, 장면에 "vs":["A","B"])` 중에서 **이번 모션 형식에 어울리게** 고르고, 지난 쇼츠의 `render.motifs` 순서와 같지 않게 한다.
 - `variant` (위 JSON 그대로) 를 short.json 에 넣는다. `accent`·`accent2` 는 variant 값과 같게.
+- **모션그래픽 프롬프트** — `variant.motion_prompt` 가 있으면 사용자가 원하는 화면 느낌이다. 템플릿 다음, 자동 뽑기보다 우선한다.
+  render.py 가 직접 읽지는 않으므로 이렇게 옮긴다: ① 색 이야기가 있으면 `accent`·`accent2`(variant · short.json 둘 다)를 그 색의 #hex 로,
+  ② 분위기가 지금 `variant.motion` 보다 다른 프리셋(위 목록)에 더 가까우면 바꾸고 `variant.prompt_overrides = {"motion": "..."}` 로 남기고,
+  ③ 장면 `motif` · `onscreen` 길이 · `big` 을 프롬프트에 맞게 고르고, ④ 3단계 AI 재료 프롬프트(영어)에 같은 분위기를 넣는다.
+  render.py 로 못 하는 요청(예: 3D, 특정 캐릭터)은 가장 가까운 것으로 하고 `notes` 에 한 줄.
 - `shorts/<slug>/short.json` 저장 (형식: `docs/SHORT_SCHEMA.md`). `--status scripting`.
 
 <!--ego-->

@@ -83,6 +83,8 @@ async function loadVariant() {
     return `<label class="v-item ${vPinned[k] ? "pinned" : ""}" style="--i:${i}"><small>${sw}${label}${vPinned[k] ? " · 고정" : ""}</small>
       <select data-k="${k}" aria-label="${label}">${opts}</select></label>`;
   }).join("");
+  const mp = $("#vMotionPrompt");
+  if (mp && document.activeElement !== mp) mp.value = vPinned.motion_prompt || "";
   document.querySelectorAll("#vGrid select").forEach((s) => s.addEventListener("change", () => { vPinned[s.dataset.k] = s.value; loadVariant(); }));
 }
 
@@ -91,6 +93,8 @@ async function make(force = false) {
   try {
     // 화면에 보이는 버전 그대로 보낸다 (서버가 버전 번호·시드는 다시 매김)
     const variant = vNext ? Object.fromEntries(V_KINDS.map(([k]) => [k, vNext[k]])) : null;
+    const motionPrompt = $("#vMotionPrompt").value.trim();
+    if (variant && motionPrompt) variant.motion_prompt = motionPrompt;
     const meta = $("#meta").value.trim();
     const template = tplValue();
     if (template === false) { $("#tplBox").open = true; $("#tplUrl").focus(); return toast("템플릿 링크가 올바르지 않아요 (https:// 주소)"); }
@@ -99,7 +103,9 @@ async function make(force = false) {
     toast(`v${job.variant?.version ?? ""} 시작${job.template ? ` · 템플릿(${job.template.kind_label})` : ""} · ${L.motion || ""} · ${L.music || ""} · ${L.voice || ""}`);
     if (meta && !job.meta) toast("서버가 예전 버전이라 메타AI 답은 빠졌어요. 서버 창을 닫고 start.bat 을 다시 실행해 주세요"); else $("#meta").value = "";
     if (template && !job.template) toast("서버가 예전 버전이라 템플릿은 빠졌어요. 서버 창을 닫고 start.bat 을 다시 실행해 주세요");
+    if (motionPrompt && !job.variant?.motion_prompt) toast("서버가 예전 버전이라 모션그래픽 프롬프트는 빠졌어요. 서버 창을 닫고 start.bat 을 다시 실행해 주세요");
     for (const k in vPinned) delete vPinned[k];
+    $("#vMotionPrompt").value = "";
     loadVariant();
   } catch (e) {
     if (e.status === 409 && confirm("이미 만들고 있는 쇼츠가 있어요. 하나 더 시작할까요?")) return make(true);
@@ -152,6 +158,7 @@ $("#btnMeta").addEventListener("click", () => {
 });
 
 $("#btnMake").addEventListener("click", (e) => { ripple(e); make(); });
+$("#vMotionPrompt").addEventListener("input", (e) => { const t = e.target.value.trim(); if (t) vPinned.motion_prompt = t; else delete vPinned.motion_prompt; });
 $("#btnRoll").addEventListener("click", (e) => { ripple(e); loadVariant(); });
 $("#topic").addEventListener("keydown", (e) => { if (e.key === "Enter") make(); });
 (async () => { await loadShorts(); loadVariant(); loadJobs().catch((e) => ($("#makeHint").textContent = `상태 확인 실패: ${e.message}`)); })();
