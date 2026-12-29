@@ -35,6 +35,7 @@ trendblog(버튼 → Paseo → Claude 흐름)와 skillallabout의 「쇼츠 영�
 2. 화면에서 미리보기 · 예상 가격(공식 API 초당 $0.08 기준, 원화는 `MAKESHORT_KRW_PER_USD`, 기본 1450) · 크레딧 · **무료로 만들 수 있는 분량**을 보고 **🆓 무료 분량만** 또는 **💳 동의하고 만들기**를 누른다 → 제작 에이전트(`prompts/shop_make.md`)가 https://muse.ai/ 에서 Muse Video 2로 승인한 범위 안의 장면만 만들고, 내레이션·음악·자막을 넣어 `render.py`(`clip_style: product`)로 `final.mp4` 를 만든다.
 - 기준 영상은 **구조·타이밍·컷 리듬만** 따른다. 화면·문구·음원은 새로 만든다 (저작권). 제품 모습은 상품 페이지 사진 그대로 두고 과장하지 않는다. 제휴 링크를 쓰면 설명에 대가성 문구, AI 장면이 있으면 「AI로 만든 장면 포함」을 넣는다.
 - Muse Video 2 는 메타가 공식 MCP를 내지 않아 브라우저(윈도우 ego · 리눅스 Claude in Chrome)로 쓴다. 무료 한도도 공개되지 않아 에이전트가 화면에서 읽은 값만 보여 준다.
+- **🆓 Leonardo AI 이미지로**: Muse · 구글 Flow 대신 Leonardo AI 무료 플랜(하루 150 토큰, 24시간마다 다시 채워짐 · 이월 없음)으로 장면을 세로 9:16 **정지 이미지**(`images/sceneN.png`)로 만든다 → render.py 가 켄번스로 깐다. 무료 토큰 안에서만 만들고 업그레이드·구매는 하지 않는다 (`prompts/leonardo_images.md`). 무료 계정은 결과물·프롬프트가 커뮤니티에 공개되니 얼굴·개인정보·미공개 기획은 넣지 않는다. 첫 화면 「AI 재료」에서도 `Leonardo AI 이미지`를 고를 수 있다.
 - `shop/` 은 PC마다 따로 (git 제외).
 
 ## 업로드 주소 정하기

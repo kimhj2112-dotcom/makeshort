@@ -73,6 +73,8 @@ ROUTES = {
                     "plan": "메타AI(meta.ai) Imagine 으로 장면 배경을 만들고 '움직이게(Animate)'로 짧은 영상 클립 → clips/; 제미나이 이미지는 후보로"},
     "gemini_motion": {"label": "제미나이 영상/이미지",
                       "plan": "제미나이에서 무료 범위 안의 짧은 영상(Veo) 또는 이미지 → clips/·images/"},
+    "leonardo_image": {"label": "Leonardo AI 이미지 (하루 150 토큰 무료)",
+                       "plan": "Leonardo AI 무료 플랜(하루 150 토큰, 매일 다시 채워짐)으로 세로 9:16 장면 이미지 → images/ (켄번스로 움직임)"},
     "dual_image": {"label": "제미나이 vs ChatGPT 이미지 2안",
                    "plan": "같은 프롬프트로 제미나이(A) · ChatGPT(B) 이미지 2안을 만들어 비교 후 고르기"},
     # 주제 쇼츠 계획 흐름 전용 (사이트가 직접 넣는다 — 자동으로는 뽑지 않으므로 retired 로 둔다)

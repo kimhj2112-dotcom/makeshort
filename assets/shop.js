@@ -49,13 +49,14 @@ function renderEstimate(job, plan) {
     ["비교: 구글 Flow Omni 1.2 Flash", flowRow(fl.omni_credits, fl.omni_krw, fl.omni_free_today) + `<br><span class="hint">720p 초당 3 크레딧 · 10초까지 · 구독 단가 = 월 요금 ÷ 월 크레딧 · 충전은 Pro·Ultra 만 · ${esc(fl.source)}</span>`],
   );
   else lines.push(["비교: 구글 Flow", `<span class="hint">미리보기를 다시 만들면 Flow 가격이 같이 나와요</span>`]);
+  lines.push(["무료: Leonardo AI 이미지", `장면 ${e.muse_clips ?? "–"}개를 세로 9:16 <b>정지 이미지</b>로 · 🆓 하루 150 토큰 안에서만<br><span class="hint">영상 대신 이미지에 천천히 확대·이동 효과를 줘요 · 무료 계정은 결과물·프롬프트가 커뮤니티에 공개돼요 · 장당 토큰은 Leonardo 화면에서 읽어요</span>`]);
   let action = "";
   const FLOW_MODEL = { veo31: "Veo 3.1 Lite", veo31_then_omni: "Veo 3.1 Lite → Omni 1.2 Flash", omni12_flash: "Omni 1.2 Flash" };
   const flowCredits = (m) => !fl ? null : m === "veo31" ? fl.veo_credits : fl.omni_credits;
   const flowWon = (m) => !fl ? null : m === "veo31" ? fl.veo_krw : fl.omni_krw;
-  if (a) action = `<div class="linkbox">✅ ${esc(a.at?.replace("T", " ") || "")} 승인 — ${a.engine === "flow"
+  if (a) action = `<div class="linkbox">✅ ${esc(a.at?.replace("T", " ") || "")} 승인 — ${a.engine === "leonardo" ? `Leonardo AI 무료 토큰만 (하루 ${a.daily_free || 150})` : a.engine === "flow"
     ? `구글 Flow ${esc(FLOW_MODEL[a.model] || a.model)} · ${a.mode === "free" ? "하루 무료 몫만" : `최대 ${a.max_credits} 크레딧`}`
-    : a.mode === "free" ? "Muse 무료 분량만" : `Muse 예상 ${usd(a.usd)}(${a.max_seconds}초)까지`}${plan.spent ? ` · 쓴 것: ${plan.spent.total_seconds ?? 0}초 / ${plan.spent.total_credits ?? 0} 크레딧` : ""}</div>`;
+    : a.mode === "free" ? "Muse 무료 분량만" : `Muse 예상 ${usd(a.usd)}(${a.max_seconds}초)까지`}${plan.spent ? (plan.spent.engine === "leonardo" ? ` · 쓴 것: 이미지 ${(plan.spent.shots || []).length}장 / ${plan.spent.total_tokens ?? 0} 토큰` : ` · 쓴 것: ${plan.spent.total_seconds ?? 0}초 / ${plan.spent.total_credits ?? 0} 크레딧`) : ""}</div>`;
   else if (job.status === "awaiting_approval") action = `
     <div class="upload-row">
       <button class="btn-make" id="okFree" ${free && e.free_cover_seconds > 0 ? "" : "disabled title='무료 분량을 확인하지 못했어요'"}>🆓 Muse 무료 분량만</button>
@@ -68,12 +69,17 @@ function renderEstimate(job, plan) {
       <button class="btn-make" id="okFlowFree">🆓 Flow 하루 무료 몫만</button>
       <button class="btn-make" id="okFlow" style="background:var(--accent)">🎬 구글 Flow로 만들기 (최대 <span id="flowMax">${fl.veo_credits}</span> 크레딧)</button>
     </div>
-    <p class="hint">구글 Flow는 내 구글 계정의 크레딧을 써요. 「하루 무료 몫만」은 매일 들어오는 ${fl.daily_free} 크레딧 안에서만 만들고, 넘는 장면은 모션그래픽으로 둬요. 「구글 Flow로 만들기」는 고른 모델의 예상 크레딧을 넘으면 멈춰요. 충전·구독은 하지 않아요.</p>` : ""}`;
+    <p class="hint">구글 Flow는 내 구글 계정의 크레딧을 써요. 「하루 무료 몫만」은 매일 들어오는 ${fl.daily_free} 크레딧 안에서만 만들고, 넘는 장면은 모션그래픽으로 둬요. 「구글 Flow로 만들기」는 고른 모델의 예상 크레딧을 넘으면 멈춰요. 충전·구독은 하지 않아요.</p>` : ""}
+    <div class="upload-row">
+      <button class="btn-make" id="okLeo">🆓 Leonardo AI 이미지로 (하루 150 토큰 무료)</button>
+    </div>
+    <p class="hint">Leonardo AI 무료 플랜으로 장면을 세로 이미지로 만들어요. 오늘 남은 토큰 안에서만 만들고, 모자라면 그 장면은 모션그래픽으로 둬요. 업그레이드·토큰 구매는 하지 않아요. 크롬(윈도우는 ego)에서 app.leonardo.ai에 한 번 로그인해 두세요.</p>`;
   $("#estimate").innerHTML = `<h3>예상 크레딧 · 가격</h3><div class="kv">${lines.map(([k, v]) => `<span class="hint">${k}</span><span>${v}</span>`).join("")}</div>${action}`;
   const go = async (mode, btn, engine = "muse") => {
     if (dirty && !confirm("고친 대본을 아직 적용하지 않았어요. 고치기 전 대본으로 만들까요?")) return;
     const model = engine === "flow" ? $("#flowModel").value : undefined;
-    const msg = engine === "flow"
+    const msg = engine === "leonardo" ? "Leonardo AI 무료 토큰(하루 150) 안에서 장면 이미지를 만들까요?"
+      : engine === "flow"
       ? (mode === "free" ? `구글 Flow ${FLOW_MODEL[model]}로 오늘 무료 몫(${fl.daily_free} 크레딧)만큼 만들까요?`
         : `구글 Flow ${FLOW_MODEL[model]}로 최대 ${flowCredits(model)} 크레딧(충전 단가 약 ${won(flowWon(model).topup)})까지 만들까요?`)
       : mode === "free" ? "무료 분량만 Muse Video 2로 만들까요?" : `Muse Video 2로 최대 ${e.muse_seconds}초 (약 ${usd(e.usd)} ≈ ${won(e.krw)})까지 만들까요?`;
@@ -84,6 +90,7 @@ function renderEstimate(job, plan) {
   };
   $("#okFree")?.addEventListener("click", (ev) => go("free", ev.currentTarget));
   $("#okBudget")?.addEventListener("click", (ev) => go("budget", ev.currentTarget));
+  $("#okLeo")?.addEventListener("click", (ev) => go("free", ev.currentTarget, "leonardo"));
   $("#okFlowFree")?.addEventListener("click", (ev) => go("free", ev.currentTarget, "flow"));
   $("#okFlow")?.addEventListener("click", (ev) => go("budget", ev.currentTarget, "flow"));
   $("#flowModel")?.addEventListener("change", (ev) => { $("#flowMax").textContent = flowCredits(ev.target.value); });

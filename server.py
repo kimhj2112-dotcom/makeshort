@@ -22,8 +22,8 @@ API
                           → 계획 에이전트: 제미나이로 인기 상품 → 비슷한 쇼핑쇼츠 1초 단위 분석 → 30초 계획
                             → shop/<id>/plan.json · animatic.mp4(덩어리 미리보기) · 예상 크레딧·가격 → 승인 기다림
   GET  /api/shop/list     계획 목록 · GET /api/shop?id=<id>  계획 하나 (plan.json + 작업)
-  POST /api/shop/approve  {"id": "...", "mode": "free" | "budget", "engine"?: "muse" | "flow", "model"?: "veo31" | "veo31_then_omni" | "omni12_flash"}
-                            → 사용자가 동의한 범위로 Muse Video 2 또는 구글 Flow 제작 에이전트
+  POST /api/shop/approve  {"id": "...", "mode": "free" | "budget", "engine"?: "muse" | "flow" | "leonardo", "model"?: "veo31" | "veo31_then_omni" | "omni12_flash"}
+                            → 사용자가 동의한 범위로 Muse Video 2 · 구글 Flow · Leonardo AI(무료만, 하루 150 토큰) 제작 에이전트
   POST /api/shop/cancel   {"id": "..."}
   POST /api/shop/script   {"id": "...", "title": "...", "shots": [{"id": 1, "onscreen": "", "narration": "", "muse": true, "muse_prompt": ""}]}
                           → 사용자가 고친 대본으로 plan.json 갱신 + 덩어리 미리보기·예상 크레딧 다시 계산 (이 PC에서 바로, 에이전트 없음)
@@ -73,10 +73,12 @@ def pick_browser(text):
 
 
 def pick_engine(text, engine):
-    """제작 지시서의 <!--muse-->…<!--/muse--> · <!--flow-->…<!--/flow--> 중 사용자가 고른 영상 모델 쪽만 남긴다."""
-    drop = "flow" if engine == "muse" else "muse"
+    """제작 지시서의 <!--muse-->…<!--/muse--> · <!--flow-->…<!--/flow--> 중 사용자가 고른 영상 모델 쪽만 남긴다.
+    Leonardo 도 Flow 자리({{FLOW_STEP}})를 같이 쓴다 — 거기에 leonardo_images.md 가 들어간다."""
+    keep = "muse" if engine == "muse" else "flow"
+    drop = "flow" if keep == "muse" else "muse"
     text = re.sub(rf"<!--{drop}-->\n.*?<!--/{drop}-->\n", "", text, flags=re.S)
-    return re.sub(rf"<!--/?{engine}-->\n", "", text)
+    return re.sub(rf"<!--/?{keep}-->\n", "", text)
 
 
 # 구글 Flow 로 만들기 — 모델 (makelong 과 같은 이름 · 단가는 tools/shop_animatic.py 의 FLOW)
@@ -87,6 +89,12 @@ FLOW_REF = {
             "참조를 받는 모드가 없으면 텍스트로만 만들고 note 에 적는다. 제품 색 · 모양 · 로고가 사진과 다르면 그 클립은 쓰지 않는다.",
     "topic": "쓰지 않는다 (텍스트로 영상).",
 }
+LEONARDO_REF = {
+    "shop": "제품 사진(`shop/{{SHOP_ID}}/product/` 의 파일, 절대 경로)을 Image Guidance(참조 이미지)로 올린다 — 무료로 안 되면 텍스트로만 만들고 note 에 적는다. "
+            "제품 색 · 모양 · 로고가 사진과 다르면 그 이미지는 쓰지 않는다.",
+    "topic": "쓰지 않는다 (텍스트로 이미지).",
+}
+ENGINE_NAME = {"muse": "Muse", "flow": "구글 Flow", "leonardo": "Leonardo AI"}
 PLATFORMS = {"youtube", "tiktok", "instagram", "facebook"}
 ACTIVE = {"queued", "planning", "producing", "topic", "scripting", "visuals", "voice", "rendering", "reviewing", "uploading"}
 SLUG_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+$")
@@ -382,6 +390,9 @@ def edit_script(flow, sid, b):
 
 
 def approval_text(a):
+    if a.get("engine") == "leonardo":
+        return (f"AI 재료 **Leonardo AI 무료 플랜** · `leonardo_mode: free` — **오늘 남은 무료 토큰(하루 {a.get('daily_free', 150)} 토큰) 안에서만**"
+                " 세로 9:16 장면 이미지를 만든다. 토큰이 모자라면 그 장면부터 모션그래픽으로 둔다. 업그레이드 · 토큰 구매 · 구독은 하지 않는다.")
     if a.get("engine") == "flow":
         model = f"`flow_model: {a['model']}` ({FLOW_MODELS[a['model']][0]})"
         if a["mode"] == "free":
@@ -646,9 +657,16 @@ class Handler(SimpleHTTPRequestHandler):
         mode = b.get("mode") if b.get("mode") in ("free", "budget") else None
         if not mode:
             return self.send_json(400, {"error": "무료 분량만 / 예상 금액까지 중 하나를 고르세요"})
-        engine = "flow" if b.get("engine") == "flow" else "muse"
+        engine = b.get("engine") if b.get("engine") in ENGINE_NAME else "muse"
         replace = {}
-        if engine == "flow":
+        if engine == "leonardo":
+            if mode != "free":
+                return self.send_json(400, {"error": "Leonardo AI 는 무료 토큰(하루 150)으로만 만들어요"})
+            a = {"engine": "leonardo", "mode": "free", "at": datetime.now().isoformat(timespec="seconds"),
+                 "max_seconds": est["muse_seconds"], "daily_free": 150, "usd": 0, "krw": 0}
+            replace["FLOW_STEP"] = pick_browser((PROMPTS / "leonardo_images.md").read_text(encoding="utf-8")).replace("{{FLOW_REF}}", LEONARDO_REF[flow])
+            how = "Leonardo AI 무료 토큰만 (하루 150)"
+        elif engine == "flow":
             fe = est.get("flow")
             model = b.get("model") if b.get("model") in FLOW_MODELS else "veo31"
             if not fe:
@@ -673,7 +691,7 @@ class Handler(SimpleHTTPRequestHandler):
         code, data = launch(f["make_kind"], f["make_prompt"],
                             {"DATE": datetime.now().strftime("%Y-%m-%d"), "SHOP_ID": sid, "PLAN_ID": sid, "APPROVAL": approval_text(a),
                              "VARIANT": json.dumps(v, ensure_ascii=False), **replace},
-                            f"makeshort {f['label']} 제작 ({'구글 Flow' if engine == 'flow' else 'Muse'}) · {name}",
+                            f"makeshort {f['label']} 제작 ({ENGINE_NAME[engine]}) · {name}",
                             {"topic": name, "shop_id": sid, "plan_id": sid, "approval": a}, True, engine=engine)
         if code < 400:
             set_job(sid, agent_id=data.get("agent_id", ""))
