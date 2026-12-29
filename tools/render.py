@@ -14,6 +14,7 @@
 import argparse
 import asyncio
 import math
+import os
 import re
 import subprocess
 import sys
@@ -28,19 +29,27 @@ from common import FPS, H, SHORTS, TARGET_SEC, W, ffmpeg_exe, read_json, write_j
 
 SR = 44100
 DEFAULT_VOICE = "ko-KR-SunHiNeural"
-FONT_FILES = {
-    True: ["C:/Windows/Fonts/NotoSansKR-Bold.ttf", "C:/Windows/Fonts/malgunbd.ttf"],
-    False: ["C:/Windows/Fonts/NotoSansKR-Medium.ttf", "C:/Windows/Fonts/malgun.ttf"],
-}
+# (경로, ttc 안 번호) — 윈도우는 맑은 고딕/본고딕, 리눅스는 Noto Sans CJK (ttc 1번 = KR)
+if os.name == "nt":
+    FONT_FILES = {
+        True: [("C:/Windows/Fonts/NotoSansKR-Bold.ttf", 0), ("C:/Windows/Fonts/malgunbd.ttf", 0)],
+        False: [("C:/Windows/Fonts/NotoSansKR-Medium.ttf", 0), ("C:/Windows/Fonts/malgun.ttf", 0)],
+    }
+else:
+    _N = "/usr/share/fonts/opentype/noto/NotoSansCJK-"
+    FONT_FILES = {
+        True: [(_N + "Bold.ttc", 1), ("/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf", 0)],
+        False: [(_N + "Medium.ttc", 1), (_N + "Regular.ttc", 1), ("/usr/share/fonts/truetype/nanum/NanumGothic.ttf", 0)],
+    }
 _fonts = {}
 
 
 def font(size, bold=True):
     key = (size, bold)
     if key not in _fonts:
-        for f in FONT_FILES[bold]:
+        for f, idx in FONT_FILES[bold]:
             if Path(f).is_file():
-                _fonts[key] = ImageFont.truetype(f, size)
+                _fonts[key] = ImageFont.truetype(f, size, index=idx)
                 break
         else:
             _fonts[key] = ImageFont.load_default(size)
