@@ -1,23 +1,29 @@
-// 🛒 쇼핑 쇼츠: 계획 세우기 → 덩어리 미리보기 · 예상 크레딧 → 동의하고 만들기
+// 계획 → 덩어리 미리보기 · 예상 크레딧 → (대본 고치기) → 동의하고 만들기
+// 🛒 쇼핑 쇼츠(shop.html)와 📝 주제 쇼츠(topic.html)가 같이 쓴다 — <body data-flow="shop|topic">
+const FLOW = document.body.dataset.flow || "shop";
+const PAGE = FLOW === "topic" ? "topic.html" : "shop.html";
 let current = new URLSearchParams(location.search).get("id") || "";
 let shownStatus = "";
+let dirty = false; // 대본을 고치는 중이면 다시 그리지 않는다
 
 const won = (n) => (n || n === 0) ? `${Math.round(n).toLocaleString("ko-KR")}원` : "–";
 const usd = (n) => (n || n === 0) ? `$${Number(n).toFixed(2)}` : "–";
-const ROLE = { hook: "훅", problem: "문제", demo: "시연", proof: "증거", detail: "디테일", price: "가격", compare: "비교", cta: "엔딩·CTA", ending: "엔딩" };
+const ROLE = { hook: "훅", problem: "문제", demo: "시연", proof: "증거", detail: "디테일", price: "가격", compare: "비교", cta: "엔딩·CTA", ending: "엔딩",
+  context: "배경", point: "핵심", twist: "반전", example: "예시" };
+const planName = (plan, job) => FLOW === "topic" ? (plan?.topic?.name || plan?.script?.title || job?.topic) : (plan?.product?.name || job?.topic);
 
 async function loadList() {
   let plans = [];
-  try { plans = (await api("api/shop/list")).plans; } catch { $("#plans").innerHTML = `<div class="empty">서버에 연결하지 못했어요 (start.bat 실행)</div>`; return; }
+  try { plans = (await api(`api/${FLOW}/list`)).plans; } catch { $("#plans").innerHTML = `<div class="empty">서버에 연결하지 못했어요 (start.bat 실행)</div>`; return; }
   $("#plans").innerHTML = plans.slice(0, 8).map(({ job: j, product, estimate: e, result }) => {
     const st = j.stale ? "stale" : j.status === "done" ? "done" : j.status === "failed" ? "failed" : "";
-    const what = product || j.topic || "인기 상품 자동";
+    const what = product || j.topic || (FLOW === "topic" ? "주제 자동 선정" : "인기 상품 자동");
     const sub = j.status === "awaiting_approval" && e ? `승인 기다림 · Muse ${e.muse_seconds}초 · 약 ${usd(e.usd)}` : (LABEL[j.status] || j.status) + (j.stale ? " (에이전트 멈춤)" : "");
-    return `<a class="job ${st}" href="shop.html?id=${encodeURIComponent(j.id)}" style="text-decoration:none;color:inherit${j.id === current ? ";border-color:var(--accent)" : ""}">
+    return `<a class="job ${st}" href="${PAGE}?id=${encodeURIComponent(j.id)}" style="text-decoration:none;color:inherit${j.id === current ? ";border-color:var(--accent)" : ""}">
       <span class="pulse"></span>
       <div><div class="t">${esc(what)}</div><div class="s">${esc(sub)} · ${esc((j.log || []).slice(-1)[0] || "")}</div></div>
       <span class="chip">${result ? "영상 완성" : esc(j.created?.slice(5, 16).replace("T", " ") || "")}</span></a>`;
-  }).join("") || `<div class="empty">아직 계획이 없어요. 위 버튼을 눌러 보세요.</div>`;
+  }).join("") || `<div class="empty">아직 계획이 없어요. ${FLOW === "topic" ? `<a href="./">첫 화면</a>에서 「계획 세우기」를 눌러 보세요.` : "위 버튼을 눌러 보세요."}</div>`;
 }
 
 function table(head, rows) {
@@ -44,35 +50,116 @@ function renderEstimate(job, plan) {
       <button class="btn-make" id="okBudget" style="background:var(--accent)">💳 동의하고 만들기 (최대 ${usd(e.usd)})</button>
       <button class="btn" id="cancel">취소</button>
     </div>
-    <p class="hint">「무료 분량만」은 크레딧이 차감되는 장면을 만들지 않고 모션그래픽으로 둬요. 「동의하고 만들기」는 위 Muse ${e.muse_seconds}초${e.credits != null ? ` · ${e.credits} 크레딧` : ""}을 넘으면 멈춰요. 어느 쪽이든 크레딧 구매·결제는 하지 않습니다.</p>`;
+    <p class="hint">「무료 분량만」은 크레딧이 차감되는 장면을 만들지 않고 모션그래픽으로 둬요. 「동의하고 만들기」는 위 Muse ${e.muse_seconds}초${e.credits != null ? ` · ${e.credits} 크레딧` : ""}을 넘으면 멈춰요. 어느 쪽이든 크레딧 구매·결제는 하지 않습니다.${FLOW === "topic" ? " 대본은 아래 「30초 계획」에서 먼저 고칠 수 있어요." : ""}</p>`;
   $("#estimate").innerHTML = `<h3>예상 크레딧 · 가격</h3><div class="kv">${lines.map(([k, v]) => `<span class="hint">${k}</span><span>${v}</span>`).join("")}</div>${action}`;
   const go = async (mode, btn) => {
+    if (dirty && !confirm("고친 대본을 아직 적용하지 않았어요. 고치기 전 대본으로 만들까요?")) return;
     const msg = mode === "free" ? "무료 분량만 Muse Video 2로 만들까요?" : `Muse Video 2로 최대 ${e.muse_seconds}초 (약 ${usd(e.usd)} ≈ ${won(e.krw)})까지 만들까요?`;
     if (!confirm(msg)) return;
     btn.disabled = true;
-    try { await post("api/shop/approve", { id: current, mode }); toast("제작을 시작했어요"); load(); }
+    try { await post(`api/${FLOW}/approve`, { id: current, mode }); dirty = false; toast("제작을 시작했어요"); load(); }
     catch (err) { toast(err.message); btn.disabled = false; }
   };
   $("#okFree")?.addEventListener("click", (ev) => go("free", ev.currentTarget));
   $("#okBudget")?.addEventListener("click", (ev) => go("budget", ev.currentTarget));
-  $("#cancel")?.addEventListener("click", async () => { if (!confirm("이 계획을 취소할까요?")) return; await post("api/shop/cancel", { id: current }).catch((e) => toast(e.message)); load(); });
+  $("#cancel")?.addEventListener("click", async () => { if (!confirm("이 계획을 취소할까요?")) return; await post(`api/${FLOW}/cancel`, { id: current }).catch((e) => toast(e.message)); load(); });
 }
 
-function render(job, plan, animatic) {
-  $("#detail").hidden = false;
-  const p = plan?.product || {};
-  const res = plan?.result;
-  $("#dHead").innerHTML = `<div class="meta"><span class="chip">${esc(LABEL[job.status] || job.status)}</span>${job.stale ? `<span class="chip">에이전트 멈춤</span>` : ""}<span>${esc(job.id)}</span></div>
-    <h2>${esc(p.name || job.topic || "계획 세우는 중…")}</h2>
-    ${res ? `<a class="btn" href="short.html?slug=${encodeURIComponent(res.slug)}">🎬 완성된 쇼츠 보기</a>` : ""}
-    <div class="hint">${(job.log || []).slice(-4).map(esc).join("<br>")}</div>`;
-  if (animatic) {
-    const src = `shop/${encodeURIComponent(job.id)}/animatic.mp4`;
-    const v = $("#anim video");
-    if (!v || !v.src.endsWith(src)) $("#anim").innerHTML = `<video src="${src}" controls loop playsinline muted></video>`;
+// ── 30초 계획 표: 승인 전이면 대본을 바로 고칠 수 있다 ──
+function charHint(s) {
+  const dur = Math.max(0.5, (s.end ?? 0) - (s.start ?? 0)), n = (s.narration || "").replace(/\s/g, "").length, want = Math.round(dur * 7);
+  const off = n > want * 1.25 ? "over" : n < want * 0.7 ? "under" : "";
+  return `<span class="hint cc ${off}">${n}자 / 약 ${want}자 (${dur}초)</span>`;
+}
+
+function renderShots(job, plan) {
+  const shots = plan.storyboard?.shots || [];
+  const editable = job.status === "awaiting_approval" && !(plan.approval || job.approval);
+  const freeIds = plan.estimate?.free_shot_ids || [];
+  const make = (s) => s.muse === false ? "모션그래픽" : `Muse · ${s.muse_seconds || s.end - s.start}초${freeIds.includes(s.id) ? " 🆓" : ""}`;
+  if (!editable) {
+    $("#shots").innerHTML = table(["초", "역할", "만들기", "화면 글자 · 내레이션", "Muse 프롬프트"],
+      shots.map((s) => [`${s.start}–${s.end}${s.ref_seconds ? `<br><span class="hint">원본 ${esc(s.ref_seconds)}</span>` : ""}`, esc(ROLE[s.role] || s.role || ""),
+        make(s), `<b>${esc(s.onscreen || "")}</b><br>${esc(s.narration || "")}`, `<span class="hint">${esc(s.muse_prompt || "")}</span>`]));
+    $("#edit").hidden = true;
+    return;
   }
-  if (!plan) { ["#estimate", "#product", "#structure", "#seconds", "#shots"].forEach((s) => $(s).innerHTML = `<span class="hint">에이전트가 분석 중이에요…</span>`); return; }
-  renderEstimate(job, plan);
+  const title = plan.script?.title || "";
+  $("#shots").innerHTML = `<label class="ed-title"><span class="hint">제목</span><input id="edTitle" maxlength="60" value="${esc(title)}"></label>` +
+    table(["초", "역할", "Muse", "화면 글자 · 내레이션", "Muse 프롬프트 (영어)"],
+      shots.map((s) => [`${s.start}–${s.end}${s.ref_seconds ? `<br><span class="hint">원본 ${esc(s.ref_seconds)}</span>` : ""}`, esc(ROLE[s.role] || s.role || ""),
+        `<label class="ed-muse"><input type="checkbox" data-id="${esc(s.id)}" data-k="muse" ${s.muse === false ? "" : "checked"}> ${s.muse === false ? "" : freeIds.includes(s.id) ? "🆓" : ""}</label>`,
+        `<input class="ed" data-id="${esc(s.id)}" data-k="onscreen" maxlength="40" value="${esc(s.onscreen || "")}" aria-label="화면 글자">
+         <textarea class="ed" data-id="${esc(s.id)}" data-k="narration" rows="3" maxlength="400" aria-label="내레이션">${esc(s.narration || "")}</textarea>${charHint(s)}`,
+        `<textarea class="ed small" data-id="${esc(s.id)}" data-k="muse_prompt" rows="4" maxlength="1200" aria-label="Muse 프롬프트" ${s.muse === false ? "disabled" : ""}>${esc(s.muse_prompt || "")}</textarea>`]));
+  $("#edit").hidden = false;
+  $("#btnApply").disabled = true;
+  const mark = () => { dirty = true; $("#btnApply").disabled = false; };
+  $("#shots").querySelectorAll("input,textarea").forEach((el) => el.addEventListener("input", (ev) => {
+    mark();
+    const t = ev.target;
+    if (t.dataset.k === "narration") {
+      const s = shots.find((x) => String(x.id) === t.dataset.id);
+      t.parentElement.querySelector(".cc").outerHTML = charHint({ ...s, narration: t.value });
+    }
+    if (t.dataset.k === "muse") $(`textarea[data-id="${t.dataset.id}"][data-k="muse_prompt"]`).disabled = !t.checked;
+  }));
+}
+
+function collectEdits() {
+  const by = {};
+  $("#shots").querySelectorAll("[data-id]").forEach((el) => {
+    const o = by[el.dataset.id] ||= { id: isNaN(+el.dataset.id) ? el.dataset.id : +el.dataset.id };
+    o[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value;
+  });
+  return { id: current, title: $("#edTitle")?.value || "", shots: Object.values(by) };
+}
+
+$("#btnApply")?.addEventListener("click", async (ev) => {
+  const b = ev.currentTarget; b.disabled = true; b.textContent = "⏳ 미리보기 다시 만드는 중…";
+  try {
+    const r = await post(`api/${FLOW}/script`, collectEdits());
+    dirty = false;
+    toast(r.changed ? `${r.changed}곳 고침 — 덩어리 미리보기와 예상 크레딧을 다시 계산했어요` : "바뀐 곳이 없어요");
+    await load(true);
+  } catch (err) { toast(err.message); b.disabled = false; }
+  finally { b.textContent = "✏️ 고친 대본으로 다시 진행"; }
+});
+
+$("#btnRevise")?.addEventListener("click", async (ev) => {
+  const fb = $("#feedback").value.trim();
+  if (!fb) { $("#feedback").focus(); return toast("어떻게 고칠지 적어 주세요"); }
+  if (dirty && !confirm("직접 고친 대본을 아직 적용하지 않았어요. 버리고 Claude에게 맡길까요?")) return;
+  const b = ev.currentTarget; b.disabled = true;
+  try {
+    await post(`api/${FLOW}/revise`, { id: current, feedback: fb });
+    dirty = false; $("#feedback").value = "";
+    toast("Claude가 대본을 고치고 미리보기를 다시 만들어요 (5~10분)");
+    load(true);
+  } catch (err) { toast(err.message); } finally { b.disabled = false; }
+});
+
+function renderTopic(plan) {
+  const t = plan.topic || {}, sc = plan.script || {}, v = plan.variant || {};
+  $("#product").innerHTML = `<h3>고른 주제</h3><div class="kv">
+    <span class="hint">주제</span><span><b>${esc(t.name || "")}</b>${t.from ? ` <span class="chip">${esc(t.from)}</span>` : ""}</span>
+    <span class="hint">제목 · 훅</span><span>${esc(sc.title || "–")}<br><span class="hint">${esc(sc.hook || "")}</span></span>
+    <span class="hint">고른 이유</span><span>${esc(t.why || "")}</span>
+    <span class="hint">다른 후보</span><span>${(t.candidates || []).map((c) => esc(c.name)).join(" · ") || "–"}</span>
+    <span class="hint">생성 버전</span><span>${v.version ? `v${esc(v.version)} · ${["angle", "motion", "music", "voice"].map((k) => esc(v[k] || "")).join(" · ")}` : "–"}${v.motion_prompt ? `<br><span class="hint">🎨 ${esc(v.motion_prompt)}</span>` : ""}</span></div>`;
+  const src = (sc.sources || []).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>`).join("<br>");
+  const rev = (plan.revisions || []).map((r) => `${esc(r.at?.slice(5, 16).replace("T", " ") || "")} ${esc(r.request || "")} → ${esc(r.changed || "")}`).join("<br>");
+  $("#structure").innerHTML = `<div class="kv">
+    <span class="hint">출처</span><span>${src || "–"}</span>
+    <span class="hint">사실 확인</span><span>${esc(plan.factcheck || "–")}</span>
+    ${plan.template?.url ? `<span class="hint">템플릿</span><span><a href="${esc(plan.template.url)}" target="_blank" rel="noopener">${esc(plan.template.summary || plan.template.url)}</a></span>` : ""}
+    ${plan.user_edited ? `<span class="hint">직접 고침</span><span>${plan.user_edited.count}번 · ${esc(plan.user_edited.at?.replace("T", " ") || "")}</span>` : ""}
+    ${rev ? `<span class="hint">Claude 수정</span><span>${rev}</span>` : ""}
+    ${(plan.notes || []).length ? `<span class="hint">메모</span><span>${plan.notes.map(esc).join("<br>")}</span>` : ""}</div>`;
+}
+
+function renderShop(plan) {
+  const p = plan.product || {};
   $("#product").innerHTML = `<h3>고른 상품</h3><div class="kv">
     <span class="hint">상품</span><span>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>` : esc(p.name || "")} · ${esc(p.source || "")}</span>
     <span class="hint">가격 · 리뷰</span><span>${esc(p.price || "–")} · ${esc(p.reviews || "–")}</span>
@@ -89,34 +176,48 @@ function render(job, plan, animatic) {
     <span class="hint">리듬</span><span>${obj(ra.rhythm)}</span></div>`;
   $("#seconds").innerHTML = (ra.seconds || []).length ? table(["초", "역할", "화면", "카메라", "자막", "말", "소리"],
     ra.seconds.map((x) => [x.t + (x.cut ? " ✂️" : ""), esc(ROLE[x.role] || x.role || ""), esc(x.shot || ""), esc(x.camera || ""), esc(x.caption || ""), esc(x.narration || ""), esc(x.audio || "")])) : `<span class="hint">${ra.missing ? "기준 영상을 열지 못해 일반 구조로 계획했어요" : "아직 없어요"}</span>`;
-  const shots = plan.storyboard?.shots || [];
-  $("#shots").innerHTML = table(["초", "역할", "만들기", "화면 글자 · 내레이션", "Muse 프롬프트"],
-    shots.map((s) => [`${s.start}–${s.end}${s.ref_seconds ? `<br><span class="hint">원본 ${esc(s.ref_seconds)}</span>` : ""}`, esc(ROLE[s.role] || s.role || ""),
-      s.muse === false ? "모션그래픽" : `Muse · ${s.muse_seconds || s.end - s.start}초${(plan.estimate?.free_shot_ids || []).includes(s.id) ? " 🆓" : ""}`,
-      `<b>${esc(s.onscreen || "")}</b><br>${esc(s.narration || "")}`, `<span class="hint">${esc(s.muse_prompt || "")}</span>`]));
 }
 
-async function load() {
+function render(job, plan, animatic) {
+  $("#detail").hidden = false;
+  const res = plan?.result;
+  $("#dHead").innerHTML = `<div class="meta"><span class="chip">${esc(LABEL[job.status] || job.status)}</span>${job.stale ? `<span class="chip">에이전트 멈춤</span>` : ""}<span>${esc(job.id)}</span></div>
+    <h2>${esc(planName(plan, job) || "계획 세우는 중…")}</h2>
+    ${res ? `<a class="btn" href="short.html?slug=${encodeURIComponent(res.slug)}">🎬 완성된 쇼츠 보기</a>` : ""}
+    <div class="hint">${(job.log || []).slice(-4).map(esc).join("<br>")}</div>`;
+  if (animatic) {
+    // 대본을 고치거나 Claude가 다시 쓰면 새 미리보기로 바꾼다
+    const key = `${job.id}:${plan?.user_edited?.count || 0}:${(plan?.revisions || []).length}`;
+    const v = $("#anim video");
+    if (!v || v.dataset.key !== key) $("#anim").innerHTML = `<video data-key="${esc(key)}" src="${FLOW}/${encodeURIComponent(job.id)}/animatic.mp4?v=${encodeURIComponent(key)}" controls loop playsinline muted></video>`;
+  }
+  if (!plan) { ["#estimate", "#product", "#structure", "#seconds", "#shots"].forEach((s) => $(s) && ($(s).innerHTML = `<span class="hint">에이전트가 ${FLOW === "topic" ? "주제·대본을 만드는" : "분석하는"} 중이에요…</span>`)); return; }
+  renderEstimate(job, plan);
+  (FLOW === "topic" ? renderTopic : renderShop)(plan);
+  renderShots(job, plan);
+}
+
+async function load(force = false) {
   loadList();
-  if (!current) return;
+  if (!current || (dirty && !force)) return;
   try {
-    const d = await api(`api/shop?id=${encodeURIComponent(current)}`);
+    const d = await api(`api/${FLOW}?id=${encodeURIComponent(current)}`);
     render(d.job, d.plan, d.animatic);
     shownStatus = d.job.status;
   } catch (e) { $("#detail").hidden = false; $("#dHead").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 
-$("#btnPlan").addEventListener("click", async (e) => {
+$("#btnPlan")?.addEventListener("click", async (e) => {
   ripple(e);
   const b = e.currentTarget; b.disabled = true;
   try {
-    const job = await post("api/shop/plan", { product: $("#product").value, ref_url: $("#refUrl").value, source: document.querySelector("input[name=source]:checked").value });
+    const job = await post("api/shop/plan", { product: $("#productHint").value, ref_url: $("#refUrl").value, source: document.querySelector("input[name=source]:checked").value });
     current = job.id; history.replaceState(null, "", `shop.html?id=${encodeURIComponent(job.id)}`);
     toast("계획 에이전트를 시작했어요 (10~20분)");
     load();
   } catch (err) {
     if (err.status === 409 && confirm("이미 진행 중인 계획이 있어요. 하나 더 시작할까요?")) {
-      try { const job = await post("api/shop/plan", { product: $("#product").value, ref_url: $("#refUrl").value, source: document.querySelector("input[name=source]:checked").value, force: true }); current = job.id; load(); } catch (e2) { toast(e2.message); }
+      try { const job = await post("api/shop/plan", { product: $("#productHint").value, ref_url: $("#refUrl").value, source: document.querySelector("input[name=source]:checked").value, force: true }); current = job.id; load(); } catch (e2) { toast(e2.message); }
     } else toast(err.message);
   } finally { b.disabled = false; }
 });

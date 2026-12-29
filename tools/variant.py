@@ -75,6 +75,9 @@ ROUTES = {
                       "plan": "제미나이에서 무료 범위 안의 짧은 영상(Veo) 또는 이미지 → clips/·images/"},
     "dual_image": {"label": "제미나이 vs ChatGPT 이미지 2안",
                    "plan": "같은 프롬프트로 제미나이(A) · ChatGPT(B) 이미지 2안을 만들어 비교 후 고르기"},
+    # 주제 쇼츠 계획 흐름 전용 (사이트가 직접 넣는다 — 자동으로는 뽑지 않으므로 retired 로 둔다)
+    "muse_video": {"retired": True, "label": "Muse Video 2 장면 (승인한 만큼)",
+                   "plan": "계획 때 고른 장면을 사용자가 승인한 범위 안에서 Muse Video 2 로 → clips/"},
     "pure_motion": {"label": "자체 모션그래픽만",
                     "plan": "외부 이미지·영상 없이 render.py 모션그래픽만 (가장 빠름)"},
 }

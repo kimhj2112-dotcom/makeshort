@@ -24,6 +24,13 @@ API
   GET  /api/shop/list     계획 목록 · GET /api/shop?id=<id>  계획 하나 (plan.json + 작업)
   POST /api/shop/approve  {"id": "...", "mode": "free" | "budget"}  → 사용자가 동의한 범위로 Muse Video 2 제작 에이전트
   POST /api/shop/cancel   {"id": "..."}
+  POST /api/shop/script   {"id": "...", "title": "...", "shots": [{"id": 1, "onscreen": "", "narration": "", "muse": true, "muse_prompt": ""}]}
+                          → 사용자가 고친 대본으로 plan.json 갱신 + 덩어리 미리보기·예상 크레딧 다시 계산 (이 PC에서 바로, 에이전트 없음)
+  POST /api/shop/revise   {"id": "...", "feedback": "고쳐 달라는 말"}  → Claude가 대본·계획을 다시 쓰고 미리보기를 다시 만든다
+  ── 📝 주제 쇼츠 계획 (topic.html) — 쇼핑 쇼츠와 같은 순서 ──
+  POST /api/topic/plan    /api/make 와 같은 값 → 주제 자동 선정 → 대본(제미나이·사실 확인) → 30초 계획 → 덩어리 미리보기
+                            → Muse 예상 크레딧·가격 → 승인 기다림 (topic/<id>/plan.json · animatic.mp4)
+  GET  /api/topic/list · GET /api/topic?id=<id> · POST /api/topic/script · /revise · /approve · /cancel  (쇼핑 쇼츠와 같음)
 """
 import json
 import os
@@ -67,6 +74,7 @@ ACTIVE = {"queued", "planning", "producing", "topic", "scripting", "visuals", "v
 SLUG_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+$")
 SETTINGS_FILE = ROOT / "data" / "settings.json"
 SHOP = ROOT / "shop"  # 쇼핑 쇼츠 계획 (PC마다 따로 — git 제외)
+TOPIC = ROOT / "topic"  # 주제 쇼츠 계획 (PC마다 따로 — git 제외)
 SHOP_ID_RE = re.compile(r"^[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$")
 MAKEMUSIC = Path.home() / "makemusic" / "make_song.py"
 SHOP_SOURCES = {"both": "쿠팡과 네이버쇼핑에서", "coupang": "쿠팡에서", "naver": "네이버쇼핑에서"}
@@ -76,6 +84,15 @@ PLATFORM_HOSTS = {
     "tiktok": ("tiktok.com",),
     "instagram": ("instagram.com",),
     "facebook": ("facebook.com", "fb.com"),
+}
+# 계획 → 승인 → 제작 흐름 (쇼핑 쇼츠 · 주제 쇼츠)
+FLOWS = {
+    "shop": {"dir": SHOP, "plan_kind": "shop_plan", "make_kind": "shop_make", "revise_kind": "shop_revise",
+             "plan_prompt": "shop_plan.md", "make_prompt": "shop_make.md", "label": "쇼핑 쇼츠",
+             "name": lambda p: (p.get("product") or {}).get("name")},
+    "topic": {"dir": TOPIC, "plan_kind": "topic_plan", "make_kind": "topic_make", "revise_kind": "topic_revise",
+              "plan_prompt": "topic_plan.md", "make_prompt": "topic_make.md", "label": "주제 쇼츠",
+              "name": lambda p: (p.get("topic") or {}).get("name") or (p.get("script") or {}).get("title")},
 }
 lock = threading.Lock()
 shop_lock = threading.Lock()  # 같은 계획을 두 번 승인하지 않게
@@ -215,10 +232,12 @@ def launch(kind, prompt_file, replace, title, extra=None, force=False, meta=""):
         if running and not force:
             return 409, {"error": "이미 진행 중인 작업이 있습니다", "job": running[-1]}
         job_id = new_job_id()
-        prompt = pick_browser((PROMPTS / prompt_file).read_text(encoding="utf-8")).replace("{{JOB_ID}}", job_id)
-        replace = {"ROOT": str(ROOT), "SHOP_ID": job_id, **replace}
-        for k, v in replace.items():
-            prompt = prompt.replace("{{" + k + "}}", v)
+        prompt = pick_browser((PROMPTS / prompt_file).read_text(encoding="utf-8"))
+        replace = {"ROOT": str(ROOT), "SHOP_ID": job_id, "PLAN_ID": job_id, "MAKEMUSIC": MAKEMUSIC.as_posix(), **replace}
+        for _ in range(2):  # 끼워 넣은 글(MAKE_STEPS) 안의 {{…}} 까지
+            for k, v in replace.items():
+                prompt = prompt.replace("{{" + k + "}}", v)
+            prompt = prompt.replace("{{JOB_ID}}", job_id)
         job = {"id": job_id, "kind": kind, "status": "queued", "created": datetime.now().isoformat(timespec="seconds"),
                **(extra or {})}
         if meta:  # 사용자가 붙여넣은 메타AI 답 → 에이전트가 주제 자료로 읽는다
@@ -281,19 +300,65 @@ def local_render(slug):
     return {"id": job_id, "status": "rendering", "slug": slug}
 
 
-def shop_plan(shop_id):
-    return read_json(SHOP / shop_id / "plan.json", None)
+def shop_plan(shop_id, flow="shop"):
+    return read_json(FLOWS[flow]["dir"] / shop_id / "plan.json", None)
 
 
-def shop_list():
-    out = []
+def shop_list(flow="shop"):
+    out, f = [], FLOWS[flow]
     for j in jobs_view():
-        if j.get("kind") != "shop_plan":
+        if j.get("kind") != f["plan_kind"]:
             continue
-        p = shop_plan(j["id"]) or {}
-        out.append({"job": j, "product": (p.get("product") or {}).get("name"), "estimate": p.get("estimate"),
-                    "animatic": (SHOP / j["id"] / "animatic.mp4").is_file(), "result": p.get("result")})
+        p = shop_plan(j["id"], flow) or {}
+        out.append({"job": j, "product": f["name"](p), "estimate": p.get("estimate"),
+                    "animatic": (f["dir"] / j["id"] / "animatic.mp4").is_file(), "result": p.get("result")})
     return out
+
+
+def make_steps():
+    """주제 쇼츠 계획용 — 일반 쇼츠 지시서(make_short.md)의 생성 버전 · 템플릿 · 1~2단계(주제·대본·사실 확인)를 그대로 가져온다."""
+    text = (PROMPTS / "make_short.md").read_text(encoding="utf-8")
+    a = text.index("## 이번 생성 버전")
+    b = min(i for i in (text.find("<!--ego-->\n## 3단계"), text.find("<!--chrome-->\n## 3단계"), text.find("## 3단계")) if i >= 0)
+    return pick_browser(text[a:b].rstrip() + "\n")
+
+
+def edit_script(flow, sid, b):
+    """사용자가 고친 대본(화면 글자·내레이션·Muse 여부·프롬프트)을 plan.json 에 넣고 미리보기를 다시 만든다."""
+    folder = FLOWS[flow]["dir"] / sid
+    plan = read_json(folder / "plan.json", None)
+    shots = ((plan or {}).get("storyboard") or {}).get("shots")
+    if not shots:
+        return 400, {"error": "plan.json 에 장면이 없어요"}
+    by_id = {str(x.get("id")): x for x in (b.get("shots") or []) if isinstance(x, dict)}
+    changed = 0
+    for s in shots:
+        e = by_id.get(str(s.get("id")))
+        if not e:
+            continue
+        for k, n in (("onscreen", 40), ("narration", 400), ("muse_prompt", 1200), ("keyword", 40)):
+            if isinstance(e.get(k), str):
+                v = e[k].strip()[:n]
+                if v != (s.get(k) or ""):
+                    s[k] = v
+                    changed += 1
+        if isinstance(e.get("muse"), bool) and e["muse"] != s.get("muse", True):
+            s["muse"] = e["muse"]
+            changed += 1
+    script = plan.setdefault("script", {})
+    if isinstance(b.get("title"), str) and b["title"].strip() and b["title"].strip()[:60] != script.get("title"):
+        script["title"] = b["title"].strip()[:60]
+        changed += 1
+    if not changed:
+        return 200, {"plan": plan, "changed": 0}
+    plan["user_edited"] = {"at": datetime.now().isoformat(timespec="seconds"), "count": plan.get("user_edited", {}).get("count", 0) + 1}
+    write_json(folder / "plan.json", plan)
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "shop_animatic.py"), sid, "--dir", flow], capture_output=True,
+                       encoding="utf-8", errors="replace", cwd=str(ROOT), timeout=300)
+    if r.returncode != 0:
+        return 400, {"error": "미리보기를 다시 만들지 못했어요: " + (r.stderr or r.stdout).strip()[-300:]}
+    set_job(sid, log=f"사용자가 대본을 고침 ({changed}곳) → 덩어리 미리보기·예상 크레딧 다시 계산")
+    return 200, {"plan": read_json(folder / "plan.json", None), "changed": changed}
 
 
 def approval_text(a):
@@ -378,18 +443,19 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(200, {"jobs": jobs_view()})
         if path == "/api/settings":
             return self.send_json(200, get_settings())
-        if path == "/api/shop/list":
-            return self.send_json(200, {"plans": shop_list()})
-        if path == "/api/shop":
-            from urllib.parse import parse_qs, urlparse
-            sid = (parse_qs(urlparse(self.path).query).get("id") or [""])[0]
-            if not SHOP_ID_RE.match(sid):
-                return self.send_json(400, {"error": "잘못된 id"})
-            job = next((j for j in jobs_view() if j["id"] == sid), None)
-            if not job:
-                return self.send_json(404, {"error": "없는 계획입니다"})
-            return self.send_json(200, {"job": job, "plan": shop_plan(sid),
-                                        "animatic": (SHOP / sid / "animatic.mp4").is_file()})
+        for flow in FLOWS:
+            if path == f"/api/{flow}/list":
+                return self.send_json(200, {"plans": shop_list(flow)})
+            if path == f"/api/{flow}":
+                from urllib.parse import parse_qs, urlparse
+                sid = (parse_qs(urlparse(self.path).query).get("id") or [""])[0]
+                if not SHOP_ID_RE.match(sid):
+                    return self.send_json(400, {"error": "잘못된 id"})
+                job = next((j for j in jobs_view() if j["id"] == sid and j.get("kind") == FLOWS[flow]["plan_kind"]), None)
+                if not job:
+                    return self.send_json(404, {"error": "없는 계획입니다"})
+                return self.send_json(200, {"job": job, "plan": shop_plan(sid, flow),
+                                            "animatic": (FLOWS[flow]["dir"] / sid / "animatic.mp4").is_file()})
         if path == "/api/variants":
             from urllib.parse import parse_qs, urlparse
             q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
@@ -404,14 +470,26 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         path = self.path.split("?")[0]
         b = self.body()
-        if path == "/api/make":
+        if path in ("/api/make", "/api/topic/plan"):
             topic = (b.get("topic") or "").strip()[:200]
             want = b.get("variant") if isinstance(b.get("variant"), dict) else {}
             v = variants.pick({k: x for k, x in want.items() if isinstance(x, str) and x != "auto"})
-            labels = variants.describe(v)
             tpl, err = check_template(b.get("template"))
             if err:
                 return self.send_json(400, {"error": err})
+            if path == "/api/topic/plan":
+                v["route"] = "muse_video"  # 영상 재료는 승인 뒤 Muse Video 2
+                labels = variants.describe(v)
+                code, data = launch("topic_plan", "topic_plan.md",
+                                    {"MAKE_STEPS": make_steps(), "DATE": datetime.now().strftime("%Y-%m-%d"),
+                                     "TOPIC_HINT": topic or "(없음)", "VARIANT": variants.prompt_block(v),
+                                     "TEMPLATE": template_block(tpl), "REVISE": "(없음)"},
+                                    f"makeshort 주제 쇼츠 계획 v{v['version']} · {topic or '자동 선정'}",
+                                    {"topic": topic or "주제 자동 선정", "variant": v, "variant_labels": labels,
+                                     **({"template": tpl} if tpl else {})}, bool(b.get("force")),
+                                    str(b.get("meta") or "").strip()[:20000])
+                return self.send_json(code, data)
+            labels = variants.describe(v)
             code, data = launch("make", "make_short.md",
                                 {"DATE": datetime.now().strftime("%Y-%m-%d"), "TOPIC_HINT": topic or "(없음)",
                                  "VARIANT": variants.prompt_block(v), "TEMPLATE": template_block(tpl)},
@@ -420,8 +498,9 @@ class Handler(SimpleHTTPRequestHandler):
                                  **({"template": tpl} if tpl else {})}, bool(b.get("force")),
                                 str(b.get("meta") or "").strip()[:20000])
             return self.send_json(code, data)
-        if path.startswith("/api/shop/"):
-            return self.shop_post(path, b)
+        for flow in FLOWS:
+            if path.startswith(f"/api/{flow}/"):
+                return self.shop_post(path, b, flow)
         if path == "/api/settings":
             urls = {}
             for p, url in (b.get("upload_urls") or {}).items():
@@ -458,7 +537,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(code, data)
         return self.send_error(404)
 
-    def shop_post(self, path, b):
+    def shop_post(self, path, b, flow="shop"):
+        f = FLOWS[flow]
         if path == "/api/shop/plan":
             hint = re.sub(r"\s+", " ", str(b.get("product") or "")).strip()[:300]
             ref, err = check_template({"url": b["ref_url"]}) if (b.get("ref_url") or "").strip() else (None, None)
@@ -467,7 +547,8 @@ class Handler(SimpleHTTPRequestHandler):
             src = b.get("source") if b.get("source") in SHOP_SOURCES else "both"
             code, data = launch("shop_plan", "shop_plan.md",
                                 {"DATE": datetime.now().strftime("%Y-%m-%d"), "PRODUCT_HINT": hint or "(없음)",
-                                 "REF_URL": ref["url"] if ref else "(없음)", "SOURCE": src, "SOURCE_ASK": SHOP_SOURCES[src]},
+                                 "REF_URL": ref["url"] if ref else "(없음)", "SOURCE": src, "SOURCE_ASK": SHOP_SOURCES[src],
+                                 "REVISE": "(없음)"},
                                 f"makeshort 쇼핑 쇼츠 계획 · {hint or '인기 상품 자동'}",
                                 {"topic": hint or "인기 상품 자동 선정", "source": src, **({"ref_url": ref["url"]} if ref else {})},
                                 bool(b.get("force")))
@@ -477,28 +558,63 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(400, {"error": "잘못된 id"})
         with lock:
             jobs = read_json(JOBS_FILE, [])
-            job = next((j for j in jobs if j["id"] == sid and j.get("kind") == "shop_plan"), None)
+            job = next((j for j in jobs if j["id"] == sid and j.get("kind") == f["plan_kind"]), None)
         if not job:
             return self.send_json(404, {"error": "없는 계획입니다"})
-        if path == "/api/shop/cancel":
+        act = path.rsplit("/", 1)[-1]
+        if act == "cancel":
             if job.get("approval"):
                 return self.send_json(409, {"error": "이미 승인해 제작 중이에요"})
             set_job(sid, status="failed", log="사용자가 취소함")
             return self.send_json(200, {"ok": True})
-        if path != "/api/shop/approve":
+        if act in ("script", "revise"):
+            with shop_lock:
+                job = next((j for j in read_json(JOBS_FILE, []) if j["id"] == sid), {})
+                if job.get("approval"):
+                    return self.send_json(409, {"error": "이미 승인해 제작 중이라 대본을 고칠 수 없어요"})
+                if job.get("status") != "awaiting_approval":
+                    return self.send_json(409, {"error": "계획이 끝난 뒤(승인 기다림)에 고칠 수 있어요"})
+                if act == "script":
+                    return self.send_json(*edit_script(flow, sid, b))
+                return self.send_json(*self.revise(flow, sid, b))
+        if act != "approve":
             return self.send_error(404)
         with shop_lock:
-            return self.shop_approve(sid, b)
+            return self.shop_approve(sid, b, flow)
 
-    def shop_approve(self, sid, b):
+    def revise(self, flow, sid, b):
+        """Claude에게 사용자의 말대로 대본·계획을 다시 쓰게 한다 (같은 계획 폴더, 영상은 만들지 않음)."""
+        fb = re.sub(r"[ \t]+", " ", str(b.get("feedback") or "")).strip()[:2000]
+        if not fb:
+            return 400, {"error": "어떻게 고칠지 적어 주세요"}
+        f = FLOWS[flow]
+        plan = shop_plan(sid, flow) or {}
+        if flow == "topic":
+            job = next((j for j in read_json(JOBS_FILE, []) if j["id"] == sid), {})
+            v = plan.get("variant") or job.get("variant") or variants.pick({})
+            replace = {"MAKE_STEPS": make_steps(), "DATE": plan.get("date") or datetime.now().strftime("%Y-%m-%d"),
+                       "TOPIC_HINT": (plan.get("topic") or {}).get("name") or job.get("topic") or "(없음)",
+                       "VARIANT": variants.prompt_block(v), "TEMPLATE": template_block(job.get("template"))}
+        else:
+            replace = {"DATE": plan.get("date") or datetime.now().strftime("%Y-%m-%d"), "PRODUCT_HINT": f["name"](plan) or "(없음)",
+                       "REF_URL": "(없음)", "SOURCE": "both", "SOURCE_ASK": SHOP_SOURCES["both"]}
+        replace.update({"PLAN_ID": sid, "SHOP_ID": sid, "REVISE": fb})
+        code, data = launch(f["revise_kind"], f["plan_prompt"], replace, f"makeshort {f['label']} 대본 고치기 · {f['name'](plan) or sid}",
+                            {"topic": f["name"](plan) or sid, "plan_id": sid, "feedback": fb}, True)
+        if code < 400:  # 계획 쪽 상태도 새 에이전트를 보게 (안 그러면 '에이전트 멈춤'으로 보임)
+            set_job(sid, status="planning", agent_id=data.get("agent_id", ""), log=f"Claude에게 고쳐 달라고 함: {fb[:80]}")
+        return code, data
+
+    def shop_approve(self, sid, b, flow="shop"):
+        f = FLOWS[flow]
         job = next((j for j in read_json(JOBS_FILE, []) if j["id"] == sid), {})
         if job.get("approval"):
             return self.send_json(409, {"error": "이미 승인한 계획이에요", "job": job})
         if job.get("status") != "awaiting_approval":
             return self.send_json(409, {"error": "아직 계획이 끝나지 않았어요"})
-        plan = shop_plan(sid)
+        plan = shop_plan(sid, flow)
         est = (plan or {}).get("estimate") or {}
-        if not plan or "muse_seconds" not in est or not (SHOP / sid / "animatic.mp4").is_file():
+        if not plan or "muse_seconds" not in est or not (f["dir"] / sid / "animatic.mp4").is_file():
             return self.send_json(400, {"error": "plan.json 또는 덩어리 미리보기가 없어요"})
         mode = b.get("mode") if b.get("mode") in ("free", "budget") else None
         if not mode:
@@ -507,18 +623,21 @@ class Handler(SimpleHTTPRequestHandler):
              "max_credits": est.get("credits"), "usd": est.get("usd", 0), "krw": est.get("krw", 0),
              "free_shot_ids": est.get("free_shot_ids")}
         plan["approval"] = a
-        write_json(SHOP / sid / "plan.json", plan)
+        write_json(f["dir"] / sid / "plan.json", plan)
         how = "무료 분량만" if mode == "free" else f"예상 ${a['usd']}까지"
         set_job(sid, status="producing", approval=a, log=f"사용자 승인: {how}")
-        v = variants.pick({})
-        code, data = launch("shop_make", "shop_make.md",
-                            {"DATE": datetime.now().strftime("%Y-%m-%d"), "SHOP_ID": sid, "APPROVAL": approval_text(a),
-                             "VARIANT": json.dumps(v, ensure_ascii=False), "MAKEMUSIC": MAKEMUSIC.as_posix()},
-                            f"makeshort 쇼핑 쇼츠 제작 · {(plan.get('product') or {}).get('name') or sid}",
-                            {"topic": (plan.get("product") or {}).get("name") or sid, "shop_id": sid, "approval": a}, True)
+        v = plan.get("variant") if flow == "topic" and isinstance(plan.get("variant"), dict) else variants.pick({})
+        name = f["name"](plan) or sid
+        code, data = launch(f["make_kind"], f["make_prompt"],
+                            {"DATE": datetime.now().strftime("%Y-%m-%d"), "SHOP_ID": sid, "PLAN_ID": sid, "APPROVAL": approval_text(a),
+                             "VARIANT": json.dumps(v, ensure_ascii=False)},
+                            f"makeshort {f['label']} 제작 · {name}",
+                            {"topic": name, "shop_id": sid, "plan_id": sid, "approval": a}, True)
+        if code < 400:
+            set_job(sid, agent_id=data.get("agent_id", ""))
         if code >= 400:
             plan.pop("approval", None)
-            write_json(SHOP / sid / "plan.json", plan)
+            write_json(f["dir"] / sid / "plan.json", plan)
             set_job(sid, status="awaiting_approval", approval=None, log="제작 에이전트 실행 실패 — 다시 누를 수 있어요")
         return self.send_json(code, data)
 

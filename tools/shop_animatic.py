@@ -1,7 +1,8 @@
-"""쇼핑 쇼츠 — 만들기 전 30초 덩어리 모션(애니매틱) + 예상 크레딧·가격 계산.
+"""쇼핑 쇼츠 · 주제 쇼츠 — 만들기 전 30초 덩어리 모션(애니매틱) + 예상 크레딧·가격 계산.
 
-  python tools/shop_animatic.py <shop_id>            → shop/<shop_id>/animatic.mp4 · plan.json 의 estimate 채움
-  python tools/shop_animatic.py <shop_id> --still 4  → shop/<shop_id>/still.png (4초 장면 확인용)
+  python tools/shop_animatic.py <id>                 → shop/<id>/animatic.mp4 · plan.json 의 estimate 채움
+  python tools/shop_animatic.py <id> --still 4       → shop/<id>/still.png (4초 장면 확인용)
+  python tools/shop_animatic.py <id> --dir topic     → topic/<id>/ (주제 쇼츠 계획)
 
 plan.json 의 storyboard.shots 를 회색 화면 위 색 덩어리(제품·손·사람·글자 자리)와 카메라 움직임으로 그린다.
 소리는 넣지 않는다 (내레이션 문장을 화면 아래에 글로 보여 준다). 540×960 · 12fps — 몇 초면 끝난다.
@@ -22,14 +23,15 @@ sys.path.insert(0, str(Path(__file__).parent))
 from common import ROOT, ffmpeg_exe, read_json, write_json  # noqa: E402
 from render import font  # noqa: E402
 
-SHOP = ROOT / "shop"
+PLAN_DIRS = {"shop": ROOT / "shop", "topic": ROOT / "topic"}
 W, H, FPS = 540, 960, 12
 USD_PER_SEC = 0.08  # Muse Video 2 API (입력·출력 영상 초당)
 KRW_PER_USD = float(os.environ.get("MAKESHORT_KRW_PER_USD", "1450"))
 KIND_COLOR = {"product": (255, 122, 69), "hand": (255, 214, 102), "person": (124, 92, 255), "text": (46, 230, 214),
               "bg": (70, 78, 96), "price": (255, 61, 110), "box": (180, 140, 90), "other": (150, 160, 175)}
 ROLE_LABEL = {"hook": "훅", "problem": "문제", "demo": "시연", "proof": "증거", "detail": "디테일", "price": "가격",
-              "compare": "비교", "cta": "엔딩·CTA", "ending": "엔딩"}
+              "compare": "비교", "cta": "엔딩·CTA", "ending": "엔딩",
+              "context": "배경", "point": "핵심", "twist": "반전", "example": "예시"}
 
 
 def ease(x):
@@ -140,7 +142,7 @@ def frame(plan, t, fonts):
         d.line((0, y, W, y), fill=(255, 255, 255, 10))
     sc, dx, dy = transform(s.get("motion", "static"), p, lt)
     cx, cy = W / 2, H / 2
-    for blk in s.get("blocks") or [{"label": "제품", "kind": "product", "x": .5, "y": .5, "w": .5, "h": .32}]:
+    for blk in s.get("blocks") or [{"label": "장면", "kind": "other", "x": .5, "y": .5, "w": .5, "h": .32}]:
         bw, bh = float(blk.get("w", .4)) * W * sc, float(blk.get("h", .3)) * H * sc
         bx = cx + (float(blk.get("x", .5)) * W - cx) * sc + dx
         by = cy + (float(blk.get("y", .5)) * H - cy) * sc + dy
@@ -184,8 +186,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("shop_id")
     ap.add_argument("--still", type=float)
+    ap.add_argument("--dir", choices=sorted(PLAN_DIRS), default="shop")
     a = ap.parse_args()
-    folder = SHOP / a.shop_id
+    folder = PLAN_DIRS[a.dir] / a.shop_id
     plan = read_json(folder / "plan.json", None)
     if not plan:
         raise SystemExit(f"{folder / 'plan.json'} 없음")

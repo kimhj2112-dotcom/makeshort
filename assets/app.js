@@ -33,27 +33,36 @@ async function loadShorts() {
   observe();
 }
 
+// 계획 → 승인 → 제작 흐름의 작업 (주제 쇼츠 · 쇼핑 쇼츠)
+const PLAN_KIND = {
+  topic_plan: { label: "주제 쇼츠 계획", page: "topic.html" }, topic_revise: { label: "대본 고치기", page: "topic.html" },
+  topic_make: { label: "주제 쇼츠 Muse 제작", page: "topic.html" }, shop_plan: { label: "쇼핑 쇼츠 계획", page: "shop.html" },
+  shop_revise: { label: "쇼핑 대본 고치기", page: "shop.html" }, shop_make: { label: "쇼핑 쇼츠 제작", page: "shop.html" },
+};
+
 function jobHtml(j) {
   const st = j.status || "queued";
   const idx = STEPS.indexOf(st);
   const cls = j.stale ? "stale" : st === "done" ? "done" : st === "failed" ? "failed" : "active";
-  const kind = j.kind === "upload" ? "업로드" : j.kind === "render" ? "다시 렌더" : "쇼츠 제작";
+  const kind = PLAN_KIND[j.kind]?.label || (j.kind === "upload" ? "업로드" : j.kind === "render" ? "다시 렌더" : "쇼츠 제작");
   const title = `${kind}${j.variant ? ` v${j.variant.version}` : ""} · ${j.topic || "주제 자동 선정 중"}`;
   const tpl = j.template ? `<a class="chip ok" href="${esc(j.template.url)}" target="_blank" rel="noopener">🎞️ 템플릿 · ${esc(j.template.kind_label)}</a>` : "";
   const vl = j.variant_labels || tpl ? `<div class="meta">${tpl}${Object.values(j.variant_labels || {}).map((x) => `<span class="chip v">${esc(x)}</span>`).join("")}</div>` : "";
   const sub = j.stale ? `에이전트가 '${esc(j.agent_status)}' 상태로 멈췄어요 — Paseo 앱에서 확인하세요`
     : `${LABEL[st] || st}${j.agent_id ? ` · Paseo ${esc(j.agent_id.slice(0, 7))}` : ""} · ${esc((j.updated || j.created || "").replace("T", " "))}`;
   const log = (j.log || []).slice(-1).map((l) => `<div class="s">${esc(l)}</div>`).join("");
-  const link = st === "done" && j.slug ? `<a class="btn" href="short.html?slug=${encodeURIComponent(j.slug)}">보기</a>` : "";
+  const pk = PLAN_KIND[j.kind], pid = j.plan_id || (j.kind?.endsWith("_plan") ? j.id : "");
+  const link = pk && pid && st !== "done" ? `<a class="btn" href="${pk.page}?id=${encodeURIComponent(pid)}">${st === "awaiting_approval" ? "확인·승인" : "계획 보기"}</a>` : st === "done" && j.slug ? `<a class="btn" href="short.html?slug=${encodeURIComponent(j.slug)}">보기</a>` : "";
   return `<div class="job ${cls}"><span class="pulse"></span>
     <div><div class="t">${esc(title)}</div><div class="s">${sub}</div>${vl}${log}
     <div class="steps-bar">${STEPS.slice(0, -1).map((_, i) => `<i class="${i <= idx ? "on" : ""}"></i>`).join("")}</div></div>${link}</div>`;
 }
 
 async function loadJobs() {
-  if (!serverOk) { $("#makeHint").textContent = "서버 없이 열려 있어요 — start.bat 으로 실행하면 쇼츠 만들기가 켜집니다"; $("#btnMake").disabled = true; return; }
+  if (!serverOk) { $("#makeHint").textContent = "서버 없이 열려 있어요 — start.bat 으로 실행하면 쇼츠 만들기가 켜집니다"; $("#btnMake").disabled = true; $("#btnPlan").disabled = true; return; }
   const { jobs } = await api("api/jobs");
-  const active = jobs.filter((j) => ACTIVE.has(j.status) && !j.stale);
+  const PLAN_ST = new Set(["planning", "awaiting_approval", "producing"]);
+  const active = jobs.filter((j) => (ACTIVE.has(j.status) || (PLAN_ST.has(j.status) && PLAN_KIND[j.kind])) && !j.stale);
   $("#jobs").innerHTML = active.map(jobHtml).join("");
   const running = active.some((j) => (j.kind || "make") === "make");
   $("#btnMake").classList.toggle("busy", running);
@@ -88,8 +97,8 @@ async function loadVariant() {
   document.querySelectorAll("#vGrid select").forEach((s) => s.addEventListener("change", () => { vPinned[s.dataset.k] = s.value; loadVariant(); }));
 }
 
-async function make(force = false) {
-  const btn = $("#btnMake"); btn.disabled = true;
+async function make(force = false, plan = false) {
+  const btn = plan ? $("#btnPlan") : $("#btnMake"); btn.disabled = true;
   try {
     // 화면에 보이는 버전 그대로 보낸다 (서버가 버전 번호·시드는 다시 매김)
     const variant = vNext ? Object.fromEntries(V_KINDS.map(([k]) => [k, vNext[k]])) : null;
@@ -98,7 +107,8 @@ async function make(force = false) {
     const meta = $("#meta").value.trim();
     const template = tplValue();
     if (template === false) { $("#tplBox").open = true; $("#tplUrl").focus(); return toast("템플릿 링크가 올바르지 않아요 (https:// 주소)"); }
-    const job = await post("api/make", { topic: $("#topic").value.trim() || null, force, variant, meta, template });
+    const job = await post(plan ? "api/topic/plan" : "api/make", { topic: $("#topic").value.trim() || null, force, variant, meta, template });
+    if (plan) { location.href = `topic.html?id=${encodeURIComponent(job.id)}`; return; }
     const L = job.variant_labels || {};
     toast(`v${job.variant?.version ?? ""} 시작${job.template ? ` · 템플릿(${job.template.kind_label})` : ""} · ${L.motion || ""} · ${L.music || ""} · ${L.voice || ""}`);
     if (meta && !job.meta) toast("서버가 예전 버전이라 메타AI 답은 빠졌어요. 서버 창을 닫고 start.bat 을 다시 실행해 주세요"); else $("#meta").value = "";
@@ -108,7 +118,8 @@ async function make(force = false) {
     $("#vMotionPrompt").value = "";
     loadVariant();
   } catch (e) {
-    if (e.status === 409 && confirm("이미 만들고 있는 쇼츠가 있어요. 하나 더 시작할까요?")) return make(true);
+    if (plan && (e.status === 404 || /없는 쇼츠/.test(e.message))) return toast("서버가 예전 버전이라 계획 세우기가 없어요. 서버 창을 닫고 start.bat 을 다시 실행해 주세요");
+    if (e.status === 409 && confirm(plan ? "이미 세우고 있는 계획이 있어요. 하나 더 시작할까요?" : "이미 만들고 있는 쇼츠가 있어요. 하나 더 시작할까요?")) return make(true, plan);
     toast(`실패: ${e.message}`);
   } finally { btn.disabled = false; loadJobs().catch(() => {}); }
 }
@@ -158,7 +169,8 @@ $("#btnMeta").addEventListener("click", () => {
 });
 
 $("#btnMake").addEventListener("click", (e) => { ripple(e); make(); });
+$("#btnPlan").addEventListener("click", (e) => { ripple(e); make(false, true); });
 $("#vMotionPrompt").addEventListener("input", (e) => { const t = e.target.value.trim(); if (t) vPinned.motion_prompt = t; else delete vPinned.motion_prompt; });
 $("#btnRoll").addEventListener("click", (e) => { ripple(e); loadVariant(); });
-$("#topic").addEventListener("keydown", (e) => { if (e.key === "Enter") make(); });
+$("#topic").addEventListener("keydown", (e) => { if (e.key === "Enter") make(false, true); });
 (async () => { await loadShorts(); loadVariant(); loadJobs().catch((e) => ($("#makeHint").textContent = `상태 확인 실패: ${e.message}`)); })();

@@ -221,3 +221,17 @@ footer { color: var(--sub); text-align: center; padding: 40px 0 60px; font-size:
 .sec-table th, .sec-table td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--line); }
 .sec-table th { color: var(--sub); font-weight: 600; white-space: nowrap; }
 nav a[aria-current=page] { color: var(--ink); font-weight: 700; }
+
+/* 대본 고치기 (주제 쇼츠 · 쇼핑 쇼츠 계획) */
+.sec-table input.ed, .sec-table textarea.ed, .ed-title input, #feedback { width: 100%; box-sizing: border-box; background: var(--bg2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 13px; }
+.sec-table input.ed { font-weight: 700; margin-bottom: 4px; }
+.sec-table textarea.ed { resize: vertical; min-width: 200px; }
+.sec-table textarea.ed.small { font-size: 12px; min-width: 180px; color: var(--sub); }
+.sec-table textarea.ed:disabled { opacity: .4; }
+.sec-table .ed:focus, .ed-title input:focus, #feedback:focus { outline: none; border-color: var(--accent-2); }
+.ed-title { display: grid; grid-template-columns: 50px 1fr; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ed-muse input { width: 18px; height: 18px; }
+.cc { display: block; margin-top: 2px; font-size: 11px; }
+.cc.over { color: var(--accent); }
+.cc.under { color: var(--yellow); }
+#feedback { margin-top: 14px; }

@@ -9,7 +9,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="./"><span class="rec"></span>makeshort</a>
-    <nav><a href="shop.html">🛒 쇼핑 쇼츠</a><a href="#shorts">완성된 쇼츠</a><a href="docs/SCRIPT_RULES.md" target="_blank">제작 규칙</a></nav>
+    <nav><a href="topic.html">📝 주제 쇼츠 계획</a><a href="shop.html">🛒 쇼핑 쇼츠</a><a href="#shorts">완성된 쇼츠</a><a href="docs/SCRIPT_RULES.md" target="_blank">제작 규칙</a></nav>
   </header>
 
   <section class="hero">
@@ -18,10 +18,11 @@
       <div>
         <span class="eyebrow">제미나이 → Claude → 모션그래픽 → 유튜브 · 틱톡 · 인스타 · 페이스북</span>
         <h1>오늘 뜬 AI 뉴스를<br><span class="hl">한 번의 클릭</span>으로 30초 쇼츠로.</h1>
-        <p class="lead">쇼츠 만들기를 누르면 Paseo로 Claude가 실행돼 제미나이에게 최신 AI 뉴스와 인기 상승 주제를 받고, 제미나이로 대본과 쇼츠 트렌드를 받아 사실을 확인한 뒤, 영상 토큰이 없으면 자체 모션그래픽으로 30초 세로 영상을 만듭니다.</p>
-        <div class="make">
+        <p class="lead"><b>계획 세우기</b>를 누르면 Claude가 제미나이·메타AI로 지금 뜨는 AI 주제를 고르고, 대본을 받아 사실을 확인한 뒤, 30초 <b>덩어리 미리보기</b>와 <b>Muse Video 2 예상 크레딧·가격</b>을 보여 드려요. 대본을 고치거나 다시 써 달라고 한 뒤, 동의하면 Muse로 장면을 만들어 렌더합니다. <b>바로 만들기</b>는 예전처럼 Muse 없이 자체 모션그래픽으로 끝까지 만들어요.</p>
+        <div class="make" id="make">
           <input id="topic" placeholder="주제 힌트 (비우면 오늘 뜨는 AI 뉴스에서 자동 선정)" maxlength="200">
-          <button id="btnMake" class="btn-make">🎬 쇼츠 만들기</button>
+          <button id="btnPlan" class="btn-make">🔍 계획 세우기</button>
+          <button id="btnMake" class="btn" title="Muse 없이 자체 모션그래픽으로 끝까지 바로 만들어요">⚡ 바로 만들기</button>
         </div>
         <div class="variant" id="variant" aria-live="polite">
           <div class="v-head"><b>🧬 이번 생성 버전 <span id="vNum">v–</span></b>
