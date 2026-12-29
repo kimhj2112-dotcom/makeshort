@@ -53,6 +53,7 @@
 - `music`: lofi · synthwave · ambient · house · trap → 직접 합성. `music_file` / `music/bgm.mp3` 가 있으면 그 파일
 - `voice`: 일레븐랩스(`tools/eleven.py`, 키는 환경변수 `ELEVENLABS_API_KEY`) → 없으면 edge-tts 목소리·음높이
 - 장면 배경 영상: `scenes[i].clip` 또는 `clips/scene{i+1}.mp4` (메타AI·제미나이 클립) — 이미지보다 우선
+- `"clip_style": "product"` (쇼핑 쇼츠) — 클립을 거의 어둡게 하지 않고, 장면 모션을 그리지 않고, 큰 글자를 화면 위쪽(420px)에 둔다
 - 새 motif: `counter`(숫자 카운트업), `versus`(장면에 `"vs": ["A", "B"]`)
 
 내레이션을 직접 녹음했거나 일레븐랩스(Yeonhee)로 만들었으면 `narration_override.mp3` 로 넣는다 — 장면 길이는 글자 수 비율로 나눈다.

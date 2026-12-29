@@ -3,7 +3,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const STEPS = ["queued", "topic", "scripting", "visuals", "voice", "rendering", "reviewing", "uploading", "done"];
-const LABEL = { queued: "대기", topic: "주제 받기", scripting: "대본·사실 확인", visuals: "영상 재료", voice: "내레이션", rendering: "렌더", reviewing: "평가", uploading: "업로드 중", done: "완료", failed: "실패" };
+const LABEL = { queued: "대기", topic: "주제 받기", scripting: "대본·사실 확인", visuals: "영상 재료", voice: "내레이션", rendering: "렌더", reviewing: "평가", uploading: "업로드 중", planning: "분석·계획", awaiting_approval: "승인 기다림", producing: "Muse 제작", done: "완료", failed: "실패" };
 const ACTIVE = new Set(STEPS.slice(0, 8));
 
 function toast(msg) {

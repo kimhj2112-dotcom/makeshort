@@ -1052,8 +1052,9 @@ class Renderer:
         f = self.bgs[i].copy()
         img = self.images[i]
         clip = self.clip_frame(i)
+        product = clip is not None and self.s.get("clip_style") == "product"  # 쇼핑 쇼츠: 제품 영상을 밝게
         if clip is not None:  # AI 영상 클립 배경
-            f = Image.blend(clip, Image.new("RGB", (W, H), (8, 8, 20)), 0.5)
+            f = Image.blend(clip, Image.new("RGB", (W, H), (8, 8, 20)), 0.12 if product else 0.5)
             img = None
         if img is not None:  # 켄번스 배경
             z = 1 + 0.06 * clamp(lt / max(0.1, win["end"] - win["start"]))
@@ -1086,8 +1087,9 @@ class Renderer:
         fc = font(38, False)
         d.text((W - 60 - fc.getlength(cnt), 104), cnt, font=fc, fill=(255, 255, 255, 170))
 
-        # 장면 모션
-        MOTIF_FN[self.motifs[i]](d, lt, t, self.ctx, sc)
+        # 장면 모션 (제품 영상 위에는 그리지 않는다 — 제품이 가려지지 않게)
+        if not product:
+            MOTIF_FN[self.motifs[i]](d, lt, t, self.ctx, sc)
 
         # 큰 글자 (등장: 아래에서 튀어 오름 · 퇴장: 페이드)
         dur = win["end"] - win["start"]
@@ -1122,7 +1124,7 @@ class Renderer:
             a_in = ease_out(lt / 0.35)
             s_in = 0.86 + 0.14 * ease_back(lt / 0.45)
             y_off = 70 * (1 - ease_out(lt / 0.45))
-        cy = 1060 + y_off
+        cy = (420 if product else 1060) + y_off
         if lt > 0.35 and self.kwrects[i]:  # 키워드 형광펜 (왼쪽 → 오른쪽)
             hp = ease_out((lt - 0.35) / 0.45)
             mx, my = CX + x_off - main.width / 2, cy - main.height / 2

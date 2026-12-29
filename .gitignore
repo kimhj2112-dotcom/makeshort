@@ -16,3 +16,6 @@ venv/
 node_modules/
 .env
 logs/*.pid
+
+# 쇼핑 쇼츠 계획·덩어리 미리보기 (PC마다 따로)
+shop/

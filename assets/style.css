@@ -205,3 +205,15 @@ footer { color: var(--sub); text-align: center; padding: 40px 0 60px; font-size:
   .phone { transform: none; }
   @view-transition { navigation: none; }
 }
+
+/* 🛒 쇼핑 쇼츠 */
+.shop-hero { display: block; }
+.shop-form { max-width: 760px; }
+.shop-form label.f { display: block; font-size: 13px; color: var(--sub); margin-bottom: 10px; }
+.shop-form label.f input { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2); color: var(--ink); font: inherit; font-size: 14px; }
+.btn-make:disabled { opacity: .45; cursor: not-allowed; }
+.sec-table { overflow-x: auto; margin-top: 10px; }
+.sec-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sec-table th, .sec-table td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+.sec-table th { color: var(--sub); font-weight: 600; white-space: nowrap; }
+nav a[aria-current=page] { color: var(--ink); font-weight: 700; }

@@ -29,6 +29,14 @@ trendblog(버튼 → Paseo → Claude 흐름)와 skillallabout의 「쇼츠 영�
 「🎞️ 숏폼 템플릿 링크로 만들기」에 유튜브 쇼츠 · 틱톡 · 인스타 릴스 · 캔바/캡컷 템플릿 링크를 넣고, 참고할 항목(훅·구성 / 컷 속도·길이 / 자막 스타일 / 색감·전환 / 음악 분위기 / 말투)과 강도(살짝 · 최대한 비슷하게)를 고른 뒤 쇼츠 만들기를 누른다.
 에이전트가 브라우저(윈도우 ego · 리눅스 Claude in Chrome)로 영상을 먼저 보고 형식을 `research/template.md` 로 분석한 뒤 그 틀로 만든다. 고른 항목은 생성 버전보다 템플릿이 우선이고, 내용·문구·음원은 가져오지 않는다. `pace` 를 고르면 길이도 템플릿을 따른다(`short.json` 의 `target_seconds`, 15~60초).
 
+## 🛒 쇼핑 쇼츠 (쿠팡 · 네이버 인기 상품 → Muse Video 2)
+상단 메뉴 「🛒 쇼핑 쇼츠」(`shop.html`). 두 번에 나눠 실행해 **동의하기 전에는 크레딧을 쓰지 않는다.**
+1. **🔍 분석하고 계획 세우기** → 계획 에이전트(`prompts/shop_plan.md`)가 브라우저의 제미나이 웹(무료)으로 쿠팡·네이버 인기 상품을 고르고, 비슷한 인기 쇼핑쇼츠를 찾아 **1초 단위**로 화면·자막·말·소리·컷을 적고 훅·엔딩 구조를 정리한다 → 같은 구조·타이밍으로 30초 계획 → muse.ai 화면에서 무료 분량·크레딧을 **읽기만** 한다 → `tools/shop_animatic.py` 가 **30초 덩어리 미리보기**(`shop/<id>/animatic.mp4`)와 예상 크레딧·가격을 만든다.
+2. 화면에서 미리보기 · 예상 가격(공식 API 초당 $0.08 기준, 원화는 `MAKESHORT_KRW_PER_USD`, 기본 1450) · 크레딧 · **무료로 만들 수 있는 분량**을 보고 **🆓 무료 분량만** 또는 **💳 동의하고 만들기**를 누른다 → 제작 에이전트(`prompts/shop_make.md`)가 https://muse.ai/ 에서 Muse Video 2로 승인한 범위 안의 장면만 만들고, 내레이션·음악·자막을 넣어 `render.py`(`clip_style: product`)로 `final.mp4` 를 만든다.
+- 기준 영상은 **구조·타이밍·컷 리듬만** 따른다. 화면·문구·음원은 새로 만든다 (저작권). 제품 모습은 상품 페이지 사진 그대로 두고 과장하지 않는다. 제휴 링크를 쓰면 설명에 대가성 문구, AI 장면이 있으면 「AI로 만든 장면 포함」을 넣는다.
+- Muse Video 2 는 메타가 공식 MCP를 내지 않아 브라우저(윈도우 ego · 리눅스 Claude in Chrome)로 쓴다. 무료 한도도 공개되지 않아 에이전트가 화면에서 읽은 값만 보여 준다.
+- `shop/` 은 PC마다 따로 (git 제외).
+
 ## 업로드 주소 정하기
 상세 화면 「📎 업로드 주소 붙여넣기」에 내 채널·페이지의 업로드 주소를 붙여넣으면 플랫폼을 알아서 판별해 `data/settings.json` 에 저장한다 (https · 그 플랫폼 도메인만 받는다).
 - **⚡ 올리기 준비**: 문구 복사 + mp4 내려받기 + 내 업로드 주소 새 탭 열기를 한 번에 → 영상을 끌어다 놓고 문구를 붙여넣으면 끝.
@@ -51,6 +59,8 @@ assets/                    style.css, common.js, app.js, short.js
 server.py                  정적 서버(+영상 Range) + API (/api/make · /api/render · /api/upload → paseo run)
 prompts/make_short.md      제작 에이전트 지시서 ← 흐름을 바꾸려면 여기를 고친다
 prompts/upload_short.md    업로드 에이전트 지시서
+prompts/shop_plan.md · shop_make.md   쇼핑 쇼츠 계획 · 제작(승인 뒤) 지시서
+shop.html · assets/shop.js · tools/shop_animatic.py   쇼핑 쇼츠 탭 · 덩어리 미리보기
 docs/SCRIPT_RULES.md       대본·제작 규칙 (옵시디언 대본규칙 · AI 제작 4원칙 · 쇼츠 트렌드)
 docs/SHORT_SCHEMA.md       short.json 형식
 tools/render.py            TTS · 배경음 · 자막 · 모션그래픽 · mp4

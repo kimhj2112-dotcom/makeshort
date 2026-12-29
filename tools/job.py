@@ -4,7 +4,7 @@ from datetime import datetime
 
 from common import JOBS_FILE, read_json, write_json
 
-STATUSES = ["queued", "topic", "scripting", "visuals", "voice", "rendering", "reviewing",
+STATUSES = ["queued", "planning", "awaiting_approval", "producing", "topic", "scripting", "visuals", "voice", "rendering", "reviewing",
             "uploading", "done", "failed"]
 
 ap = argparse.ArgumentParser()

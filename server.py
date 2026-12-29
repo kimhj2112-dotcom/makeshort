@@ -17,6 +17,13 @@ API
   POST /api/settings  {"upload_urls": {"youtube": "https://studio.youtube.com/channel/.../videos/upload", ...}}
   POST /api/upload   {"slug": "...", "platforms": ["youtube", ...], "privacy": "private"}
                      → Paseo로 업로드 에이전트 실행 (ego 브라우저, 로그인된 계정)
+  ── 🛒 쇼핑 쇼츠 (shop.html) ──
+  POST /api/shop/plan     {"product": "상품 힌트 또는 쿠팡·네이버 URL", "ref_url": "참고 쇼츠 링크", "source": "both|coupang|naver"}
+                          → 계획 에이전트: 제미나이로 인기 상품 → 비슷한 쇼핑쇼츠 1초 단위 분석 → 30초 계획
+                            → shop/<id>/plan.json · animatic.mp4(덩어리 미리보기) · 예상 크레딧·가격 → 승인 기다림
+  GET  /api/shop/list     계획 목록 · GET /api/shop?id=<id>  계획 하나 (plan.json + 작업)
+  POST /api/shop/approve  {"id": "...", "mode": "free" | "budget"}  → 사용자가 동의한 범위로 Muse Video 2 제작 에이전트
+  POST /api/shop/cancel   {"id": "..."}
 """
 import json
 import os
@@ -56,9 +63,13 @@ def pick_browser(text):
     text = re.sub(rf"<!--{drop}-->\n.*?<!--/{drop}-->\n", "", text, flags=re.S)
     return re.sub(rf"<!--/?{AGENT_BROWSER}-->\n", "", text)
 PLATFORMS = {"youtube", "tiktok", "instagram", "facebook"}
-ACTIVE = {"queued", "topic", "scripting", "visuals", "voice", "rendering", "reviewing", "uploading"}
+ACTIVE = {"queued", "planning", "producing", "topic", "scripting", "visuals", "voice", "rendering", "reviewing", "uploading"}
 SLUG_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+$")
 SETTINGS_FILE = ROOT / "data" / "settings.json"
+SHOP = ROOT / "shop"  # 쇼핑 쇼츠 계획 (PC마다 따로 — git 제외)
+SHOP_ID_RE = re.compile(r"^[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$")
+MAKEMUSIC = Path.home() / "makemusic" / "make_song.py"
+SHOP_SOURCES = {"both": "쿠팡과 네이버쇼핑에서", "coupang": "쿠팡에서", "naver": "네이버쇼핑에서"}
 # 업로드 주소는 그 플랫폼 도메인만 받는다 (에이전트가 영상을 올리는 곳이므로)
 PLATFORM_HOSTS = {
     "youtube": ("youtube.com", "youtu.be"),
@@ -67,6 +78,7 @@ PLATFORM_HOSTS = {
     "facebook": ("facebook.com", "fb.com"),
 }
 lock = threading.Lock()
+shop_lock = threading.Lock()  # 같은 계획을 두 번 승인하지 않게
 
 
 def check_upload_url(platform, url):
@@ -204,6 +216,7 @@ def launch(kind, prompt_file, replace, title, extra=None, force=False, meta=""):
             return 409, {"error": "이미 진행 중인 작업이 있습니다", "job": running[-1]}
         job_id = new_job_id()
         prompt = pick_browser((PROMPTS / prompt_file).read_text(encoding="utf-8")).replace("{{JOB_ID}}", job_id)
+        replace = {"ROOT": str(ROOT), "SHOP_ID": job_id, **replace}
         for k, v in replace.items():
             prompt = prompt.replace("{{" + k + "}}", v)
         job = {"id": job_id, "kind": kind, "status": "queued", "created": datetime.now().isoformat(timespec="seconds"),
@@ -266,6 +279,32 @@ def local_render(slug):
 
     threading.Thread(target=work, daemon=True).start()
     return {"id": job_id, "status": "rendering", "slug": slug}
+
+
+def shop_plan(shop_id):
+    return read_json(SHOP / shop_id / "plan.json", None)
+
+
+def shop_list():
+    out = []
+    for j in jobs_view():
+        if j.get("kind") != "shop_plan":
+            continue
+        p = shop_plan(j["id"]) or {}
+        out.append({"job": j, "product": (p.get("product") or {}).get("name"), "estimate": p.get("estimate"),
+                    "animatic": (SHOP / j["id"] / "animatic.mp4").is_file(), "result": p.get("result")})
+    return out
+
+
+def approval_text(a):
+    if a["mode"] == "free":
+        return ("`muse_mode: free` — **무료 분량만**. 크레딧이 차감되거나 유료 표시가 뜨는 장면은 만들지 않는다."
+                f" 계획상 무료로 덮는 장면: {a.get('free_shot_ids') or '화면에서 확인'}")
+    lim = [f"max_seconds: {a['max_seconds']}"]
+    if a.get("max_credits") is not None:
+        lim.append(f"max_credits: {a['max_credits']}")
+    return (f"`muse_mode: budget` — {' · '.join(lim)} (예상 약 ${a['usd']} ≈ {a['krw']:,}원, API 초당 $0.08 기준)."
+            " 이 범위를 넘으면 그 장면부터 만들지 않는다. 크레딧 구매는 하지 않는다.")
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -339,6 +378,18 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(200, {"jobs": jobs_view()})
         if path == "/api/settings":
             return self.send_json(200, get_settings())
+        if path == "/api/shop/list":
+            return self.send_json(200, {"plans": shop_list()})
+        if path == "/api/shop":
+            from urllib.parse import parse_qs, urlparse
+            sid = (parse_qs(urlparse(self.path).query).get("id") or [""])[0]
+            if not SHOP_ID_RE.match(sid):
+                return self.send_json(400, {"error": "잘못된 id"})
+            job = next((j for j in jobs_view() if j["id"] == sid), None)
+            if not job:
+                return self.send_json(404, {"error": "없는 계획입니다"})
+            return self.send_json(200, {"job": job, "plan": shop_plan(sid),
+                                        "animatic": (SHOP / sid / "animatic.mp4").is_file()})
         if path == "/api/variants":
             from urllib.parse import parse_qs, urlparse
             q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
@@ -369,6 +420,8 @@ class Handler(SimpleHTTPRequestHandler):
                                  **({"template": tpl} if tpl else {})}, bool(b.get("force")),
                                 str(b.get("meta") or "").strip()[:20000])
             return self.send_json(code, data)
+        if path.startswith("/api/shop/"):
+            return self.shop_post(path, b)
         if path == "/api/settings":
             urls = {}
             for p, url in (b.get("upload_urls") or {}).items():
@@ -404,6 +457,70 @@ class Handler(SimpleHTTPRequestHandler):
                                 {"slug": slug, "topic": slug, "platforms": plats, "privacy": privacy}, force=True)
             return self.send_json(code, data)
         return self.send_error(404)
+
+    def shop_post(self, path, b):
+        if path == "/api/shop/plan":
+            hint = re.sub(r"\s+", " ", str(b.get("product") or "")).strip()[:300]
+            ref, err = check_template({"url": b["ref_url"]}) if (b.get("ref_url") or "").strip() else (None, None)
+            if err:
+                return self.send_json(400, {"error": "참고 쇼츠 링크: " + err})
+            src = b.get("source") if b.get("source") in SHOP_SOURCES else "both"
+            code, data = launch("shop_plan", "shop_plan.md",
+                                {"DATE": datetime.now().strftime("%Y-%m-%d"), "PRODUCT_HINT": hint or "(없음)",
+                                 "REF_URL": ref["url"] if ref else "(없음)", "SOURCE": src, "SOURCE_ASK": SHOP_SOURCES[src]},
+                                f"makeshort 쇼핑 쇼츠 계획 · {hint or '인기 상품 자동'}",
+                                {"topic": hint or "인기 상품 자동 선정", "source": src, **({"ref_url": ref["url"]} if ref else {})},
+                                bool(b.get("force")))
+            return self.send_json(code, data)
+        sid = str(b.get("id") or "")
+        if not SHOP_ID_RE.match(sid):
+            return self.send_json(400, {"error": "잘못된 id"})
+        with lock:
+            jobs = read_json(JOBS_FILE, [])
+            job = next((j for j in jobs if j["id"] == sid and j.get("kind") == "shop_plan"), None)
+        if not job:
+            return self.send_json(404, {"error": "없는 계획입니다"})
+        if path == "/api/shop/cancel":
+            if job.get("approval"):
+                return self.send_json(409, {"error": "이미 승인해 제작 중이에요"})
+            set_job(sid, status="failed", log="사용자가 취소함")
+            return self.send_json(200, {"ok": True})
+        if path != "/api/shop/approve":
+            return self.send_error(404)
+        with shop_lock:
+            return self.shop_approve(sid, b)
+
+    def shop_approve(self, sid, b):
+        job = next((j for j in read_json(JOBS_FILE, []) if j["id"] == sid), {})
+        if job.get("approval"):
+            return self.send_json(409, {"error": "이미 승인한 계획이에요", "job": job})
+        if job.get("status") != "awaiting_approval":
+            return self.send_json(409, {"error": "아직 계획이 끝나지 않았어요"})
+        plan = shop_plan(sid)
+        est = (plan or {}).get("estimate") or {}
+        if not plan or "muse_seconds" not in est or not (SHOP / sid / "animatic.mp4").is_file():
+            return self.send_json(400, {"error": "plan.json 또는 덩어리 미리보기가 없어요"})
+        mode = b.get("mode") if b.get("mode") in ("free", "budget") else None
+        if not mode:
+            return self.send_json(400, {"error": "무료 분량만 / 예상 금액까지 중 하나를 고르세요"})
+        a = {"mode": mode, "at": datetime.now().isoformat(timespec="seconds"), "max_seconds": est["muse_seconds"],
+             "max_credits": est.get("credits"), "usd": est.get("usd", 0), "krw": est.get("krw", 0),
+             "free_shot_ids": est.get("free_shot_ids")}
+        plan["approval"] = a
+        write_json(SHOP / sid / "plan.json", plan)
+        how = "무료 분량만" if mode == "free" else f"예상 ${a['usd']}까지"
+        set_job(sid, status="producing", approval=a, log=f"사용자 승인: {how}")
+        v = variants.pick({})
+        code, data = launch("shop_make", "shop_make.md",
+                            {"DATE": datetime.now().strftime("%Y-%m-%d"), "SHOP_ID": sid, "APPROVAL": approval_text(a),
+                             "VARIANT": json.dumps(v, ensure_ascii=False), "MAKEMUSIC": MAKEMUSIC.as_posix()},
+                            f"makeshort 쇼핑 쇼츠 제작 · {(plan.get('product') or {}).get('name') or sid}",
+                            {"topic": (plan.get("product") or {}).get("name") or sid, "shop_id": sid, "approval": a}, True)
+        if code >= 400:
+            plan.pop("approval", None)
+            write_json(SHOP / sid / "plan.json", plan)
+            set_job(sid, status="awaiting_approval", approval=None, log="제작 에이전트 실행 실패 — 다시 누를 수 있어요")
+        return self.send_json(code, data)
 
 
 if __name__ == "__main__":
