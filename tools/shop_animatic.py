@@ -9,6 +9,8 @@ plan.json 의 storyboard.shots 를 회색 화면 위 색 덩어리(제품·손·
 
 가격: Muse Video 2 공식 API 값 초당 $0.08 (Meta 발표 2026-12-16) 을 기준으로 계산한다.
 muse.ai 화면에서 읽은 크레딧 값(estimate.screen.credits_per_second · free_seconds)이 있으면 함께 계산한다.
+비교용으로 같은 Muse 장면을 구글 Flow(labs.google/flow)로 만들 때의 크레딧·원화도 계산한다 (estimate.flow).
+Flow 단가는 makelong/tools/board.py 의 FLOW_CREDITS · FLOW_PRICES 와 같은 값 (2026-12-28 확인).
 """
 import argparse
 import math
@@ -27,6 +29,16 @@ PLAN_DIRS = {"shop": ROOT / "shop", "topic": ROOT / "topic"}
 W, H, FPS = 540, 960, 12
 USD_PER_SEC = 0.08  # Muse Video 2 API (입력·출력 영상 초당)
 KRW_PER_USD = float(os.environ.get("MAKESHORT_KRW_PER_USD", "1450"))
+# 구글 Flow — makelong/tools/board.py 와 같은 값. 공식 도움말 support.google.com/labs/answer/16526234 (2026-12-28 확인)
+FLOW = {
+    "daily_free": 50,                                   # 모든 계정 · 하루 50 크레딧 (안 쓰면 사라짐)
+    "monthly": {"Plus": 200, "Pro": 1000, "Ultra": 10000},
+    "plan_krw": {"Plus": 7500, "Pro": 29000, "Ultra": 119000},  # 한국 월 요금 (부가세 포함)
+    "veo_lite_clip": 10, "veo_lite_max": 8,             # Veo 3.1 Lite · 4/6/8초 · 720p · 클립당 10
+    "omni_per_sec": 3, "omni_max": 10,                  # Omni 1.2 Flash · 720p · 초당 3 (10초까지)
+    "topup_usd_per_credit": 0.01,                       # 충전 2,500 크레딧 $25 (Pro · Ultra 만)
+    "source": "support.google.com/labs/answer/16526234 · googleone/answer/17103110 · 2026-12-28 확인 (makelong 과 같은 값)",
+}
 KIND_COLOR = {"product": (255, 122, 69), "hand": (255, 214, 102), "person": (124, 92, 255), "text": (46, 230, 214),
               "bg": (70, 78, 96), "price": (255, 61, 110), "box": (180, 140, 90), "other": (150, 160, 175)}
 ROLE_LABEL = {"hook": "훅", "problem": "문제", "demo": "시연", "proof": "증거", "detail": "디테일", "price": "가격",
@@ -92,7 +104,27 @@ def estimate(plan):
         out["paid_seconds"] = round(max(0.0, secs - used), 2)
         out["paid_usd"] = round(out["paid_seconds"] * USD_PER_SEC, 2)
         out["paid_krw"] = int(round(out["paid_usd"] * KRW_PER_USD, -1))
+    out["flow"] = flow_estimate(muse)
     return out
+
+
+def flow_estimate(muse):
+    """같은 Muse 장면을 구글 Flow 로 만들 때 — Veo 3.1 Lite(8초까지 클립당 10) · Omni 1.2 Flash(초당 3)."""
+    f = FLOW
+    durs = [float(s["end"]) - float(s["start"]) for s in muse]
+    veo = sum(max(1, math.ceil(d / f["veo_lite_max"] - 1e-9)) * f["veo_lite_clip"] for d in durs)
+    omni = sum(math.ceil(d * f["omni_per_sec"]) for d in durs)
+
+    def won(cr, ultra=None):  # ultra: Ultra 요금제에서 달라지는 크레딧 (Veo 3.1 Lite 는 Ultra 클립당 5)
+        plan = {k: int(round((ultra if k == "Ultra" and ultra is not None else cr) * f["plan_krw"][k] / f["monthly"][k], -1))
+                for k in f["monthly"]}
+        return {"plan": plan, "topup": int(round(cr * f["topup_usd_per_credit"] * KRW_PER_USD, -1)),
+                "topup_usd": round(cr * f["topup_usd_per_credit"], 2)}
+
+    return {"veo_credits": veo, "omni_credits": omni, "daily_free": f["daily_free"],
+            "veo_free_today": veo <= f["daily_free"], "omni_free_today": omni <= f["daily_free"],
+            "veo_days_free": math.ceil(veo / f["daily_free"]) if veo else 0,
+            "veo_krw": won(veo, veo // 2), "omni_krw": won(omni), "source": f["source"]}
 
 
 def wrap(text, fnt, max_w):

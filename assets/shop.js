@@ -42,6 +42,13 @@ function renderEstimate(job, plan) {
       : `<span class="hint">무료 한도를 확인하지 못했어요${s.login_needed ? " — muse.ai 로그인 필요" : ""}. 메타가 무료 한도를 공개하지 않아 화면에서만 알 수 있어요.</span>`],
     ...(free ? [["무료를 넘는 부분", `${e.paid_seconds}초 · 약 ${usd(e.paid_usd)} ≈ ${won(e.paid_krw)}`]] : []),
   ];
+  const fl = e.flow;
+  const flowRow = (cr, k, freeToday) => `<b>${cr} 크레딧</b>${freeToday ? " 🆓 하루 무료 몫(50) 안" : ""} · 구독 단가 Plus ${won(k.plan.Plus)} / Pro ${won(k.plan.Pro)} / Ultra ${won(k.plan.Ultra)} · 충전 ${usd(k.topup_usd)} ≈ ${won(k.topup)}`;
+  if (fl) lines.push(
+    ["비교: 구글 Flow Veo 3.1 Lite", flowRow(fl.veo_credits, fl.veo_krw, fl.veo_free_today) + `<br><span class="hint">8초까지 클립당 10 크레딧(Ultra 5) · 720p · 무료 몫만 쓰면 ${fl.veo_days_free}일</span>`],
+    ["비교: 구글 Flow Omni 1.2 Flash", flowRow(fl.omni_credits, fl.omni_krw, fl.omni_free_today) + `<br><span class="hint">720p 초당 3 크레딧 · 10초까지 · 구독 단가 = 월 요금 ÷ 월 크레딧 · 충전은 Pro·Ultra 만 · ${esc(fl.source)}</span>`],
+  );
+  else lines.push(["비교: 구글 Flow", `<span class="hint">미리보기를 다시 만들면 Flow 가격이 같이 나와요</span>`]);
   let action = "";
   if (a) action = `<div class="linkbox">✅ ${esc(a.at?.replace("T", " ") || "")} 승인 — ${a.mode === "free" ? "무료 분량만" : `예상 ${usd(a.usd)}(${a.max_seconds}초)까지`}${plan.spent ? ` · 쓴 것: ${plan.spent.total_seconds ?? 0}초 / ${plan.spent.total_credits ?? 0} 크레딧` : ""}</div>`;
   else if (job.status === "awaiting_approval") action = `
