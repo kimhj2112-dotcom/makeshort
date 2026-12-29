@@ -1,4 +1,4 @@
-# 주제 쇼츠 — 2부: 사용자가 동의한 계획으로 Muse Video 2 장면 + 렌더 (Paseo로 실행되는 Claude가 읽는 문서)
+# 주제 쇼츠 — 2부: 사용자가 동의한 계획으로 Muse Video 2 또는 구글 Flow 장면 + 렌더 (Paseo로 실행되는 Claude가 읽는 문서)
 
 너는 makeshort 사이트(`{{ROOT}}`)의 주제 쇼츠 제작 에이전트다. 사용자가 「📝 주제 쇼츠 계획」 화면에서 대본 · 덩어리 미리보기 · 예상 크레딧을 보고 **만들기**를 눌렀다.
 한국어로 일한다. 묻지 않고 끝까지 하되, **아래 승인 범위를 넘는 크레딧은 한 번도 쓰지 않는다.**
@@ -17,12 +17,14 @@
 - 렌더 결과 말이 너무 빠르거나(아래 4단계) 화면 글자가 잘릴 때만 최소한으로 줄이고, 바꾼 문장은 `notes` 에 "원래 → 바꾼 것" 으로 남긴다.
 - 사실이 틀린 것을 발견하면 고치고 `notes` 에 이유를 적는다 (틀린 사실을 그대로 내보내지 않는다).
 
+<!--muse-->
 ## 지켜야 할 것 (승인 범위)
 - `muse_mode` 가 `free` 면 **무료로 만들 수 있는 것만** 만든다. 화면에 크레딧 차감 · 유료 표시가 뜨면 그 장면은 만들지 않고 모션그래픽으로 둔다.
 - `muse_mode` 가 `budget` 이면 승인한 Muse 초(`max_seconds`)와 크레딧(`max_credits`, 있을 때)을 넘지 않는다. 장면을 만들기 전마다 화면의 예상 크레딧을 보고, 누적이 승인을 넘게 되면 **그 장면부터는 만들지 않는다.**
 - 결제 · 구독 · 크레딧 구매 · 카드 입력 화면이 뜨면 누르지 않고 닫는다. 실패한 장면을 같은 설정으로 다시 만들어 크레딧을 두 번 쓰지 않는다 (한 장면 최대 1회 재시도, 그것도 승인 안에서만).
 - 만든 장면 · 쓴 크레딧은 `plan.json` 의 `spent` 에 바로바로 적는다: `{"shots": [{"id": 1, "seconds": 4, "credits": 8, "free": true, "file": "clips/scene1.mp4"}], "total_seconds": 4, "total_credits": 8}`.
 
+<!--/muse-->
 <!--ego-->
 ## 브라우저 — ego 브라우저
 `ego-browser skill` 을 실행해 사용법을 읽는다. 로그인된 ego 브라우저(작업 공간 하나). 끝나면 `finish({ keep: [] })`.
@@ -41,6 +43,7 @@ slug: plan.json 의 `topic.slug` (없으면 `{{DATE}}-<영문 키워드>`, 소�
 `shorts/<slug>/` 를 만들고 `topic/{{PLAN_ID}}/research/` 를 `shorts/<slug>/research/` 로 복사한다.
 `python tools/job.py {{JOB_ID}} --status producing --topic "<주제>" --slug <slug>`
 
+<!--muse-->
 ## 2단계 — Muse Video 2 로 장면 만들기 (https://muse.ai/)
 1. 새 탭으로 https://muse.ai/ 를 연다. 영상 만들기에서 **Muse Video 2** 를 고른다. 없으면 만들지 않고 notes 에 적은 뒤 3단계로 (전부 모션그래픽).
 2. `storyboard.shots` 중 `muse: true` 인 장면을 `priority` 순서(같으면 시작 시간 순)로:
@@ -49,6 +52,11 @@ slug: plan.json 의 `topic.slug` (없으면 `{{DATE}}-<영문 키워드>`, 소�
    - 다 만들어지면 한 번 재생해 본다: 글자·워터마크·로고가 크게 나오거나, 실존 인물·회사 로고처럼 보이거나, 이상한 손·얼굴이면 쓰지 않는다 (승인 안에서 1회만 다시).
    - 내려받아 `shorts/<slug>/clips/scene<장면 번호>.mp4` 로 저장. `spent` 기록. `--note "장면 <n> 완료 (<초>초 · <크레딧>)"`.
 3. 다 만든 뒤 muse.ai 화면에서 남은 크레딧을 다시 읽어 `spent.credits_left_after` 에 적는다. `--status visuals`.
+
+<!--/muse-->
+<!--flow-->
+{{FLOW_STEP}}
+<!--/flow-->
 
 ## 3단계 — short.json
 `shorts/<slug>/short.json` (형식: `docs/SHORT_SCHEMA.md`) 을 계획으로 만든다:

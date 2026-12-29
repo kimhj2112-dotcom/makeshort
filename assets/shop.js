@@ -50,25 +50,43 @@ function renderEstimate(job, plan) {
   );
   else lines.push(["비교: 구글 Flow", `<span class="hint">미리보기를 다시 만들면 Flow 가격이 같이 나와요</span>`]);
   let action = "";
-  if (a) action = `<div class="linkbox">✅ ${esc(a.at?.replace("T", " ") || "")} 승인 — ${a.mode === "free" ? "무료 분량만" : `예상 ${usd(a.usd)}(${a.max_seconds}초)까지`}${plan.spent ? ` · 쓴 것: ${plan.spent.total_seconds ?? 0}초 / ${plan.spent.total_credits ?? 0} 크레딧` : ""}</div>`;
+  const FLOW_MODEL = { veo31: "Veo 3.1 Lite", veo31_then_omni: "Veo 3.1 Lite → Omni 1.2 Flash", omni12_flash: "Omni 1.2 Flash" };
+  const flowCredits = (m) => !fl ? null : m === "veo31" ? fl.veo_credits : fl.omni_credits;
+  const flowWon = (m) => !fl ? null : m === "veo31" ? fl.veo_krw : fl.omni_krw;
+  if (a) action = `<div class="linkbox">✅ ${esc(a.at?.replace("T", " ") || "")} 승인 — ${a.engine === "flow"
+    ? `구글 Flow ${esc(FLOW_MODEL[a.model] || a.model)} · ${a.mode === "free" ? "하루 무료 몫만" : `최대 ${a.max_credits} 크레딧`}`
+    : a.mode === "free" ? "Muse 무료 분량만" : `Muse 예상 ${usd(a.usd)}(${a.max_seconds}초)까지`}${plan.spent ? ` · 쓴 것: ${plan.spent.total_seconds ?? 0}초 / ${plan.spent.total_credits ?? 0} 크레딧` : ""}</div>`;
   else if (job.status === "awaiting_approval") action = `
     <div class="upload-row">
-      <button class="btn-make" id="okFree" ${free && e.free_cover_seconds > 0 ? "" : "disabled title='무료 분량을 확인하지 못했어요'"}>🆓 무료 분량만 만들기</button>
-      <button class="btn-make" id="okBudget" style="background:var(--accent)">💳 동의하고 만들기 (최대 ${usd(e.usd)})</button>
+      <button class="btn-make" id="okFree" ${free && e.free_cover_seconds > 0 ? "" : "disabled title='무료 분량을 확인하지 못했어요'"}>🆓 Muse 무료 분량만</button>
+      <button class="btn-make" id="okBudget" style="background:var(--accent)">💳 Muse Video 2로 만들기 (최대 ${usd(e.usd)})</button>
       <button class="btn" id="cancel">취소</button>
     </div>
-    <p class="hint">「무료 분량만」은 크레딧이 차감되는 장면을 만들지 않고 모션그래픽으로 둬요. 「동의하고 만들기」는 위 Muse ${e.muse_seconds}초${e.credits != null ? ` · ${e.credits} 크레딧` : ""}을 넘으면 멈춰요. 어느 쪽이든 크레딧 구매·결제는 하지 않습니다.${FLOW === "topic" ? " 대본은 아래 「30초 계획」에서 먼저 고칠 수 있어요." : ""}</p>`;
+    <p class="hint">「Muse 무료 분량만」은 크레딧이 차감되는 장면을 만들지 않고 모션그래픽으로 둬요. 「Muse Video 2로 만들기」는 위 Muse ${e.muse_seconds}초${e.credits != null ? ` · ${e.credits} 크레딧` : ""}을 넘으면 멈춰요. 어느 쪽이든 크레딧 구매·결제는 하지 않습니다.${FLOW === "topic" ? " 대본은 아래 「30초 계획」에서 먼저 고칠 수 있어요." : ""}</p>
+    ${fl ? `<div class="upload-row">
+      <select id="flowModel">${Object.entries(FLOW_MODEL).map(([k, v]) => `<option value="${k}">구글 Flow · ${v} (${flowCredits(k)} 크레딧)</option>`).join("")}</select>
+      <button class="btn-make" id="okFlowFree">🆓 Flow 하루 무료 몫만</button>
+      <button class="btn-make" id="okFlow" style="background:var(--accent)">🎬 구글 Flow로 만들기 (최대 <span id="flowMax">${fl.veo_credits}</span> 크레딧)</button>
+    </div>
+    <p class="hint">구글 Flow는 내 구글 계정의 크레딧을 써요. 「하루 무료 몫만」은 매일 들어오는 ${fl.daily_free} 크레딧 안에서만 만들고, 넘는 장면은 모션그래픽으로 둬요. 「구글 Flow로 만들기」는 고른 모델의 예상 크레딧을 넘으면 멈춰요. 충전·구독은 하지 않아요.</p>` : ""}`;
   $("#estimate").innerHTML = `<h3>예상 크레딧 · 가격</h3><div class="kv">${lines.map(([k, v]) => `<span class="hint">${k}</span><span>${v}</span>`).join("")}</div>${action}`;
-  const go = async (mode, btn) => {
+  const go = async (mode, btn, engine = "muse") => {
     if (dirty && !confirm("고친 대본을 아직 적용하지 않았어요. 고치기 전 대본으로 만들까요?")) return;
-    const msg = mode === "free" ? "무료 분량만 Muse Video 2로 만들까요?" : `Muse Video 2로 최대 ${e.muse_seconds}초 (약 ${usd(e.usd)} ≈ ${won(e.krw)})까지 만들까요?`;
+    const model = engine === "flow" ? $("#flowModel").value : undefined;
+    const msg = engine === "flow"
+      ? (mode === "free" ? `구글 Flow ${FLOW_MODEL[model]}로 오늘 무료 몫(${fl.daily_free} 크레딧)만큼 만들까요?`
+        : `구글 Flow ${FLOW_MODEL[model]}로 최대 ${flowCredits(model)} 크레딧(충전 단가 약 ${won(flowWon(model).topup)})까지 만들까요?`)
+      : mode === "free" ? "무료 분량만 Muse Video 2로 만들까요?" : `Muse Video 2로 최대 ${e.muse_seconds}초 (약 ${usd(e.usd)} ≈ ${won(e.krw)})까지 만들까요?`;
     if (!confirm(msg)) return;
     btn.disabled = true;
-    try { await post(`api/${FLOW}/approve`, { id: current, mode }); dirty = false; toast("제작을 시작했어요"); load(); }
+    try { await post(`api/${FLOW}/approve`, { id: current, mode, engine, model }); dirty = false; toast("제작을 시작했어요"); load(); }
     catch (err) { toast(err.message); btn.disabled = false; }
   };
   $("#okFree")?.addEventListener("click", (ev) => go("free", ev.currentTarget));
   $("#okBudget")?.addEventListener("click", (ev) => go("budget", ev.currentTarget));
+  $("#okFlowFree")?.addEventListener("click", (ev) => go("free", ev.currentTarget, "flow"));
+  $("#okFlow")?.addEventListener("click", (ev) => go("budget", ev.currentTarget, "flow"));
+  $("#flowModel")?.addEventListener("change", (ev) => { $("#flowMax").textContent = flowCredits(ev.target.value); });
   $("#cancel")?.addEventListener("click", async () => { if (!confirm("이 계획을 취소할까요?")) return; await post(`api/${FLOW}/cancel`, { id: current }).catch((e) => toast(e.message)); load(); });
 }
 

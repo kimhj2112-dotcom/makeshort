@@ -22,7 +22,8 @@ API
                           → 계획 에이전트: 제미나이로 인기 상품 → 비슷한 쇼핑쇼츠 1초 단위 분석 → 30초 계획
                             → shop/<id>/plan.json · animatic.mp4(덩어리 미리보기) · 예상 크레딧·가격 → 승인 기다림
   GET  /api/shop/list     계획 목록 · GET /api/shop?id=<id>  계획 하나 (plan.json + 작업)
-  POST /api/shop/approve  {"id": "...", "mode": "free" | "budget"}  → 사용자가 동의한 범위로 Muse Video 2 제작 에이전트
+  POST /api/shop/approve  {"id": "...", "mode": "free" | "budget", "engine"?: "muse" | "flow", "model"?: "veo31" | "veo31_then_omni" | "omni12_flash"}
+                            → 사용자가 동의한 범위로 Muse Video 2 또는 구글 Flow 제작 에이전트
   POST /api/shop/cancel   {"id": "..."}
   POST /api/shop/script   {"id": "...", "title": "...", "shots": [{"id": 1, "onscreen": "", "narration": "", "muse": true, "muse_prompt": ""}]}
                           → 사용자가 고친 대본으로 plan.json 갱신 + 덩어리 미리보기·예상 크레딧 다시 계산 (이 PC에서 바로, 에이전트 없음)
@@ -69,6 +70,23 @@ def pick_browser(text):
     drop = "chrome" if AGENT_BROWSER == "ego" else "ego"
     text = re.sub(rf"<!--{drop}-->\n.*?<!--/{drop}-->\n", "", text, flags=re.S)
     return re.sub(rf"<!--/?{AGENT_BROWSER}-->\n", "", text)
+
+
+def pick_engine(text, engine):
+    """제작 지시서의 <!--muse-->…<!--/muse--> · <!--flow-->…<!--/flow--> 중 사용자가 고른 영상 모델 쪽만 남긴다."""
+    drop = "flow" if engine == "muse" else "muse"
+    text = re.sub(rf"<!--{drop}-->\n.*?<!--/{drop}-->\n", "", text, flags=re.S)
+    return re.sub(rf"<!--/?{engine}-->\n", "", text)
+
+
+# 구글 Flow 로 만들기 — 모델 (makelong 과 같은 이름 · 단가는 tools/shop_animatic.py 의 FLOW)
+FLOW_MODELS = {"veo31": ("Veo 3.1 Lite", "veo_credits"), "veo31_then_omni": ("Veo 3.1 Lite → Omni 1.2 Flash", "omni_credits"),
+               "omni12_flash": ("Omni 1.2 Flash", "omni_credits")}
+FLOW_REF = {
+    "shop": "제품 사진(`shop/{{SHOP_ID}}/product/` 의 파일, 절대 경로)을 참조(Ingredients · 시작 프레임 등 그 모드가 받는 칸)로 올린다. "
+            "참조를 받는 모드가 없으면 텍스트로만 만들고 note 에 적는다. 제품 색 · 모양 · 로고가 사진과 다르면 그 클립은 쓰지 않는다.",
+    "topic": "쓰지 않는다 (텍스트로 영상).",
+}
 PLATFORMS = {"youtube", "tiktok", "instagram", "facebook"}
 ACTIVE = {"queued", "planning", "producing", "topic", "scripting", "visuals", "voice", "rendering", "reviewing", "uploading"}
 SLUG_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+$")
@@ -223,7 +241,7 @@ def new_job_id():
     return datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
 
 
-def launch(kind, prompt_file, replace, title, extra=None, force=False, meta=""):
+def launch(kind, prompt_file, replace, title, extra=None, force=False, meta="", engine=None):
     with lock:
         jobs = read_json(JOBS_FILE, [])
         st = agent_statuses()
@@ -233,6 +251,8 @@ def launch(kind, prompt_file, replace, title, extra=None, force=False, meta=""):
             return 409, {"error": "이미 진행 중인 작업이 있습니다", "job": running[-1]}
         job_id = new_job_id()
         prompt = pick_browser((PROMPTS / prompt_file).read_text(encoding="utf-8"))
+        if engine:
+            prompt = pick_engine(prompt, engine)
         replace = {"ROOT": str(ROOT), "SHOP_ID": job_id, "PLAN_ID": job_id, "MAKEMUSIC": MAKEMUSIC.as_posix(), **replace}
         for _ in range(2):  # 끼워 넣은 글(MAKE_STEPS) 안의 {{…}} 까지
             for k, v in replace.items():
@@ -362,6 +382,13 @@ def edit_script(flow, sid, b):
 
 
 def approval_text(a):
+    if a.get("engine") == "flow":
+        model = f"`flow_model: {a['model']}` ({FLOW_MODELS[a['model']][0]})"
+        if a["mode"] == "free":
+            return (f"영상 모델 **구글 Flow** · {model} · `flow_mode: free` — **오늘 무료 몫(하루 {a.get('daily_free', 50)} 크레딧)만**."
+                    " 그 밖의 크레딧이 빠지는 장면은 만들지 않고 모션그래픽으로 둔다. 충전 · 구독은 하지 않는다.")
+        return (f"영상 모델 **구글 Flow** · {model} · `flow_mode: budget` — max_credits: {a['max_credits']}"
+                f" (충전 단가로 약 ${a['usd']} ≈ {a['krw']:,}원). 이 범위를 넘으면 그 장면부터 만들지 않는다. 충전 · 구독은 하지 않는다.")
     if a["mode"] == "free":
         return ("`muse_mode: free` — **무료 분량만**. 크레딧이 차감되거나 유료 표시가 뜨는 장면은 만들지 않는다."
                 f" 계획상 무료로 덮는 장면: {a.get('free_shot_ids') or '화면에서 확인'}")
@@ -619,20 +646,35 @@ class Handler(SimpleHTTPRequestHandler):
         mode = b.get("mode") if b.get("mode") in ("free", "budget") else None
         if not mode:
             return self.send_json(400, {"error": "무료 분량만 / 예상 금액까지 중 하나를 고르세요"})
-        a = {"mode": mode, "at": datetime.now().isoformat(timespec="seconds"), "max_seconds": est["muse_seconds"],
-             "max_credits": est.get("credits"), "usd": est.get("usd", 0), "krw": est.get("krw", 0),
-             "free_shot_ids": est.get("free_shot_ids")}
+        engine = "flow" if b.get("engine") == "flow" else "muse"
+        replace = {}
+        if engine == "flow":
+            fe = est.get("flow")
+            model = b.get("model") if b.get("model") in FLOW_MODELS else "veo31"
+            if not fe:
+                return self.send_json(400, {"error": "구글 Flow 예상 크레딧이 없어요 — 대본을 한 번 적용해 미리보기를 다시 만들어 주세요"})
+            key = FLOW_MODELS[model][1]
+            won = fe["veo_krw" if key == "veo_credits" else "omni_krw"]
+            a = {"engine": "flow", "model": model, "mode": mode, "at": datetime.now().isoformat(timespec="seconds"),
+                 "max_seconds": est["muse_seconds"], "max_credits": fe["daily_free"] if mode == "free" else fe[key],
+                 "daily_free": fe["daily_free"], "usd": 0 if mode == "free" else won["topup_usd"], "krw": 0 if mode == "free" else won["topup"]}
+            replace["FLOW_STEP"] = pick_browser((PROMPTS / "flow_clips.md").read_text(encoding="utf-8")).replace("{{FLOW_REF}}", FLOW_REF[flow])
+            how = f"구글 Flow {FLOW_MODELS[model][0]} · " + ("하루 무료 몫만" if mode == "free" else f"최대 {a['max_credits']} 크레딧")
+        else:
+            a = {"engine": "muse", "mode": mode, "at": datetime.now().isoformat(timespec="seconds"), "max_seconds": est["muse_seconds"],
+                 "max_credits": est.get("credits"), "usd": est.get("usd", 0), "krw": est.get("krw", 0),
+                 "free_shot_ids": est.get("free_shot_ids")}
+            how = "Muse 무료 분량만" if mode == "free" else f"Muse 예상 ${a['usd']}까지"
         plan["approval"] = a
         write_json(f["dir"] / sid / "plan.json", plan)
-        how = "무료 분량만" if mode == "free" else f"예상 ${a['usd']}까지"
         set_job(sid, status="producing", approval=a, log=f"사용자 승인: {how}")
         v = plan.get("variant") if flow == "topic" and isinstance(plan.get("variant"), dict) else variants.pick({})
         name = f["name"](plan) or sid
         code, data = launch(f["make_kind"], f["make_prompt"],
                             {"DATE": datetime.now().strftime("%Y-%m-%d"), "SHOP_ID": sid, "PLAN_ID": sid, "APPROVAL": approval_text(a),
-                             "VARIANT": json.dumps(v, ensure_ascii=False)},
-                            f"makeshort {f['label']} 제작 · {name}",
-                            {"topic": name, "shop_id": sid, "plan_id": sid, "approval": a}, True)
+                             "VARIANT": json.dumps(v, ensure_ascii=False), **replace},
+                            f"makeshort {f['label']} 제작 ({'구글 Flow' if engine == 'flow' else 'Muse'}) · {name}",
+                            {"topic": name, "shop_id": sid, "plan_id": sid, "approval": a}, True, engine=engine)
         if code < 400:
             set_job(sid, agent_id=data.get("agent_id", ""))
         if code >= 400:
