@@ -21,7 +21,26 @@
       "visual_mode": "images+motion",
       "video": "shorts/2026-12-30-korea-top10-apps-7-ai/final.mp4",
       "thumb": "shorts/2026-12-30-korea-top10-apps-7-ai/thumb.jpg",
-      "uploads": {},
+      "uploads": {
+        "youtube": {
+          "status": "uploaded",
+          "url": "https://youtube.com/shorts/C6G-Lo6su9E",
+          "at": "2026-12-30 18:00",
+          "privacy": "private"
+        },
+        "instagram": {
+          "status": "login_needed",
+          "url": "",
+          "at": "2026-12-30 18:00",
+          "privacy": ""
+        },
+        "facebook": {
+          "status": "login_needed",
+          "url": "",
+          "at": "2026-12-30 18:00",
+          "privacy": ""
+        }
+      },
       "variant": {
         "version": 8,
         "angle": "numbers",
