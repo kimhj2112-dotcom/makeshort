@@ -54,10 +54,14 @@ function renderEstimate(job, plan) {
   const FLOW_MODEL = { veo31: "Veo 3.1 Lite", veo31_then_omni: "Veo 3.1 Lite → Omni 1.2 Flash", omni12_flash: "Omni 1.2 Flash" };
   const flowCredits = (m) => !fl ? null : m === "veo31" ? fl.veo_credits : fl.omni_credits;
   const flowWon = (m) => !fl ? null : m === "veo31" ? fl.veo_krw : fl.omni_krw;
-  if (a) action = `<div class="linkbox">✅ ${esc(a.at?.replace("T", " ") || "")} 승인 — ${a.engine === "leonardo" ? `Leonardo AI 무료 토큰만 (하루 ${a.daily_free || 150})` : a.engine === "flow"
+  if (a) action = `<div class="linkbox">✅ ${esc(a.at?.replace("T", " ") || "")} 승인 — ${a.engine === "story" ? `실사 스토리 이미지 그대로 (${a.images || 0}장 · 무료)` : a.engine === "leonardo" ? `Leonardo AI 무료 토큰만 (하루 ${a.daily_free || 150})` : a.engine === "flow"
     ? `구글 Flow ${esc(FLOW_MODEL[a.model] || a.model)} · ${a.mode === "free" ? "하루 무료 몫만" : `최대 ${a.max_credits} 크레딧`}`
     : a.mode === "free" ? "Muse 무료 분량만" : `Muse 예상 ${usd(a.usd)}(${a.max_seconds}초)까지`}${plan.spent ? (plan.spent.engine === "leonardo" ? ` · 쓴 것: 이미지 ${(plan.spent.shots || []).length}장 / ${plan.spent.total_tokens ?? 0} 토큰` : ` · 쓴 것: ${plan.spent.total_seconds ?? 0}초 / ${plan.spent.total_credits ?? 0} 크레딧`) : ""}</div>`;
-  else if (job.status === "awaiting_approval") action = `
+  else if (job.status === "awaiting_approval") action = `${FLOW === "topic" ? `
+    <div class="upload-row">
+      <button class="btn-make" id="okStory" ${storyCount(plan) ? "" : "disabled title='실사 스토리 이미지가 아직 없어요'"}>🖼️ 실사 이미지 그대로 만들기 (무료 · ${storyCount(plan)}장)</button>
+    </div>
+    <p class="hint">계획 때 대본에 맞춰 만든 실사 이미지를 미리보기와 같은 카메라 움직임으로 보여 주고, 위에 설명 자막 · 자막 · 효과만 얹어요. 크레딧을 쓰지 않아요. 아래 Muse · Flow를 고르면 그 실사 이미지를 시작 프레임으로 움직이는 영상을 만들어요.</p>` : ""}
     <div class="upload-row">
       <button class="btn-make" id="okFree" ${free && e.free_cover_seconds > 0 ? "" : "disabled title='무료 분량을 확인하지 못했어요'"}>🆓 Muse 무료 분량만</button>
       <button class="btn-make" id="okBudget" style="background:var(--accent)">💳 Muse Video 2로 만들기 (최대 ${usd(e.usd)})</button>
@@ -78,7 +82,7 @@ function renderEstimate(job, plan) {
   const go = async (mode, btn, engine = "muse") => {
     if (dirty && !confirm("고친 대본을 아직 적용하지 않았어요. 고치기 전 대본으로 만들까요?")) return;
     const model = engine === "flow" ? $("#flowModel").value : undefined;
-    const msg = engine === "leonardo" ? "Leonardo AI 무료 토큰(하루 150) 안에서 장면 이미지를 만들까요?"
+    const msg = engine === "story" ? "실사 스토리 이미지 그대로(크레딧 없이) 영상을 만들까요?" : engine === "leonardo" ? "Leonardo AI 무료 토큰(하루 150) 안에서 장면 이미지를 만들까요?"
       : engine === "flow"
       ? (mode === "free" ? `구글 Flow ${FLOW_MODEL[model]}로 오늘 무료 몫(${fl.daily_free} 크레딧)만큼 만들까요?`
         : `구글 Flow ${FLOW_MODEL[model]}로 최대 ${flowCredits(model)} 크레딧(충전 단가 약 ${won(flowWon(model).topup)})까지 만들까요?`)
@@ -91,10 +95,21 @@ function renderEstimate(job, plan) {
   $("#okFree")?.addEventListener("click", (ev) => go("free", ev.currentTarget));
   $("#okBudget")?.addEventListener("click", (ev) => go("budget", ev.currentTarget));
   $("#okLeo")?.addEventListener("click", (ev) => go("free", ev.currentTarget, "leonardo"));
+  $("#okStory")?.addEventListener("click", (ev) => go("free", ev.currentTarget, "story"));
   $("#okFlowFree")?.addEventListener("click", (ev) => go("free", ev.currentTarget, "flow"));
   $("#okFlow")?.addEventListener("click", (ev) => go("budget", ev.currentTarget, "flow"));
   $("#flowModel")?.addEventListener("change", (ev) => { $("#flowMax").textContent = flowCredits(ev.target.value); });
   $("#cancel")?.addEventListener("click", async () => { if (!confirm("이 계획을 취소할까요?")) return; await post(`api/${FLOW}/cancel`, { id: current }).catch((e) => toast(e.message)); load(); });
+}
+
+// ── 실사 스토리 이미지 (주제 쇼츠: 계획 때 대본에 맞춰 만든 실사 이미지) ──
+const storyCount = (plan) => (plan.storyboard?.shots || []).filter((s) => s.story_image).length;
+function storyCell(job, s) {
+  if (FLOW !== "topic") return null;
+  if (!s.story_image) return `<span class="hint">이미지 없음</span>`;
+  const src = `${FLOW}/${encodeURIComponent(job.id)}/${s.story_image.split("/").map(encodeURIComponent).join("/")}`;
+  return `<a href="${esc(src)}" target="_blank" rel="noopener"><img class="story-thumb" src="${esc(src)}" alt="${esc(s.story_beat || s.visual || "")}" loading="lazy"></a>`
+    + `${s.story_beat ? `<br><span class="hint">${esc(s.story_beat)}</span>` : ""}${s.image_source ? `<br><span class="chip">${esc(s.image_source)}</span>` : ""}`;
 }
 
 // ── 30초 계획 표: 승인 전이면 대본을 바로 고칠 수 있다 ──
@@ -108,18 +123,20 @@ function renderShots(job, plan) {
   const shots = plan.storyboard?.shots || [];
   const editable = job.status === "awaiting_approval" && !(plan.approval || job.approval);
   const freeIds = plan.estimate?.free_shot_ids || [];
-  const make = (s) => s.muse === false ? "모션그래픽" : `Muse · ${s.muse_seconds || s.end - s.start}초${freeIds.includes(s.id) ? " 🆓" : ""}`;
+  const make = (s) => s.muse === false ? (FLOW === "topic" && s.story_image ? "실사 이미지" : "모션그래픽") : `Muse · ${s.muse_seconds || s.end - s.start}초${freeIds.includes(s.id) ? " 🆓" : ""}`;
+  const story = FLOW === "topic" ? ["실사 스토리"] : [];
+  const storyOf = (s) => FLOW === "topic" ? [storyCell(job, s)] : [];
   if (!editable) {
-    $("#shots").innerHTML = table(["초", "역할", "만들기", "화면 글자 · 내레이션", "Muse 프롬프트"],
+    $("#shots").innerHTML = table(["초", "역할", ...story, "만들기", "화면 글자 · 내레이션", "Muse 프롬프트"],
       shots.map((s) => [`${s.start}–${s.end}${s.ref_seconds ? `<br><span class="hint">원본 ${esc(s.ref_seconds)}</span>` : ""}`, esc(ROLE[s.role] || s.role || ""),
-        make(s), `<b>${esc(s.onscreen || "")}</b><br>${esc(s.narration || "")}`, `<span class="hint">${esc(s.muse_prompt || "")}</span>`]));
+        ...storyOf(s), make(s), `<b>${esc(s.onscreen || "")}</b><br>${esc(s.narration || "")}`, `<span class="hint">${esc(s.muse_prompt || "")}</span>`]));
     $("#edit").hidden = true;
     return;
   }
   const title = plan.script?.title || "";
   $("#shots").innerHTML = `<label class="ed-title"><span class="hint">제목</span><input id="edTitle" maxlength="60" value="${esc(title)}"></label>` +
-    table(["초", "역할", "Muse", "화면 글자 · 내레이션", "Muse 프롬프트 (영어)"],
-      shots.map((s) => [`${s.start}–${s.end}${s.ref_seconds ? `<br><span class="hint">원본 ${esc(s.ref_seconds)}</span>` : ""}`, esc(ROLE[s.role] || s.role || ""),
+    table(["초", "역할", ...story, "Muse", "화면 글자 · 내레이션", "Muse 프롬프트 (영어)"],
+      shots.map((s) => [`${s.start}–${s.end}${s.ref_seconds ? `<br><span class="hint">원본 ${esc(s.ref_seconds)}</span>` : ""}`, esc(ROLE[s.role] || s.role || ""), ...storyOf(s),
         `<label class="ed-muse"><input type="checkbox" data-id="${esc(s.id)}" data-k="muse" ${s.muse === false ? "" : "checked"}> ${s.muse === false ? "" : freeIds.includes(s.id) ? "🆓" : ""}</label>`,
         `<input class="ed" data-id="${esc(s.id)}" data-k="onscreen" maxlength="40" value="${esc(s.onscreen || "")}" aria-label="화면 글자">
          <textarea class="ed" data-id="${esc(s.id)}" data-k="narration" rows="3" maxlength="400" aria-label="내레이션">${esc(s.narration || "")}</textarea>${charHint(s)}`,
@@ -178,6 +195,7 @@ function renderTopic(plan) {
     <span class="hint">제목 · 훅</span><span>${esc(sc.title || "–")}<br><span class="hint">${esc(sc.hook || "")}</span></span>
     <span class="hint">고른 이유</span><span>${esc(t.why || "")}</span>
     <span class="hint">다른 후보</span><span>${(t.candidates || []).map((c) => esc(c.name)).join(" · ") || "–"}</span>
+    <span class="hint">실사 스토리</span><span>${plan.story?.logline ? `${esc(plan.story.logline)}<br><span class="hint">이미지 ${storyCount(plan)}장${plan.story.engine ? ` · ${esc(plan.story.engine)}` : ""}</span>` : `<span class="hint">${storyCount(plan) ? `이미지 ${storyCount(plan)}장` : "아직 없어요 (예전 계획이면 Claude에게 다시 써 달라고 하면 만들어요)"}</span>`}</span>
     <span class="hint">생성 버전</span><span>${v.version ? `v${esc(v.version)} · ${["angle", "motion", "music", "voice"].map((k) => esc(v[k] || "")).join(" · ")}` : "–"}${v.motion_prompt ? `<br><span class="hint">🎨 ${esc(v.motion_prompt)}</span>` : ""}</span></div>`;
   const src = (sc.sources || []).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>`).join("<br>");
   const rev = (plan.revisions || []).map((r) => `${esc(r.at?.slice(5, 16).replace("T", " ") || "")} ${esc(r.request || "")} → ${esc(r.changed || "")}`).join("<br>");

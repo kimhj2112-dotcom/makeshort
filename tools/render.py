@@ -9,6 +9,8 @@
   (예: 일레븐랩스 Yeonhee로 직접 만든 음성). API 키는 코드·파일에 적지 않는다.
 - 영상 클립 토큰(힉스필드·Veo)이 없을 때를 위한 **자체 모션그래픽**이 기본이다.
   장면 배경 이미지가 있으면(`scenes[i].image` 또는 images/scene{i+1}.png) 켄번스로 깔고 그 위에 그래픽을 얹는다.
+- `"overlay": "captions"` (주제 쇼츠 · 실사 스토리): 실사 이미지·영상을 장면 `camera` 대로 움직여 그대로 보여 주고,
+  위에는 설명 자막(onscreen) · 자막 · 효과(줌 펀치 · 컷 섬광 · 전환 · 그레인)만 얹는다 — 모션그래픽 도형은 그리지 않는다.
 - 배경음은 코드로 직접 합성한다 → 저작권 걱정 없음.
 """
 import argparse
@@ -583,6 +585,42 @@ def paste_center(frame, layer, cx, cy, alpha=1.0, scale=1.0):
     frame.paste(lay, (x + sx, y + sy), lay)
 
 
+# ───────────────────────── 실사 스토리 이미지 카메라 (render · 덩어리 미리보기 공용) ─────────────────────────
+CAM_MARGIN = 1.3  # 이미지를 화면보다 30% 크게 깔아 둬야 이동(pan·tilt)할 여유가 생긴다
+CAMERAS = ["static", "zoom_in", "push_in", "zoom_out", "pan_left", "pan_right", "tilt_up", "tilt_down",
+           "orbit", "shake", "pop", "slide_in"]
+
+
+def cover(src, w, h, margin=CAM_MARGIN):
+    """화면(w×h)의 margin 배를 꽉 채우게 키운 이미지."""
+    s = max(w * margin / src.width, h * margin / src.height)
+    return src.convert("RGB").resize((max(1, int(src.width * s)), max(1, int(src.height * s))), Image.LANCZOS)
+
+
+def camera(motion, p, lt=0.0):
+    """카메라 움직임 → (z, ox, oy). z=1 이면 깔아 둔 이미지 전체, 클수록 확대. ox·oy 는 남는 여백 안에서 -1~1."""
+    e = ease_out(p)
+    return {
+        "static": (1.08 + 0.04 * p, 0, 0), "zoom_in": (1.0 + 0.18 * e, 0, 0), "push_in": (1.0 + 0.3 * e, 0, 0),
+        "zoom_out": (1.25 - 0.25 * e, 0, 0), "pan_left": (1.12, 0.9 - 1.8 * e, 0), "pan_right": (1.12, -0.9 + 1.8 * e, 0),
+        "tilt_up": (1.12, 0, 0.9 - 1.8 * e), "tilt_down": (1.12, 0, -0.9 + 1.8 * e),
+        "orbit": (1.14, 0.8 * math.sin(p * math.pi * 2), 0.2 * math.cos(p * math.pi * 2)),
+        "shake": (1.12, 0.12 * math.sin(lt * 40), 0.09 * math.cos(lt * 33)),
+        "pop": (1.22 - 0.14 * ease_back(min(1.0, p * 3)), 0, 0), "slide_in": (1.12, -0.9 + 0.9 * ease_out(min(1.0, p * 2.5)), 0),
+    }.get(motion, (1.08 + 0.04 * p, 0, 0))
+
+
+def camera_crop(img, motion, p, lt, w, h, punch=1.0):
+    """cover() 로 깐 이미지를 카메라대로 잘라 w×h 로. punch>1 이면 그만큼 더 당긴다 (컷 직후 줌 펀치)."""
+    z, ox, oy = camera(motion, clamp(p), lt)
+    z = max(1.0, z * punch)
+    cw, ch = min(img.width, w * CAM_MARGIN / z), min(img.height, h * CAM_MARGIN / z)
+    cx = img.width / 2 + ox * (img.width - cw) / 2
+    cy = img.height / 2 + oy * (img.height - ch) / 2
+    box = (cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2)
+    return img.resize((w, h), Image.BILINEAR, box=box)
+
+
 # ───────────────────────── 모션 (장면별 그래픽) ─────────────────────────
 MOTIFS = ["ring", "nodes", "bars", "chat", "wave"]
 CX, CY = W // 2, 600
@@ -969,6 +1007,95 @@ class Renderer:
             self.images.append(img)
         self.cap_layers = {}
         self.head = self._head()
+        # 실사 스토리 (주제 쇼츠): 실사 이미지·영상을 그대로 보여 주고 위에는 설명 자막 · 효과만
+        self.story = short.get("overlay") == "captions"
+        if self.story:
+            self.story_imgs = []
+            for i, sc in enumerate(short["scenes"]):
+                src = None
+                for c in [sc.get("image"), f"images/scene{i + 1}.png", f"images/scene{i + 1}.jpg"]:
+                    if c and (folder / c).is_file():
+                        src = cover(Image.open(folder / c), W, H)
+                        break
+                self.story_imgs.append(src)
+            self.titles = [self._title(sc) for sc in short["scenes"]]
+            self.shade = self._shade()
+            self.grain = self.grain or grain_frames(seed=5)
+
+    def _shade(self):
+        """글자가 잘 보이게 — 위(설명 자막)·아래(자막)만 살짝 어둡게, 가운데 그림은 그대로."""
+        a = np.zeros((H, 1), np.float32)
+        y = np.arange(H)[:, None] / H
+        a += np.clip((0.30 - y) / 0.30, 0, 1) * 150           # 위 30%
+        a += np.clip((y - 0.58) / 0.42, 0, 1) ** 1.3 * 190    # 아래 42%
+        yy, xx = np.mgrid[0:H:8, 0:W:8]
+        r = np.sqrt(((xx - W / 2) / (W * 0.8)) ** 2 + ((yy - H / 2) / (H * 0.7)) ** 2)
+        vig = np.clip(r - 0.6, 0, 1) * 160
+        vig = np.array(Image.fromarray(vig.astype(np.uint8), "L").resize((W, H), Image.BILINEAR), np.float32)
+        alpha = np.clip(np.repeat(a, W, axis=1) + vig, 0, 230).astype(np.uint8)
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+        lay.putalpha(Image.fromarray(alpha, "L"))
+        return lay
+
+    def _title(self, sc):
+        """설명 자막 — 화면 위쪽의 짧은 설명 (onscreen). 강조 단어는 노란색, 왼쪽에 강조색 막대."""
+        text = (sc.get("onscreen") or "").strip()
+        if not text:
+            return None
+        kw = sc.get("keyword", "")
+        lay = text_layer(text, kw if kw in text else "", 880, [84, 76, 68, 60], (255, 255, 255, 255), (255, 216, 77, 255),
+                         stroke=4, max_lines=2)[0]
+        pad = 30
+        box = Image.new("RGBA", (lay.width + pad * 2, lay.height + pad), (0, 0, 0, 0))
+        d = ImageDraw.Draw(box)
+        d.rounded_rectangle((0, 0, box.width - 1, box.height - 1), 22, fill=(6, 6, 12, 150))
+        d.rounded_rectangle((0, 0, 12, box.height - 1), 6, fill=self.ctx["accent"])
+        box.paste(lay, (pad, pad // 2), lay)
+        return box
+
+    def story_frame(self, t):
+        """실사 스토리 한 프레임: 배경(Muse·Flow 클립 > 실사 이미지 > 색) + 설명 자막 + 자막 + 효과(줌 펀치·컷 섬광·전환·그레인)."""
+        i = self.scene_at(t)
+        sc, win = self.s["scenes"][i], self.tl[i]
+        lt, dur = t - win["start"], max(0.1, win["end"] - win["start"])
+        punch = 1 + 0.06 * (1 - ease_out(lt / 0.35)) if i > 0 else 1.0  # 컷 직후 살짝 당겼다 풀기
+        clip = self.clip_frame(i)
+        if clip is not None:
+            f = clip if punch <= 1.001 else clip.resize((int(W * punch), int(H * punch)), Image.BILINEAR).crop(
+                (int(W * (punch - 1) / 2), int(H * (punch - 1) / 2), int(W * (punch - 1) / 2) + W, int(H * (punch - 1) / 2) + H))
+        elif self.story_imgs[i] is not None:
+            f = camera_crop(self.story_imgs[i], sc.get("camera") or "static", lt / dur, lt, W, H, punch)
+        else:
+            f = self.bgs[i].copy()
+        f = f.convert("RGB")
+        f.paste(self.shade, (0, 0), self.shade)
+        d = ImageDraw.Draw(f, "RGBA")
+        if 0 < i and lt < 0.09 and self.st["trans"] != "fade":  # 컷 섬광
+            d.rectangle((0, 0, W, H), fill=(255, 255, 255, int(120 * (1 - lt / 0.09))))
+
+        # 설명 자막 (위쪽): 위에서 내려오며 나타나고, 장면 끝에 사라진다
+        title = self.titles[i]
+        if title is not None:
+            a_in = ease_out(lt / 0.35)
+            a_out = 1 - clamp((lt - (dur - 0.25)) / 0.25) if i < len(self.tl) - 1 else 1
+            paste_center(f, title, CX, 330 - 40 * (1 - ease_out(lt / 0.45)), alpha=a_in * a_out)
+
+        # 자막 (아래 1/3)
+        for k, c in enumerate(self.caps):
+            if c["start"] <= t < c["end"]:
+                ct = t - c["start"]
+                paste_center(f, self.cap_layer(k), CX, 1420, alpha=ease_out(ct / 0.08), scale=1 + 0.10 * (1 - ease_out(ct / 0.14)))
+                break
+        src = sc.get("source_label")
+        if src:
+            d.text((60, 1600), f"출처: {src}", font=font(30, False), fill=(255, 255, 255, 150))
+
+        f = self.transition(f, d, t)
+        gr = self.grain[int(t * 12) % len(self.grain)]
+        f.paste(gr, (0, 0), gr)
+        if t < 0.25:
+            f = Image.blend(f, Image.new("RGB", (W, H), (0, 0, 0)), 1 - t / 0.25)
+        return f
 
     def _head(self):
         lay = Image.new("RGBA", (W, 200), (0, 0, 0, 0))
@@ -1064,6 +1191,8 @@ class Renderer:
         return len(self.tl) - 1
 
     def frame(self, t):
+        if self.story:
+            return self.story_frame(t)
         i = self.scene_at(t)
         sc, win = self.s["scenes"][i], self.tl[i]
         lt = t - win["start"]
@@ -1244,7 +1373,8 @@ def render(slug, voice=None, still=None):
         "music": short.pop("_music", ""), "motion_style": r.style_name,
         "clips": [c.relative_to(folder).as_posix() if c else None for c in r.clips],
         "timeline": timeline, "captions": captions,
-        "motifs": r.motifs, "visual_mode": "clips+motion" if any(r.clips) else "images+motion" if any(im is not None for im in r.images) else "motion",
+        "motifs": [] if r.story else r.motifs,
+        "visual_mode": ("story:clips+images" if any(r.clips) else "story:images") if r.story else "clips+motion" if any(r.clips) else "images+motion" if any(im is not None for im in r.images) else "motion",
     }
     short["files"] = {"video": "final.mp4", "thumb": "thumb.jpg", "srt": "captions.srt", "audio": "audio.wav"}
     write_json(folder / "short.json", short)

@@ -5,6 +5,8 @@
   python tools/shop_animatic.py <id> --dir topic     → topic/<id>/ (주제 쇼츠 계획)
 
 plan.json 의 storyboard.shots 를 회색 화면 위 색 덩어리(제품·손·사람·글자 자리)와 카메라 움직임으로 그린다.
+주제 쇼츠의 실사 스토리: 장면에 `story_image`(계획 폴더 기준, 예: story/shot1.png)가 있으면 그 실사 이미지를 배경에 깔고
+같은 카메라 움직임으로 움직인 뒤, 덩어리는 테두리만 그려 이미지 위 어디에 무엇이 오는지 보여 준다.
 소리는 넣지 않는다 (내레이션 문장을 화면 아래에 글로 보여 준다). 540×960 · 12fps — 몇 초면 끝난다.
 
 가격: Muse Video 2 공식 API 값 초당 $0.08 (Meta 발표 2026-12-16) 을 기준으로 계산한다.
@@ -23,7 +25,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).parent))
 from common import ROOT, ffmpeg_exe, read_json, write_json  # noqa: E402
-from render import font  # noqa: E402
+from render import camera_crop, cover, font  # noqa: E402
 
 PLAN_DIRS = {"shop": ROOT / "shop", "topic": ROOT / "topic"}
 W, H, FPS = 540, 960, 12
@@ -161,17 +163,38 @@ def transform(motion, p, lt):
     }.get(motion, (1.0, 0, 0))
 
 
-def frame(plan, t, fonts):
+def load_story(plan, folder):
+    """장면별 실사 스토리 이미지 (없으면 None). 파일이 없다고 적힌 장면은 오류 목록으로."""
+    imgs, missing = [], []
+    for s in plan["storyboard"]["shots"]:
+        rel = s.get("story_image")
+        img = None
+        if rel:
+            path = (folder / rel).resolve()
+            if folder.resolve() in path.parents and path.is_file():
+                img = cover(Image.open(path), W, H)
+            else:
+                missing.append(f"shot {s.get('id')}: story_image {rel} 없음")
+        imgs.append(img)
+    return imgs, missing
+
+
+def frame(plan, t, fonts, imgs=None):
     shots = plan["storyboard"]["shots"]
     total = float(plan["storyboard"].get("duration") or shots[-1]["end"])
     i = next((k for k, s in enumerate(shots) if float(s["start"]) <= t < float(s["end"])), len(shots) - 1)
     s = shots[i]
     a, b = float(s["start"]), float(s["end"])
     lt, p = t - a, (t - a) / max(0.1, b - a)
-    img = Image.new("RGB", (W, H), (26, 28, 36))
-    d = ImageDraw.Draw(img, "RGBA")
-    for y in range(0, H, 48):  # 바닥 격자 — 움직임이 보이게
-        d.line((0, y, W, y), fill=(255, 255, 255, 10))
+    story = imgs[i] if imgs else None
+    if story is not None:  # 실사 스토리 이미지를 카메라대로 움직여 배경에
+        img = camera_crop(story, s.get("motion", "static"), p, lt, W, H)
+        d = ImageDraw.Draw(img, "RGBA")
+    else:
+        img = Image.new("RGB", (W, H), (26, 28, 36))
+        d = ImageDraw.Draw(img, "RGBA")
+        for y in range(0, H, 48):  # 바닥 격자 — 움직임이 보이게
+            d.line((0, y, W, y), fill=(255, 255, 255, 10))
     sc, dx, dy = transform(s.get("motion", "static"), p, lt)
     cx, cy = W / 2, H / 2
     for blk in s.get("blocks") or [{"label": "장면", "kind": "other", "x": .5, "y": .5, "w": .5, "h": .32}]:
@@ -179,12 +202,21 @@ def frame(plan, t, fonts):
         bx = cx + (float(blk.get("x", .5)) * W - cx) * sc + dx
         by = cy + (float(blk.get("y", .5)) * H - cy) * sc + dy
         col = KIND_COLOR.get(blk.get("kind"), KIND_COLOR["other"])
-        d.rounded_rectangle((bx - bw / 2, by - bh / 2, bx + bw / 2, by + bh / 2), 18, fill=col + (200,),
-                            outline=(255, 255, 255, 120), width=2)
+        if story is not None:  # 그림이 보이게 테두리 + 옅은 색만
+            d.rounded_rectangle((bx - bw / 2, by - bh / 2, bx + bw / 2, by + bh / 2), 18, fill=col + (40,),
+                                outline=col + (230,), width=3)
+        else:
+            d.rounded_rectangle((bx - bw / 2, by - bh / 2, bx + bw / 2, by + bh / 2), 18, fill=col + (200,),
+                                outline=(255, 255, 255, 120), width=2)
         lab = str(blk.get("label") or "")[:12]
         if lab:
             f = fonts["m"]
-            d.text((bx - f.getlength(lab) / 2, by - 14), lab, font=f, fill=(15, 15, 20, 255))
+            if story is not None:
+                lw = f.getlength(lab)
+                d.rounded_rectangle((bx - lw / 2 - 8, by - bh / 2 + 6, bx + lw / 2 + 8, by - bh / 2 + 40), 8, fill=(0, 0, 0, 170))
+                d.text((bx - lw / 2, by - bh / 2 + 8), lab, font=f, fill=col + (255,))
+            else:
+                d.text((bx - f.getlength(lab) / 2, by - 14), lab, font=f, fill=(15, 15, 20, 255))
     # 화면 큰 글자
     on = s.get("onscreen") or ""
     if on:
@@ -197,11 +229,15 @@ def frame(plan, t, fonts):
     d.rectangle((0, 0, W, 8), fill=(255, 255, 255, 40))
     d.rectangle((0, 0, W * t / total, 8), fill=(255, 122, 69, 255))
     role = ROLE_LABEL.get(s.get("role"), s.get("role") or "")
-    tag = f"SHOT {i + 1}/{len(shots)} · {role} · {'MUSE' if s.get('muse', True) else '모션그래픽'}"
+    make = "MUSE" if s.get("muse", True) else ("실사 이미지" if story is not None else "모션그래픽")
+    tag = f"SHOT {i + 1}/{len(shots)} · {role} · {make}" + (" · 실사 스토리" if story is not None else "")
+    d.rectangle((0, 12, W, 84), fill=(0, 0, 0, 120 if story is not None else 0))
     d.text((16, 22), tag, font=fonts["s"], fill=(255, 255, 255, 220))
     d.text((16, 52), f"{a:g}–{b:g}초 · {s.get('motion', 'static')}" + (f" · 원본 {s['ref_seconds']}초" if s.get("ref_seconds") else ""),
            font=fonts["s"], fill=(255, 255, 255, 150))
     # 아래: 내레이션 · 시간
+    if story is not None:
+        d.rectangle((0, H - 230, W, H), fill=(0, 0, 0, 150))
     y = H - 210
     for ln in wrap(s.get("narration") or "", fonts["m"], W - 40)[:3]:
         d.text((20, y), ln, font=fonts["m"], fill=(255, 255, 255, 235))
@@ -229,9 +265,12 @@ def main():
         raise SystemExit("스토리보드 오류:\n- " + "\n- ".join(errs))
     plan["estimate"] = estimate(plan)
     write_json(folder / "plan.json", plan)
+    imgs, missing = load_story(plan, folder)
+    if missing:
+        raise SystemExit("실사 스토리 이미지 오류:\n- " + "\n- ".join(missing))
     fonts = {"s": font(20, False), "m": font(26), "l": font(40), "xl": font(42)}
     if a.still is not None:
-        frame(plan, a.still, fonts).save(folder / "still.png")
+        frame(plan, a.still, fonts, imgs).save(folder / "still.png")
         print(f"still → {folder / 'still.png'}")
         return
     total = float(plan["storyboard"].get("duration") or plan["storyboard"]["shots"][-1]["end"])
@@ -241,12 +280,12 @@ def main():
            "-movflags", "+faststart", str(out)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for k in range(int(total * FPS)):
-        proc.stdin.write(frame(plan, k / FPS, fonts).tobytes())
+        proc.stdin.write(frame(plan, k / FPS, fonts, imgs).tobytes())
     proc.stdin.close()
     if proc.wait() != 0:
         raise SystemExit("ffmpeg 인코딩 실패")
     e = plan["estimate"]
-    print(f"animatic → {out}")
+    print(f"animatic → {out}" + (f" · 실사 스토리 이미지 {sum(x is not None for x in imgs)}/{len(imgs)}장" if any(imgs) else ""))
     print(f"Muse 클립 {e['muse_clips']}개 · {e['muse_seconds']}초 · 약 ${e['usd']} (≈{e['krw']:,}원)"
           + (f" · 무료로 {e['free_cover_seconds']}초" if "free_cover_seconds" in e else ""))
 

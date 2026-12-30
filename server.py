@@ -87,14 +87,16 @@ FLOW_MODELS = {"veo31": ("Veo 3.1 Lite", "veo_credits"), "veo31_then_omni": ("Ve
 FLOW_REF = {
     "shop": "제품 사진(`shop/{{SHOP_ID}}/product/` 의 파일, 절대 경로)을 참조(Ingredients · 시작 프레임 등 그 모드가 받는 칸)로 올린다. "
             "참조를 받는 모드가 없으면 텍스트로만 만들고 note 에 적는다. 제품 색 · 모양 · 로고가 사진과 다르면 그 클립은 쓰지 않는다.",
-    "topic": "쓰지 않는다 (텍스트로 영상).",
+    "topic": "그 장면의 실사 스토리 이미지 `shorts/<slug>/images/scene<k>.png`(k = 장면 순서, 절대 경로)를 시작 프레임(Frames · Ingredients 등 이미지를 받는 칸)으로 올린다 — "
+             "이미지를 이어 움직이게 해서 스토리가 끊기지 않게. 받는 모드가 없거나 이미지가 없으면 텍스트로만 만들고 note 에 적는다. 인물 · 장소 · 색감이 이미지와 크게 다르면 그 클립은 쓰지 않는다.",
 }
 LEONARDO_REF = {
     "shop": "제품 사진(`shop/{{SHOP_ID}}/product/` 의 파일, 절대 경로)을 Image Guidance(참조 이미지)로 올린다 — 무료로 안 되면 텍스트로만 만들고 note 에 적는다. "
             "제품 색 · 모양 · 로고가 사진과 다르면 그 이미지는 쓰지 않는다.",
-    "topic": "쓰지 않는다 (텍스트로 이미지).",
+    "topic": "쓰지 않는다 (텍스트로 이미지). **계획 때 만든 실사 스토리 이미지(`images/scene<k>.png`)가 이미 있는 장면은 만들지 않는다** — "
+             "없는 장면만 그 장면의 `image_prompt`(없으면 `muse_prompt`)로 실사 사진처럼 만든다.",
 }
-ENGINE_NAME = {"muse": "Muse", "flow": "구글 Flow", "leonardo": "Leonardo AI"}
+ENGINE_NAME = {"muse": "Muse", "flow": "구글 Flow", "leonardo": "Leonardo AI", "story": "실사 이미지 그대로"}
 PLATFORMS = {"youtube", "tiktok", "instagram", "facebook"}
 ACTIVE = {"queued", "planning", "producing", "topic", "scripting", "visuals", "voice", "rendering", "reviewing", "uploading"}
 SLUG_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+$")
@@ -390,6 +392,9 @@ def edit_script(flow, sid, b):
 
 
 def approval_text(a):
+    if a.get("engine") == "story":
+        return ("영상 모델 없음 · `story_mode: free` — **계획 때 만든 실사 스토리 이미지를 그대로** 쓴다 (카메라 움직임 + 설명 자막 · 자막 · 효과)."
+                " Muse · Flow · Leonardo 크레딧 · 토큰은 한 번도 쓰지 않는다.")
     if a.get("engine") == "leonardo":
         return (f"AI 재료 **Leonardo AI 무료 플랜** · `leonardo_mode: free` — **오늘 남은 무료 토큰(하루 {a.get('daily_free', 150)} 토큰) 안에서만**"
                 " 세로 9:16 장면 이미지를 만든다. 토큰이 모자라면 그 장면부터 모션그래픽으로 둔다. 업그레이드 · 토큰 구매 · 구독은 하지 않는다.")
@@ -659,7 +664,18 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(400, {"error": "무료 분량만 / 예상 금액까지 중 하나를 고르세요"})
         engine = b.get("engine") if b.get("engine") in ENGINE_NAME else "muse"
         replace = {}
-        if engine == "leonardo":
+        if engine == "story":
+            if flow != "topic":
+                return self.send_json(400, {"error": "실사 이미지 그대로 만들기는 주제 쇼츠에서만 돼요"})
+            shots = (plan.get("storyboard") or {}).get("shots") or []
+            have = sum(1 for s in shots if s.get("story_image") and (f["dir"] / sid / str(s["story_image"])).is_file())
+            if not have:
+                return self.send_json(400, {"error": "실사 스토리 이미지가 아직 없어요 — Claude에게 다시 써 달라고 하면 이미지를 만들어요"})
+            a = {"engine": "story", "mode": "free", "at": datetime.now().isoformat(timespec="seconds"),
+                 "max_seconds": 0, "images": have, "usd": 0, "krw": 0}
+            replace["FLOW_STEP"] = (PROMPTS / "story_only.md").read_text(encoding="utf-8")
+            how = f"실사 스토리 이미지 그대로 ({have}장 · 무료)"
+        elif engine == "leonardo":
             if mode != "free":
                 return self.send_json(400, {"error": "Leonardo AI 는 무료 토큰(하루 150)으로만 만들어요"})
             a = {"engine": "leonardo", "mode": "free", "at": datetime.now().isoformat(timespec="seconds"),

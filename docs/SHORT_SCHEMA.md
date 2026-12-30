@@ -53,6 +53,8 @@
 - `music`: lofi · synthwave · ambient · house · trap → 직접 합성. `music_file` / `music/bgm.mp3` 가 있으면 그 파일
 - `voice`: 일레븐랩스(`tools/eleven.py`, 키는 환경변수 `ELEVENLABS_API_KEY`) → 없으면 edge-tts 목소리·음높이
 - 장면 배경 영상: `scenes[i].clip` 또는 `clips/scene{i+1}.mp4` (메타AI·제미나이 클립) — 이미지보다 우선
+- `"overlay": "captions"` (주제 쇼츠 · 실사 스토리) — 실사 이미지(`images/sceneN.png`)·영상 클립을 그대로 보여 주고, 위에는 **설명 자막**(`onscreen`, 화면 위쪽) · 자막 · 효과(컷 직후 줌 펀치 · 컷 섬광 · 스타일 전환 · 그레인 · 위아래 그림자)만 얹는다. 모션그래픽 도형 · 가운데 큰 글자 · 채널 라벨은 그리지 않는다.
+  장면 `"camera"`: static · zoom_in · push_in · zoom_out · pan_left · pan_right · tilt_up · tilt_down · orbit · shake · pop · slide_in — 실사 이미지를 이 움직임으로 (계획의 덩어리 미리보기와 같은 움직임)
 - `"clip_style": "product"` (쇼핑 쇼츠) — 클립을 거의 어둡게 하지 않고, 장면 모션을 그리지 않고, 큰 글자를 화면 위쪽(420px)에 둔다
 - 새 motif: `counter`(숫자 카운트업), `versus`(장면에 `"vs": ["A", "B"]`)
 - `bars` 장면에 `"trend": "down"` 을 주면 마지막(강조) 막대만 뚝 떨어진다 (감소를 말할 때)
