@@ -1,0 +1,342 @@
+{
+  "slug": "2026-12-30-korea-top10-apps-7-ai",
+  "date": "2026-12-30",
+  "topic": "한국 구글플레이 인기 앱 톱10 중 7개가 AI — 숫자 3개로 보는 한국인의 AI 사랑",
+  "category": "숫자로 보는 AI",
+  "accent": "#7cff4f",
+  "accent2": "#ff2e88",
+  "badge": "숫자로 보는 AI",
+  "channel_label": "숫자 3개 AI 30초",
+  "why_selected": "매일경제(12/22)가 10개국 구글플레이 순위를 비교해 한국만 AI 앱이 7개라는 의외의 숫자를 냈고, 7·1000억·40.6%라는 숫자 세 개가 '숫자로 보는 AI' 형식에 딱 맞아요. 지난 쇼츠(클로드 연기·2027 전망·RSA 등)와 소재가 겹치지 않고, '최애 AI 앱' 질문으로 댓글이 붙기 쉬워요.",
+  "title": "인기 앱 10개 중 7개가 AI, 한국만 이래요",
+  "hook": "인기 앱 10개 중 7개가 AI? 미국은 딱 2개인데요!",
+  "scenes": [
+    {
+      "narration": "인기 앱 10개 중 7개가 AI? 미국은 딱 2개인데요!",
+      "onscreen": "10개 중 7개가 AI",
+      "keyword": "7개",
+      "big": "7개",
+      "motif": "hook",
+      "visual": "휴대폰 앱 순위판이 AI 아이콘으로 하나씩 바뀌는 장면",
+      "source_label": "매일경제 2026-12-22",
+      "image": "images/scene1.png"
+    },
+    {
+      "narration": "숫자 하나, 7! 다른 9개국 평균은 3개, 무려 2.3배예요!",
+      "onscreen": "평균의 2.3배",
+      "keyword": "2.3배",
+      "big": "7개",
+      "motif": "hbars",
+      "items": [
+        "한국 7개",
+        "프랑스 4개",
+        "평균 3개",
+        "미국 2개"
+      ],
+      "visual": "나라별 AI 앱 개수 가로 막대",
+      "source_label": "매일경제 · 구글플레이 무료 앱 12/21~22"
+    },
+    {
+      "narration": "피클·버드·이음큐브·에이닷올, 토종 AI가 든 건 한국뿐!",
+      "onscreen": "토종 AI는 한국뿐",
+      "keyword": "한국뿐",
+      "motif": "checklist",
+      "items": [
+        "피클",
+        "네이버 버드",
+        "KT 이음큐브",
+        "SKT 에이닷올"
+      ],
+      "visual": "국내 AI 앱 이름이 체크되는 목록",
+      "source_label": "매일경제 2026-12-22"
+    },
+    {
+      "narration": "숫자 둘, 1000억! 닷새 연속 1위 피클의 누적 투자예요.",
+      "onscreen": "닷새 연속 1위",
+      "keyword": "1000억",
+      "big": "1000억",
+      "motif": "counter",
+      "visual": "슬롯머신처럼 돌아가는 1000억 숫자",
+      "source_label": "매일경제 · 누적 7300만달러"
+    },
+    {
+      "narration": "숫자 셋, 40.6%! 한국 AI 이용률, 세계 평균 두 배 넘어요.",
+      "onscreen": "AI 이용률 40.6%",
+      "keyword": "40.6%",
+      "big": "40.6%",
+      "motif": "progress",
+      "visual": "40.6%까지 차오르는 진행 바, 세계 평균 18.8%",
+      "source_label": "MS 보고서 · 2026년 2분기 생산연령인구"
+    },
+    {
+      "narration": "여러분 최애 AI 앱은 뭐예요? 댓글 남기고 구독 꾹!",
+      "onscreen": "최애 AI 앱은?",
+      "keyword": "최애",
+      "motif": "subscribe",
+      "visual": "말풍선과 구독 버튼"
+    }
+  ],
+  "cta": "여러분 최애 AI 앱은 뭐예요? 댓글 남기고 구독 꾹!",
+  "description": "한국 구글플레이 인기 앱 톱10 중 7개가 AI — 다른 9개국 평균(3개)의 2.3배예요.\n숫자 3개(7개 · 1000억 · 40.6%)로 한국인의 AI 사랑을 30초에 정리했어요.\n여러분의 최애 AI 앱은 뭔가요?",
+  "hashtags": [
+    "#shorts",
+    "#AI앱",
+    "#숫자로보는AI",
+    "#AI에이전트",
+    "#AI뉴스"
+  ],
+  "sources": [
+    {
+      "title": "매일경제 — 한국인 AI 사랑 유별나네… 톱10 인기 앱 중 7개가 AI (2026-12-22)",
+      "url": "https://www.mk.co.kr/news/it/12240538"
+    }
+  ],
+  "research": {
+    "topic_from": [
+      "gemini",
+      "meta_ai"
+    ],
+    "script_from": "gemini",
+    "shorts_trends": [
+      "첫 1~2초 질문·결론 훅",
+      "중앙~하단 굵은 자막, 핵심 키워드만 강조",
+      "1~2초 간격 화면 전환·줌",
+      "짧은 호흡이 완시율에 유리",
+      "해시태그는 주제 관련만 간결히"
+    ]
+  },
+  "variant": {
+    "version": 8,
+    "angle": "numbers",
+    "motion": "pop",
+    "music": "ambient",
+    "voice": "hype_m",
+    "route": "dual_image",
+    "accent": "#7cff4f",
+    "accent2": "#ff2e88",
+    "seed": 1718,
+    "music_file": "music/bgm.mp3",
+    "voice_used": {
+      "engine": "elevenlabs",
+      "name": "Charlie - Deep, Confident, Energetic",
+      "model": "Eleven Multilingual v2"
+    }
+  },
+  "notes": [
+    "메타AI 추천 주제(무료 AI 영상 툴 조건)는 크레딧 수치를 원문으로 확인하기 어려워 쓰지 않음 — 매경 기사로 원문 확인된 주제를 고름.",
+    "제미나이 대본 첫 요청은 '오류' 응답 → 한 번 다시 요청해 받음. JSON 코드블록이 화면에 안 나와 표를 바탕으로 장면을 옮기고 사실 표현을 고침.",
+    "배경음악: make_song.py (Lyria) 1회 성공 → music/bgm.mp3 (첫 실행은 시스템 파이썬에 numpy가 없어 곡 생성 전에 실패, makemusic/.venv로 다시 실행).",
+    "hbars 막대 길이는 render.py가 임의로 정해 실제 비율(7:4:3:2)과 다를 수 있음 — 숫자는 이름표에 적음.",
+    "이미지 2안: A 제미나이 웹(무료) · B ChatGPT 웹 → B를 장면 1 배경으로. 나머지 장면은 모션그래픽.",
+    "목소리: 일레븐랩스 웹(로그인 계정, API 키 없음) Charlie · Multilingual v2 · 207자 (Will은 기본 목소리가 검색에 안 나와 Charlie로). 남은 크레딧 9,128 → 8,921. 숫자는 '천억', '40.6퍼센트'로 읽게 넣음."
+  ],
+  "candidates": {
+    "A": "images/candA.png",
+    "B": "images/candB.png",
+    "chosen": "B",
+    "reason": "둘 다 초록 7개·회색 3개로 의도에 맞지만, B는 워터마크가 없고 해상도가 높으며(941×1672) 팝아트 색이 더 쨍함. A는 오른쪽 아래에 제미나이 반짝이 표시가 있음.",
+    "prompt": "vertical 9:16 pop-art illustration, dark navy background, glowing smartphone with ten app icons, seven neon green (#7cff4f), three dim gray, hot pink halftone dots, diagonal stripes, comic bursts, no text/logos/people"
+  },
+  "override_speed": 1.045,
+  "render": {
+    "duration": 30.0,
+    "fps": 30,
+    "size": "1080x1920",
+    "voice": "elevenlabs:narration_override.mp3",
+    "music": "file:music/bgm.mp3",
+    "motion_style": "pop",
+    "clips": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "timeline": [
+      {
+        "speech_start": 0.2,
+        "speech_end": 4.439,
+        "start": 0.0,
+        "end": 4.439
+      },
+      {
+        "speech_start": 4.439,
+        "speech_end": 9.416,
+        "start": 4.439,
+        "end": 9.416
+      },
+      {
+        "speech_start": 9.416,
+        "speech_end": 14.392,
+        "start": 9.416,
+        "end": 14.392
+      },
+      {
+        "speech_start": 14.392,
+        "speech_end": 19.184,
+        "start": 14.392,
+        "end": 19.184
+      },
+      {
+        "speech_start": 19.184,
+        "speech_end": 24.345,
+        "start": 19.184,
+        "end": 24.345
+      },
+      {
+        "speech_start": 24.345,
+        "speech_end": 28.4,
+        "start": 24.345,
+        "end": 30.0
+      }
+    ],
+    "captions": [
+      {
+        "start": 0.2,
+        "end": 2.246,
+        "text": "인기 앱 10개 중 7개가",
+        "scene": 0
+      },
+      {
+        "start": 2.246,
+        "end": 3.562,
+        "text": "AI? 미국은 딱",
+        "scene": 0
+      },
+      {
+        "start": 3.562,
+        "end": 4.439,
+        "text": "2개인데요!",
+        "scene": 0
+      },
+      {
+        "start": 4.439,
+        "end": 6.249,
+        "text": "숫자 하나 7! 다른",
+        "scene": 1
+      },
+      {
+        "start": 6.249,
+        "end": 8.36,
+        "text": "9개국 평균은 3개 무려",
+        "scene": 1
+      },
+      {
+        "start": 8.36,
+        "end": 9.416,
+        "text": "2.3배예요!",
+        "scene": 1
+      },
+      {
+        "start": 9.416,
+        "end": 11.984,
+        "text": "피클·버드·이음큐브·에이닷올",
+        "scene": 2
+      },
+      {
+        "start": 11.984,
+        "end": 14.392,
+        "text": "토종 AI가 든 건 한국뿐!",
+        "scene": 2
+      },
+      {
+        "start": 14.392,
+        "end": 16.189,
+        "text": "숫자 둘 1000억!",
+        "scene": 3
+      },
+      {
+        "start": 16.189,
+        "end": 18.435,
+        "text": "닷새 연속 1위 피클의 누적",
+        "scene": 3
+      },
+      {
+        "start": 18.435,
+        "end": 19.184,
+        "text": "투자예요",
+        "scene": 3
+      },
+      {
+        "start": 19.184,
+        "end": 20.905,
+        "text": "숫자 셋 40.6%!",
+        "scene": 4
+      },
+      {
+        "start": 20.905,
+        "end": 22.768,
+        "text": "한국 AI 이용률 세계",
+        "scene": 4
+      },
+      {
+        "start": 22.768,
+        "end": 24.345,
+        "text": "평균 두 배 넘어요",
+        "scene": 4
+      },
+      {
+        "start": 24.345,
+        "end": 26.083,
+        "text": "여러분 최애 AI 앱은",
+        "scene": 5
+      },
+      {
+        "start": 26.083,
+        "end": 28.11,
+        "text": "뭐예요? 댓글 남기고 구독",
+        "scene": 5
+      },
+      {
+        "start": 28.11,
+        "end": 29.0,
+        "text": "꾹!",
+        "scene": 5
+      }
+    ],
+    "motifs": [
+      "hook",
+      "hbars",
+      "checklist",
+      "counter",
+      "progress",
+      "subscribe"
+    ],
+    "visual_mode": "images+motion"
+  },
+  "files": {
+    "video": "final.mp4",
+    "thumb": "thumb.jpg",
+    "srt": "captions.srt",
+    "audio": "audio.wav"
+  },
+  "review": [
+    {
+      "item": "훅",
+      "score": 5,
+      "why": "첫 2초 '10개 중 7개가 AI? 미국은 딱 2개' — 숫자+의외성, 배경도 초록 7·회색 3 폰 그림으로 같은 말을 함"
+    },
+    {
+      "item": "정확성",
+      "score": 5,
+      "why": "모든 수치를 매경 원문(크롬)으로 확인, '한국인 40.6%'·'1000억 투자' 표현을 원문대로 고침"
+    },
+    {
+      "item": "메시지 하나",
+      "score": 4,
+      "why": "'한국만 AI 앱이 유별나다' 하나. 토종 앱 이름 나열 장면이 살짝 곁가지"
+    },
+    {
+      "item": "화면",
+      "score": 4,
+      "why": "스틸·최종 프레임에서 겹침·잘림 없음. hbars 막대 길이는 실제 비율이 아님(이름표 숫자는 정확)"
+    },
+    {
+      "item": "길이",
+      "score": 5,
+      "why": "30.0초, 일레븐랩스 29.9초 → 1.045배로 살짝만 빠르게, 200자"
+    }
+  ],
+  "factcheck": "매경 2026-12-22 원문을 크롬으로 열어 7개/평균 3개/미국 2개/2.3배, 피클 닷새 연속 1위·누적 7300만달러(약 1000억), MS 40.6%(생산연령인구)·세계 18.8% 확인. 표현 두 곳 고침."
+}

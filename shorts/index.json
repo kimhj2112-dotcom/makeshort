@@ -1,6 +1,53 @@
 {
   "shorts": [
     {
+      "slug": "2026-12-30-korea-top10-apps-7-ai",
+      "title": "인기 앱 10개 중 7개가 AI, 한국만 이래요",
+      "topic": "한국 구글플레이 인기 앱 톱10 중 7개가 AI — 숫자 3개로 보는 한국인의 AI 사랑",
+      "date": "2026-12-30",
+      "category": "숫자로 보는 AI",
+      "accent": "#7cff4f",
+      "hook": "인기 앱 10개 중 7개가 AI? 미국은 딱 2개인데요!",
+      "hashtags": [
+        "#shorts",
+        "#AI앱",
+        "#숫자로보는AI",
+        "#AI에이전트",
+        "#AI뉴스"
+      ],
+      "scenes": 6,
+      "chars": 200,
+      "duration": 30.0,
+      "visual_mode": "images+motion",
+      "video": "shorts/2026-12-30-korea-top10-apps-7-ai/final.mp4",
+      "thumb": "shorts/2026-12-30-korea-top10-apps-7-ai/thumb.jpg",
+      "uploads": {},
+      "variant": {
+        "version": 8,
+        "angle": "numbers",
+        "motion": "pop",
+        "music": "ambient",
+        "voice": "hype_m",
+        "route": "dual_image",
+        "accent": "#7cff4f",
+        "accent2": "#ff2e88",
+        "seed": 1718,
+        "music_file": "music/bgm.mp3",
+        "voice_used": {
+          "engine": "elevenlabs",
+          "name": "Charlie - Deep, Confident, Energetic",
+          "model": "Eleven Multilingual v2"
+        }
+      },
+      "variant_labels": {
+        "angle": "숫자로 보는 AI",
+        "motion": "팝아트 컬러",
+        "music": "앰비언트 72bpm",
+        "voice": "텐션 높은 유튜버(남)",
+        "route": "제미나이 vs ChatGPT 이미지 2안"
+      }
+    },
+    {
       "slug": "2026-12-30-ai-2027-expert-reactions",
       "title": "2027년 AI, 전문가 셋이 정반대로 갈렸다",
       "topic": "2027년 AI, 전문가들 뭐래? 가속 vs 신중 vs 경고 반응 3개",
