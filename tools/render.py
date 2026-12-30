@@ -622,262 +622,672 @@ def camera_crop(img, motion, p, lt, w, h, punch=1.0):
 
 
 # ───────────────────────── 모션 (장면별 그래픽) ─────────────────────────
-MOTIFS = ["ring", "nodes", "bars", "chat", "wave"]
+# motionzip(~/motionzip, AI 모션그래픽 프롬프트 모음)의 카테고리를 코드로 옮겼다:
+#   타이포그래피(키네틱 · 타이핑+노란 바 · 고무도장) · 인포그래픽(막대 · 선 그래프 · 슬롯 숫자 · 진행 바 · 지도 경로 · 타임라인)
+#   파티클(플렉서스 · 컨페티) · 배경 루프(점 격자 물결 · 신스웨이브 바닥) · 타이틀(로워서드 · 브래킷 리빌)
+# 화면을 가리지 않게 — 모든 장면 그래픽은 위쪽 **무대(y 220~900)** 안에서만 그린다.
+#   큰 글자(y≈1060) · 자막(y≈1420) · 유튜브 버튼 자리는 비워 두고, 화면 가운데 큰 원 같은 덩어리는 쓰지 않는다.
+#   배경에 이미지 · 영상이 있으면 무대 그림을 작은 카드(왼쪽 위)로 줄여 그림을 가리지 않는다.
+MOTIFS = ["line", "nodes", "checklist", "typing", "map"]
 CX, CY = W // 2, 600
+ST_Y, SH = 220, 680           # 무대: 화면 y 220 ~ 900
+SX, SY = W // 2, SH // 2       # 무대 안 가운데 (모션 함수는 무대 좌표로 그린다)
 
 
+def _c(col, a):
+    return tuple(col[:3]) + (int(max(0, min(255, a))),)
+
+
+def _ctext(d, x, y, s, size, fill, stroke=0, bold=True, anchor="mm"):
+    f = font(size, bold)
+    d.text((x, y), s, font=f, fill=fill, anchor=anchor, stroke_width=stroke, stroke_fill=(10, 10, 18, 255))
+    return f.getlength(s)
+
+
+def _fit(s, max_w, sizes):
+    for z in sizes:
+        if font(z).getlength(s) <= max_w:
+            return z
+    return sizes[-1]
+
+
+def _big(sc, ctx):
+    return str(sc.get("big") or ctx["big"][min(len(ctx["big"]) - 1, sc.get("_i", 0))])
+
+
+def _items(sc, n=4):
+    """장면의 목록 — items 가 있으면 그것, 없으면 화면 글자를 · , / 로 나눈 것."""
+    it = [str(x).strip()[:14] for x in (sc.get("items") or []) if str(x).strip()]
+    if not it:
+        parts = [p.strip() for p in re.split(r"[·,/|]| 그리고 ", sc.get("onscreen") or "") if p.strip()]
+        it = parts if len(parts) >= 2 else []
+    return it[:n]
+
+
+def _number(s):
+    m = re.search(r"\d[\d,]*(?:\.\d+)?", s or "")
+    if not m:
+        return None
+    raw = m.group(0)
+    return {"raw": raw, "val": float(raw.replace(",", "")), "dec": len(raw.split(".")[1]) if "." in raw else 0,
+            "pre": s[:m.start()], "post": s[m.end():], "comma": "," in raw}
+
+
+def _fmt(n, v):
+    return f"{v:,.{n['dec']}f}" if n["comma"] else f"{v:.{n['dec']}f}"
+
+
+def _brackets(d, x0, y0, x1, y1, col, k=1.0, L=60, w=8):
+    """네 모서리 브래킷 (가운데는 비운다). k<1 이면 바깥에서 날아든다."""
+    o = 140 * (1 - k)
+    for sx, sy, x, y in ((1, 1, x0 - o, y0 - o), (-1, 1, x1 + o, y0 - o), (1, -1, x0 - o, y1 + o), (-1, -1, x1 + o, y1 + o)):
+        d.line((x, y, x + sx * L, y), fill=col, width=w)
+        d.line((x, y, x, y + sy * L), fill=col, width=w)
+
+
+def _pill(d, x, y, s, size, bg, fg, anchor="l"):
+    f = font(size)
+    w = f.getlength(s) + size * 1.2
+    h = size * 1.7
+    x0 = x if anchor == "l" else x - w / 2 if anchor == "m" else x - w
+    d.rounded_rectangle((x0, y, x0 + w, y + h), h / 2, fill=bg)
+    d.text((x0 + size * 0.6, y + h / 2), s, font=f, fill=fg, anchor="lm")
+    return x0, x0 + w
+
+
+# ── 타이틀 · 타이포그래피 ──
 def motif_hook(d, lt, t, ctx, sc):
-    k = ease_back(lt / 0.5)
-    r = 230 * k
-    pulse = 1 + 0.04 * math.sin(t * 8)
-    for i, a in enumerate((70, 40, 20)):
-        rr = r * pulse + i * 34
-        d.ellipse((CX - rr, CY - rr, CX + rr, CY + rr), outline=ctx["accent"][:3] + (a + 60,), width=6)
-    d.ellipse((CX - r, CY - r, CX + r, CY + r), fill=ctx["accent"][:3] + (235,))
-    big = sc.get("big") or ctx["big"][0]
-    if k > 0.2:
-        f = font(170 if len(big) <= 3 else 120)
-        w = f.getlength(big)
-        d.text((CX - w / 2, CY - f.size * 0.68), big, font=f, fill=(255, 255, 255, 255))
-    # 깜빡이는 배지
-    if int(t * 3) % 2 == 0 or lt > 1.5:
-        label = ctx.get("badge", "지금 뜨는 AI")
-        f2 = font(42)
-        bw = f2.getlength(label) + 56
-        y = 186  # 상단 라벨 바로 아래 · 원 위 (큰 글자와 겹치지 않게)
-        d.rounded_rectangle((CX - bw / 2, y, CX + bw / 2, y + 76), 38, fill=(255, 255, 255, 240))
-        d.text((CX - bw / 2 + 28, y + 8), label, font=f2, fill=ctx["accent2"])
+    """첫 장면 — 큰 숫자/단어가 쾅 꽂히고(비트 훅 타이포) 모서리 브래킷이 닫히며 옆으로 속도선이 흐른다."""
+    big = _big(sc, ctx)
+    k = ease_out(lt / 0.22)
+    rng = np.random.default_rng(3)
+    for j in range(16):  # 속도선 (좌우 가장자리 쪽이 진하게)
+        y = 70 + j * 36
+        ln = rng.uniform(140, 380)
+        x = (t * 1100 * rng.uniform(0.6, 1.5) + rng.uniform(0, W)) % (W + 500) - 250
+        edge = min(1.0, abs(x + ln / 2 - SX) / 420)
+        d.line((x, y, x + ln, y), fill=_c(ctx["accent"] if j % 3 else ctx["cyan"], 40 + 110 * edge), width=5)
+    size = _fit(big, 900, [210, 180, 150, 120, 96])
+    s = int(size * (1 + 0.6 * (1 - k)))
+    _ctext(d, SX + 8, SY + 40 + 8, big, s, (0, 0, 0, int(140 * k)))
+    tw = _ctext(d, SX, SY + 40, big, s, (255, 255, 255, int(255 * k)), stroke=6)
+    hw, hh = max(260, tw / 2 + 50), size * 0.62
+    _brackets(d, SX - hw, SY + 40 - hh, SX + hw, SY + 40 + hh, _c(ctx["accent"], 255), ease_back(lt / 0.45))
+    if lt > 0.3:  # 아래 강조 바 (타이핑 + 노란 바)
+        q = ease_out((lt - 0.3) / 0.4)
+        d.rounded_rectangle((SX - hw, SY + 40 + hh + 26, SX - hw + 2 * hw * q, SY + 40 + hh + 40), 7, fill=(255, 216, 77, 255))
+    if int(t * 3) % 2 == 0 or lt > 1.5:  # 깜빡이는 배지 (무대 맨 위)
+        _pill(d, SX, 0, ctx.get("badge", "지금 뜨는 AI"), 40, (255, 255, 255, 240), ctx["accent2"], anchor="m")
 
 
 def motif_ring(d, lt, t, ctx, sc):
-    p = ease_out(lt / 1.0)
-    for i, (rad, w, col) in enumerate(((260, 26, ctx["accent"]), (205, 14, ctx["accent2"]), (160, 8, ctx["cyan"]))):
-        start = -90 + t * (40 + i * 30) * (1 if i % 2 == 0 else -1)
-        d.arc((CX - rad, CY - rad, CX + rad, CY + rad), start, start + 300 * p, fill=col, width=w)
-    big = sc.get("big") or ctx["big"][min(len(ctx["big"]) - 1, sc["_i"])]
-    f = font(130 if len(big) <= 4 else 90)
-    wv = f.getlength(big)
-    d.text((CX - wv / 2, CY - f.size * 0.7), big, font=f, fill=(255, 255, 255, int(255 * p)))
+    """핵심 단어 하나 — 브래킷 리빌 + 빛 스윕 (빛 스윕 로고 리빌 · 모서리 프레임)."""
+    big = _big(sc, ctx)
+    size = _fit(big, 860, [170, 140, 120, 96, 80])
+    p = ease_out(lt / 0.6)
+    tw = _ctext(d, SX, SY, big, size, (255, 255, 255, int(255 * p)), stroke=4)
+    hw, hh = max(220, tw / 2 + 60), size * 0.7
+    _brackets(d, SX - hw, SY - hh, SX + hw, SY + hh, _c(ctx["accent"], 230), ease_back(lt / 0.5), L=70)
+    sw = (lt * 900) % (2 * hw + 600) - 300  # 빛 스윕 — 글자 위를 지나가는 사선 띠
+    x = SX - hw + sw
+    d.polygon([(x, SY - hh), (x + 70, SY - hh), (x + 10, SY + hh), (x - 60, SY + hh)], fill=(255, 255, 255, 50))
+    for k in range(21):  # 아래 눈금자
+        xx = SX - 400 + k * 40
+        hgt = 26 if k % 5 == 0 else 12
+        on = k / 20 <= p
+        d.line((xx, SY + hh + 60, xx, SY + hh + 60 + hgt), fill=_c(ctx["accent2"] if on else (255, 255, 255), 220 if on else 60), width=4)
 
 
-def motif_nodes(d, lt, t, ctx, sc):
-    rng = np.random.default_rng(11 + sc["_i"])
-    pts = []
-    for k in range(13):
-        ang = k / 13 * 2 * math.pi + rng.uniform(-0.2, 0.2)
-        rad = rng.uniform(90, 300)
-        x = CX + math.cos(ang + t * 0.15) * rad + math.sin(t * 1.3 + k) * 10
-        y = CY + math.sin(ang + t * 0.15) * rad * 0.85 + math.cos(t * 1.1 + k) * 10
-        pts.append((x, y))
-    p = ease_out(lt / 1.2)
-    n_links = int(p * 22)
-    links = 0
-    for a in range(len(pts)):
-        for b in range(a + 1, len(pts)):
-            if links >= n_links:
-                break
-            if math.dist(pts[a], pts[b]) < 230:
-                d.line((*pts[a], *pts[b]), fill=ctx["cyan"][:3] + (120,), width=3)
-                links += 1
-    for k, (x, y) in enumerate(pts):
-        r = (16 if k % 4 else 26) * ease_back((lt - k * 0.04) / 0.4)
-        if r <= 0:
+def motif_stamp(d, lt, t, ctx, sc):
+    """고무도장 쾅 — 오른쪽 위에 비스듬한 도장이 찍히고 잉크가 튄다 (고무도장 · 배지 팝)."""
+    lab = str(sc.get("stamp") or sc.get("big") or "팩트체크")[:8]
+    q = clamp(lt / 0.2)
+    s = 2.2 - 1.2 * ease_out(q)
+    shake = 10 * math.sin(lt * 60) * (1 - clamp((lt - 0.2) / 0.3)) if lt > 0.2 else 0
+    cx, cy = SX + 170 + shake, SY - 40
+    f = font(int(86 * s))
+    w, h = f.getlength(lab) + 70 * s, 140 * s
+    a = int(235 * q)
+    ang = math.radians(-12)
+    pts = [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]
+    rot = [(cx + x * math.cos(ang) - y * math.sin(ang), cy + x * math.sin(ang) + y * math.cos(ang)) for x, y in pts]
+    d.polygon(rot, outline=_c(ctx["accent"], a), width=max(2, int(10 * s)))
+    inner = [(cx + (x * 0.9) * math.cos(ang) - (y * 0.82) * math.sin(ang), cy + (x * 0.9) * math.sin(ang) + (y * 0.82) * math.cos(ang)) for x, y in pts]
+    d.polygon(inner, outline=_c(ctx["accent"], a * 0.6), width=max(1, int(4 * s)))
+    d.text((cx, cy), lab, font=f, fill=_c(ctx["accent"], a), anchor="mm")
+    if lt > 0.2:  # 잉크 튐
+        rng = np.random.default_rng(9)
+        for _ in range(26):
+            r = rng.uniform(w * 0.4, w * 0.75)
+            th = rng.uniform(0, 2 * math.pi)
+            rr = rng.uniform(3, 9)
+            x, y = cx + math.cos(th) * r, cy + math.sin(th) * r * 0.55
+            d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=_c(ctx["accent"], 160 * (1 - clamp((lt - 1.5) / 1.0)) + 60))
+    for k, it in enumerate(_items(sc, 3)):  # 왼쪽 아래에 근거 칩
+        qq = ease_back((lt - 0.5 - 0.15 * k) / 0.35)
+        if qq > 0:
+            _pill(d, 70 - 200 * (1 - clamp(qq)), SY + 130 + k * 92, "✓ " + it, 38, (255, 255, 255, int(225 * clamp(qq))), (20, 20, 30, 255))
+
+
+def motif_typing(d, lt, t, ctx, sc):
+    """검색창에 키워드가 한 글자씩 쳐지고 노란 바가 자라며 결과 칩이 뜬다 (타이핑 + 노란 바 · 홀로그램 스캔)."""
+    kw = str(sc.get("keyword") or sc.get("big") or sc.get("onscreen") or "AI")[:16]
+    n = int(clamp(lt / 0.9) * len(kw) + 0.999)
+    y = SY - 150
+    d.rounded_rectangle((90, y, W - 90, y + 130), 65, fill=(255, 255, 255, 235))
+    d.ellipse((130, y + 38, 184, y + 92), outline=ctx["accent2"], width=8)
+    d.line((176, y + 86, 200, y + 110), fill=ctx["accent2"], width=10)
+    f = font(62)
+    shown = kw[:n]
+    d.text((230, y + 65), shown, font=f, fill=(20, 20, 30, 255), anchor="lm")
+    if int(t * 2.5) % 2 == 0 or n < len(kw):
+        cx = 230 + f.getlength(shown) + 8
+        d.rectangle((cx, y + 30, cx + 6, y + 100), fill=ctx["accent"])
+    if lt > 1.0:
+        q = ease_out((lt - 1.0) / 0.4)
+        d.rounded_rectangle((230, y + 112, 230 + (f.getlength(kw) + 10) * q, y + 124), 6, fill=(255, 216, 77, 255))
+    its = _items(sc, 3) or [f"{kw} 뜻", f"{kw} 최신", f"{kw} 반응"]
+    for k, it in enumerate(its):  # 검색 결과 줄
+        q = ease_out((lt - 1.2 - 0.18 * k) / 0.35)
+        if q <= 0:
             continue
-        col = ctx["accent"] if k % 4 == 0 else (255, 255, 255, 230)
-        d.ellipse((x - r - 8, y - r - 8, x + r + 8, y + r + 8), fill=col[:3] + (50,))
-        d.ellipse((x - r, y - r, x + r, y + r), fill=col)
-    rr = 70 * ease_back(lt / 0.5)
-    d.ellipse((CX - rr, CY - rr, CX + rr, CY + rr), fill=ctx["accent2"])
-    if rr > 30:
-        f = font(56)
-        d.text((CX - f.getlength("AI") / 2, CY - 40), "AI", font=f, fill=(255, 255, 255, 255))
+        yy = y + 180 + k * 104
+        d.rounded_rectangle((110, yy, W - 110, yy + 84), 22, fill=(255, 255, 255, int(40 * q)), outline=_c(ctx["cyan"], 120 * q), width=2)
+        d.text((150 + 40 * (1 - q), yy + 42), f"{k + 1}  {it}", font=font(42, False), fill=(255, 255, 255, int(230 * q)), anchor="lm")
 
 
+def motif_quote(d, lt, t, ctx, sc):
+    """인용 — 큰 따옴표가 왼쪽 위에, 말한 사람 로워서드 바가 무대 아래에서 밀려 들어온다 (에디토리얼 로워서드)."""
+    p = ease_out(lt / 0.4)
+    _ctext(d, 120, 110 + 30 * (1 - p), "“", 300, _c(ctx["accent"], 230 * p), anchor="lm")
+    _ctext(d, W - 120, SH - 250 - 30 * (1 - p), "”", 300, _c(ctx["accent2"], 160 * p), anchor="rm")
+    who = str(sc.get("who") or sc.get("source_label") or sc.get("keyword") or "")[:22]
+    if who:
+        q = ease_out((lt - 0.35) / 0.45)
+        x = 70 - 700 * (1 - q)
+        y = SH - 150
+        f = font(46)
+        w = f.getlength(who) + 90
+        d.rectangle((x, y, x + 16, y + 100), fill=ctx["accent"])
+        d.rectangle((x + 16, y, x + 16 + w, y + 100), fill=(10, 10, 18, 220))
+        d.text((x + 50, y + 50), who, font=f, fill=(255, 255, 255, 255), anchor="lm")
+    for k in range(3):  # 말하는 점
+        a = 0.5 + 0.5 * math.sin(t * 6 - k)
+        d.ellipse((SX - 60 + k * 50, SY - 12, SX - 36 + k * 50, SY + 12), fill=(255, 255, 255, int(60 + 150 * a)))
+
+
+# ── 인포그래픽 ──
 def motif_bars(d, lt, t, ctx, sc):
-    rng = np.random.default_rng(5 + sc["_i"])
-    down = sc.get("trend") == "down"  # 마지막 막대만 뚝 떨어지는 모양 (감소)
-    hs = sorted(rng.uniform(0.55, 0.95, 5)) if down else sorted(rng.uniform(0.3, 0.75, 5))
-    hs[-1] = 0.22 if down else 1.0
-    bw, gapx, base = 120, 44, CY + 260
-    x0 = CX - (5 * bw + 4 * gapx) / 2
-    d.line((x0 - 30, base, x0 + 5 * bw + 4 * gapx + 30, base), fill=(255, 255, 255, 120), width=4)
+    """세로 막대가 하나씩 자라고 위로 빛나는 화살표가 오른다 (성장 그래프). trend: down 이면 마지막만 뚝."""
+    rng = np.random.default_rng(5 + sc.get("_i", 0))
+    down = sc.get("trend") == "down"
+    hs = sorted(rng.uniform(0.55, 0.95, 5)) if down else sorted(rng.uniform(0.25, 0.7, 5))
+    hs[-1] = 0.2 if down else 1.0
+    bw, gap, base, top = 118, 46, SH - 40, 420
+    x0 = SX - (5 * bw + 4 * gap) / 2
+    d.line((x0 - 30, base, x0 + 5 * bw + 4 * gap + 30, base), fill=(255, 255, 255, 120), width=4)
+    tips = []
     for k, hgt in enumerate(hs):
         p = ease_back((lt - 0.1 * k) / 0.6)
-        h = 460 * hgt * max(0, p)
-        x = x0 + k * (bw + gapx)
-        col = ctx["accent"] if k == 4 else (255, 255, 255, 70 + k * 30)
+        h = top * hgt * max(0, p)
+        x = x0 + k * (bw + gap)
+        col = ctx["accent"] if k == 4 else (255, 255, 255, 60 + k * 30)
         if h > 4:
-            d.rounded_rectangle((x, base - h, x + bw, base), 18, fill=col)
-    if lt > 0.8:
-        a = int(255 * ease_out((lt - 0.8) / 0.3))
-        x = x0 + 4 * (bw + gapx) + bw / 2
-        f = font(60)
+            d.rounded_rectangle((x, base - h, x + bw, base), 16, fill=col)
+        tips.append((x + bw / 2, base - h - 30))
+    q = clamp((lt - 0.5) / 0.6)
+    if q > 0:  # 화살표 선
+        m = max(2, int(q * len(tips)))
+        d.line([p_ for p_ in tips[:m]], fill=_c(ctx["cyan"], 230), width=7, joint="curve")
+        ex, ey = tips[m - 1]
+        d.polygon([(ex, ey - 26), (ex - 22, ey + 10), (ex + 22, ey + 10)], fill=ctx["cyan"])
+    if lt > 0.9:
         lab = sc.get("big") or ("DOWN" if down else "UP")
-        d.text((x - f.getlength(lab) / 2, base - 460 * hs[-1] - 90), lab, font=f, fill=ctx["accent"][:3] + (a,))
+        _ctext(d, tips[-1][0], tips[-1][1] - 60, str(lab), 58, _c(ctx["accent"], 255 * ease_out((lt - 0.9) / 0.3)))
 
 
-def motif_chat(d, lt, t, ctx, sc):
-    pw, ph = 520, 620
-    x0, y0 = CX - pw / 2, CY - ph / 2 + 30 * (1 - ease_out(lt / 0.5))
-    d.rounded_rectangle((x0, y0, x0 + pw, y0 + ph), 60, fill=(16, 18, 34, 235), outline=(255, 255, 255, 90), width=4)
-    d.rounded_rectangle((CX - 60, y0 + 22, CX + 60, y0 + 40), 9, fill=(255, 255, 255, 60))
-    bubbles = [(0, 300, 0.25), (1, 360, 0.8), (0, 240, 1.4), (1, 320, 2.0)]
-    y = y0 + 90
-    for side, bwid, at in bubbles:
-        p = ease_back((lt - at) / 0.35)
-        if p <= 0:
-            break
-        bh = 96
-        if side == 0:
-            bx = x0 + 36
-            col = (255, 255, 255, 230)
+def motif_hbars(d, lt, t, ctx, sc):
+    """가로 순위 막대 — 왼쪽 정렬로 한 줄씩 자란다. items 가 이름표, 1위는 강조색."""
+    its = _items(sc, 4) or ["1위", "2위", "3위", "4위"]
+    rng = np.random.default_rng(21 + sc.get("_i", 0))
+    vals = sorted(rng.uniform(0.35, 0.85, len(its)), reverse=True)
+    vals[0] = 1.0
+    rh, gap = 96, 44
+    y0 = SY - (len(its) * rh + (len(its) - 1) * gap) / 2
+    for k, (it, v) in enumerate(zip(its, vals)):
+        p = ease_out((lt - 0.12 * k) / 0.7)
+        y = y0 + k * (rh + gap)
+        d.text((80, y - 6), it, font=font(38), fill=(255, 255, 255, int(220 * clamp(p * 2))), anchor="ls")
+        full = (W - 260) * v
+        d.rounded_rectangle((80, y, 80 + full, y + rh - 30), 16, fill=(255, 255, 255, 26))
+        if p > 0:
+            d.rounded_rectangle((80, y, 80 + max(20, full * p), y + rh - 30), 16, fill=ctx["accent"] if k == 0 else _c(ctx["accent2"], 200))
+        if k == 0 and lt > 0.8:
+            lab = str(sc.get("big") or "1위")
+            _ctext(d, 80 + full + 20, y + (rh - 30) / 2, lab, 52, (255, 216, 77, 255), anchor="lm")
+
+
+def motif_line(d, lt, t, ctx, sc):
+    """선 그래프가 왼쪽에서 오른쪽으로 그려지고 끝점이 깜빡이며 값이 뜬다."""
+    down = sc.get("trend") == "down"
+    rng = np.random.default_rng(7 + sc.get("_i", 0))
+    n = 9
+    ys = np.cumsum(rng.uniform(-0.25, 1.0, n))
+    ys = (ys - ys.min()) / max(1e-6, ys.max() - ys.min())
+    if down:
+        ys = ys[::-1]
+    x0, x1, yb, yt = 80, W - 120, SH - 70, 90
+    for k in range(5):  # 옅은 격자
+        yy = yt + k * (yb - yt) / 4
+        d.line((x0, yy, x1, yy), fill=(255, 255, 255, 24), width=2)
+    pts = [(x0 + k * (x1 - x0) / (n - 1), yb - y * (yb - yt)) for k, y in enumerate(ys)]
+    p = clamp(lt / 1.2)
+    m = p * (n - 1)
+    seg = pts[:int(m) + 1]
+    if int(m) < n - 1:
+        a, b = pts[int(m)], pts[int(m) + 1]
+        f_ = m - int(m)
+        seg = seg + [(a[0] + (b[0] - a[0]) * f_, a[1] + (b[1] - a[1]) * f_)]
+    if len(seg) >= 2:
+        d.polygon(seg + [(seg[-1][0], yb), (x0, yb)], fill=_c(ctx["accent"], 40))
+        d.line(seg, fill=_c(ctx["accent"], 90), width=22, joint="curve")
+        d.line(seg, fill=_c(ctx["accent"], 255), width=8, joint="curve")
+    ex, ey = seg[-1]
+    r = 16 + 6 * math.sin(t * 8)
+    d.ellipse((ex - r, ey - r, ex + r, ey + r), fill=(255, 255, 255, 255))
+    if p >= 1:
+        lab = str(sc.get("big") or ("▼" if down else "▲"))
+        _pill(d, min(ex - 20, W - 340), max(0, ey - 110), lab, 44, ctx["accent2"], (255, 255, 255, 255))
+
+
+def motif_counter(d, lt, t, ctx, sc):
+    """슬롯머신 숫자 — 자리마다 타일이 돌다가 왼쪽부터 차례로 멈춘다."""
+    src = _big(sc, ctx)
+    n = _number(src)
+    digits = n["raw"] if n else src[:4]
+    pre, post = (n["pre"], n["post"]) if n else ("", "")
+    tw, th, gap = 120, 180, 14
+    cells = list(digits)
+    total = len(cells) * (tw + gap) - gap
+    fw = font(80)
+    x = SX - (total + fw.getlength(pre) + fw.getlength(post)) / 2
+    if pre:
+        d.text((x, SY), pre, font=fw, fill=(255, 255, 255, 230), anchor="lm")
+        x += fw.getlength(pre) + 10
+    f = font(130)
+    for k, ch in enumerate(cells):
+        stop = 0.35 + 0.22 * k
+        d.rounded_rectangle((x, SY - th / 2, x + tw, SY + th / 2), 20, fill=(255, 255, 255, 30), outline=_c(ctx["accent"], 200), width=4)
+        if ch.isdigit() and lt < stop:
+            roll = (lt * 28 + k * 3) % 10
+            off = (roll - int(roll)) * th
+            for dd in (0, 1):
+                v = (int(roll) + dd) % 10
+                d.text((x + tw / 2, SY + dd * th - off), str(v), font=f, fill=(255, 255, 255, 160), anchor="mm")
         else:
-            bx = x0 + pw - 36 - bwid
-            col = ctx["accent2"]
-        w = bwid * p
-        d.rounded_rectangle((bx if side == 0 else bx + bwid - w, y, (bx + w) if side == 0 else bx + bwid, y + bh), 34, fill=col)
-        if p > 0.9:
-            lc = (60, 60, 80, 200) if side == 0 else (255, 255, 255, 200)
-            d.rounded_rectangle((bx + 30, y + 28, bx + bwid - 60, y + 42), 7, fill=lc)
-            d.rounded_rectangle((bx + 30, y + 56, bx + bwid * 0.55, y + 70), 7, fill=lc)
-        y += bh + 28
-    # 입력 중 점 세 개
-    for k in range(3):
-        a = 0.5 + 0.5 * math.sin(t * 7 - k * 0.8)
-        cx = x0 + 70 + k * 34
-        d.ellipse((cx - 10, y0 + ph - 70 - 10, cx + 10, y0 + ph - 70 + 10), fill=(255, 255, 255, int(80 + 150 * a)))
+            bounce = 12 * math.sin(clamp((lt - stop) / 0.2) * math.pi) if ch.isdigit() else 0
+            d.text((x + tw / 2, SY - bounce), ch, font=f, fill=(255, 255, 255, 255), anchor="mm")
+        x += tw + gap
+    if post:
+        d.text((x + 6, SY), post, font=fw, fill=(255, 216, 77, 255), anchor="lm")
+    d.rectangle((60, SY - th / 2 - 2, W - 60, SY - th / 2 + 2), fill=(255, 255, 255, 20))
+    d.rectangle((60, SY + th / 2 - 2, W - 60, SY + th / 2 + 2), fill=(255, 255, 255, 20))
+
+
+def motif_progress(d, lt, t, ctx, sc):
+    """진행 바 — 마디로 된 막대가 목표 퍼센트까지 차오르고 숫자가 따라 오른다."""
+    n = _number(sc.get("big") or sc.get("onscreen") or "")
+    goal = clamp((n["val"] / 100) if n and n["val"] <= 100 else 0.72)
+    p = ease_out(lt / 1.3) * goal
+    x0, x1, y = 80, W - 80, SY + 20
+    segs = 20
+    sw = (x1 - x0) / segs
+    for k in range(segs):
+        on = (k + 1) / segs <= p + 1e-6
+        d.rounded_rectangle((x0 + k * sw + 4, y, x0 + (k + 1) * sw - 4, y + 90), 10,
+                            fill=ctx["accent"] if on else (255, 255, 255, 34))
+    cur = (n["val"] if n else goal * 100) * (p / goal if goal else 0)
+    txt = (_fmt(n, cur) if n else f"{cur:.0f}") + "%"
+    hx = x0 + (x1 - x0) * p
+    _ctext(d, hx, y - 80, txt, 92, (255, 255, 255, 255), stroke=4)
+    d.polygon([(hx - 18, y - 22), (hx + 18, y - 22), (hx, y - 2)], fill=(255, 216, 77, 255))
+    for v, lab in ((0, "0"), (0.5, "50"), (1, "100")):
+        _ctext(d, x0 + (x1 - x0) * v, y + 140, lab, 34, (255, 255, 255, 140), bold=False)
+
+
+def motif_timeline(d, lt, t, ctx, sc):
+    """타임라인 — 가로 선 위로 마디가 차례로 튀어나오고 표시가 앞으로 간다 (연도 · 단계)."""
+    its = _items(sc, 4)
+    if not its:
+        yrs = sorted(set(re.findall(r"(?:19|20)\d\d", (sc.get("narration") or "") + (sc.get("onscreen") or ""))))
+        its = yrs[:4] if len(yrs) >= 2 else ["지금", "1년 뒤", "3년 뒤"]
+    n = len(its)
+    x0, x1, y = 110, W - 110, SY
+    p = ease_out(lt / 1.4)
+    d.line((x0, y, x1, y), fill=(255, 255, 255, 60), width=6)
+    d.line((x0, y, x0 + (x1 - x0) * p, y), fill=ctx["accent"], width=8)
+    for k, it in enumerate(its):
+        x = x0 + (x1 - x0) * (k / max(1, n - 1))
+        q = ease_back((lt - 0.2 - 0.3 * k) / 0.35)
+        if q <= 0:
+            continue
+        r = 22 * clamp(q, 0, 1.2)
+        last = k == n - 1
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 216, 77, 255) if last else (255, 255, 255, 240))
+        up = k % 2 == 0
+        d.line((x, y + (-30 if up else 30), x, y + (-80 if up else 80)), fill=(255, 255, 255, 120), width=3)
+        _ctext(d, x, y + (-130 if up else 130), it, _fit(it, 230, [48, 40, 34]), _c((255, 255, 255), 255 * clamp(q)))
+    mx = x0 + (x1 - x0) * p
+    d.polygon([(mx, y - 46), (mx - 16, y - 70), (mx + 16, y - 70)], fill=ctx["accent2"])
+
+
+def motif_checklist(d, lt, t, ctx, sc):
+    """체크리스트 — 줄마다 상자에 체크가 들어간다 (마지막 줄 강조)."""
+    its = _items(sc, 4) or [str(sc.get("keyword") or "핵심"), str(sc.get("big") or "근거"), "결론"]
+    rh = 120
+    y0 = SY - len(its) * rh / 2
+    for k, it in enumerate(its):
+        q = ease_out((lt - 0.25 * k) / 0.35)
+        if q <= 0:
+            continue
+        y = y0 + k * rh
+        x = 90 - 60 * (1 - q)
+        last = k == len(its) - 1
+        d.rounded_rectangle((x, y, x + 76, y + 76), 16, outline=ctx["accent"] if last else (255, 255, 255, 200), width=6)
+        c = clamp((lt - 0.25 * k - 0.25) / 0.25)
+        if c > 0:
+            pts = [(x + 16, y + 40), (x + 32, y + 58), (x + 62, y + 18)]
+            if c < 0.5:
+                pts = [pts[0], (pts[0][0] + (pts[1][0] - pts[0][0]) * c * 2, pts[0][1] + (pts[1][1] - pts[0][1]) * c * 2)]
+            d.line(pts, fill=(255, 216, 77, 255) if last else (255, 255, 255, 255), width=10, joint="curve")
+        d.text((x + 110, y + 38), it, font=font(_fit(it, 760, [56, 48, 40])), fill=(255, 255, 255, int(255 * q)), anchor="lm")
+        if last and c >= 1:
+            d.rounded_rectangle((x + 110, y + 74, x + 110 + font(48).getlength(it) * ease_out((lt - 0.25 * k - 0.5) / 0.3), y + 84), 5,
+                                fill=(255, 216, 77, 220))
+
+
+def motif_versus(d, lt, t, ctx, sc):
+    """A vs B — 왼쪽 · 오른쪽 반투명 패널이 가장자리에서 밀려 들어오고 가운데 번개 VS (원 없이)."""
+    vs = sc.get("vs") or [x.strip() for x in re.split(r"\s*(?:vs|VS|대)\s*", sc.get("big", "")) if x.strip()][:2]
+    if len(vs) < 2:
+        vs = ["A", "B"]
+    p = ease_out(lt / 0.45)
+    pw, ph = 440, 470
+    for k, (lab, col) in enumerate(zip(vs[:2], (ctx["accent"], ctx["accent2"]))):
+        side = -1 if k == 0 else 1
+        x = (40 if k == 0 else W - 40 - pw) + side * 520 * (1 - p)
+        y = SY - ph / 2 + (k * 40 - 20)
+        d.rounded_rectangle((x, y, x + pw, y + ph), 30, fill=_c(col, 70), outline=_c(col, 240), width=6)
+        d.rectangle((x + 30, y + 30, x + 30 + 90, y + 40), fill=_c(col, 255))
+        _ctext(d, x + pw / 2, y + ph / 2, str(lab)[:8], _fit(str(lab), pw - 60, [96, 80, 64, 52, 42]), (255, 255, 255, 255), stroke=3)
+    if lt > 0.4:
+        q = ease_back((lt - 0.4) / 0.35)
+        a = int(230 * clamp(q))
+        d.polygon([(SX - 14, SY - 260), (SX + 34, SY - 30), (SX - 6, SY - 14), (SX + 16, SY + 260), (SX - 40, SY + 20), (SX, SY)],
+                  fill=(255, 216, 77, a))
+        size = int(96 * clamp(q, 0, 1.3))
+        if size > 10:
+            _ctext(d, SX, SY, "VS", size, (255, 255, 255, 255), stroke=6)
+
+
+def motif_map(d, lt, t, ctx, sc):
+    """지도 경로 — 점으로 된 대륙 위에 핀이 떨어지고 점선 경로가 이어진다."""
+    rng = np.random.default_rng(31)
+    for _ in range(520):  # 점 대륙 (덩어리 몇 개)
+        cxs = [(250, 260, 190, 120), (620, 230, 230, 140), (820, 470, 150, 110), (380, 500, 140, 90)]
+        cx_, cy_, rx, ry = cxs[_ % 4]
+        a, r = rng.uniform(0, 2 * math.pi), math.sqrt(rng.uniform(0, 1))
+        x, y = cx_ + math.cos(a) * rx * r, cy_ + math.sin(a) * ry * r
+        x, y = round(x / 22) * 22, round(y / 22) * 22
+        d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=(255, 255, 255, 50))
+    pins = [(250, 250), (640, 220), (830, 480)]
+    its = _items(sc, 3) or ["", "", ""]
+    p = clamp(lt / 1.4)
+    for k in range(len(pins) - 1):  # 점선 경로
+        (ax, ay), (bx, by) = pins[k], pins[k + 1]
+        segp = clamp(p * (len(pins) - 1) - k)
+        steps = 24
+        for s in range(int(steps * segp)):
+            u = s / steps
+            mx, my = ax + (bx - ax) * u, ay + (by - ay) * u - math.sin(u * math.pi) * 120
+            if s % 2 == 0:
+                d.ellipse((mx - 6, my - 6, mx + 6, my + 6), fill=ctx["cyan"])
+    for k, ((x, y), it) in enumerate(zip(pins, its)):
+        q = ease_back((lt - 0.45 * k) / 0.35)
+        if q <= 0:
+            continue
+        yy = y - 60 * (1 - clamp(q))
+        d.ellipse((x - 26, yy - 70, x + 26, yy - 18), fill=ctx["accent"])
+        d.polygon([(x - 18, yy - 34), (x + 18, yy - 34), (x, yy)], fill=ctx["accent"])
+        d.ellipse((x - 9, yy - 53, x + 9, yy - 35), fill=(255, 255, 255, 255))
+        if it:
+            _pill(d, x, yy + 14, it, 34, (10, 10, 18, 210), (255, 255, 255, 255), anchor="m")
+
+
+# ── 파티클 · 배경 루프 ──
+def motif_nodes(d, lt, t, ctx, sc):
+    """플렉서스 네트워크 — 무대 전체에 흩어진 점이 천천히 떠다니며 가까운 것끼리 선으로 이어진다 (가운데를 막지 않음)."""
+    rng = np.random.default_rng(11 + sc.get("_i", 0))
+    pts = []
+    for k in range(26):
+        bx, by = rng.uniform(40, W - 40), rng.uniform(30, SH - 30)
+        pts.append((bx + 30 * math.sin(t * 0.6 + k), by + 24 * math.cos(t * 0.5 + k * 1.7)))
+    p = ease_out(lt / 1.2)
+    for a in range(len(pts)):
+        for b in range(a + 1, len(pts)):
+            dist = math.dist(pts[a], pts[b])
+            if dist < 260:
+                d.line((*pts[a], *pts[b]), fill=_c(ctx["cyan"], 110 * p * (1 - dist / 260)), width=3)
+    its = _items(sc, 3)
+    for k, (x, y) in enumerate(pts):
+        r = (8 if k % 5 else 15) * ease_back((lt - k * 0.03) / 0.4)
+        if r <= 0:
+            continue
+        col = ctx["accent"] if k % 5 == 0 else (255, 255, 255, 220)
+        d.ellipse((x - r - 8, y - r - 8, x + r + 8, y + r + 8), fill=_c(col, 45))
+        d.ellipse((x - r, y - r, x + r, y + r), fill=col)
+        if k % 5 == 0 and its and k // 5 < len(its) and lt > 0.6:
+            _pill(d, x + 24, y - 26, its[k // 5], 32, (10, 10, 18, 200), (255, 255, 255, 255))
+
+
+def motif_dotwave(d, lt, t, ctx, sc):
+    """점 격자 물결 — 무대 전체 점들이 파도처럼 오르내리고 키워드 칩이 왼쪽 위에 뜬다 (차분한 설명 장면)."""
+    p = ease_out(lt / 0.6)
+    for j in range(13):
+        for i in range(19):
+            x = 60 + i * 53
+            ph = i * 0.45 + j * 0.3 - t * 3
+            y = 60 + j * 46 + 16 * math.sin(ph)
+            r = 4 + 4 * (0.5 + 0.5 * math.sin(ph))
+            hot = math.sin(ph) > 0.85
+            col = ctx["accent"] if hot else (255, 255, 255)
+            d.ellipse((x - r, y - r, x + r, y + r), fill=_c(col, (90 + 140 * (0.5 + 0.5 * math.sin(ph))) * p))
+    kw = str(sc.get("keyword") or sc.get("big") or "")
+    if kw:
+        _pill(d, 70, SH - 110, "# " + kw, 44, _c(ctx["accent2"], 235 * p), (255, 255, 255, 255))
+
+
+def motif_grid3d(d, lt, t, ctx, sc):
+    """신스웨이브 바닥 — 무대 아래쪽에 원근 격자가 앞으로 흐르고 지평선이 빛난다 (네온 그리드 터널)."""
+    hy = SH * 0.42
+    p = ease_out(lt / 0.5)
+    d.rectangle((0, hy - 3, W, hy + 3), fill=_c(ctx["accent"], 230 * p))
+    for k in range(6):
+        d.rectangle((0, hy - 3 - k * 6, W, hy - k * 6), fill=_c(ctx["accent"], 50 * p * (1 - k / 6)))
+    for k in range(-12, 13):  # 소실점으로 모이는 세로 선
+        d.line((SX + k * 30, hy, SX + k * 190, SH), fill=_c(ctx["cyan"], 120 * p), width=2)
+    off = (t * 1.2) % 1
+    for k in range(10):  # 다가오는 가로 선
+        z = (k + off) / 10
+        y = hy + (SH - hy) * z ** 2
+        d.line((0, y, W, y), fill=_c(ctx["cyan"], 160 * p * z), width=2 + int(3 * z))
+    big = str(sc.get("big") or "")
+    if big:
+        _ctext(d, SX, hy - 120, big, _fit(big, 800, [130, 110, 90, 70]), (255, 255, 255, int(255 * p)), stroke=5)
+
+
+def motif_confetti(d, lt, t, ctx, sc):
+    """컨페티 — 위에서 색종이가 쏟아지고 가운데 아래에 결과 칩이 튀어 오른다 (반전 · 결과 장면)."""
+    rng = np.random.default_rng(13 + sc.get("_i", 0))
+    cols = [ctx["accent"], ctx["accent2"], ctx["cyan"], (255, 216, 77, 255), (255, 255, 255, 255)]
+    for k in range(70):
+        x0, v, sp, ph = rng.uniform(0, W), rng.uniform(260, 520), rng.uniform(2, 7), rng.uniform(0, 6)
+        y = -40 + (lt - rng.uniform(0, 0.6)) * v
+        if y < -40 or y > SH + 40:
+            continue
+        x = x0 + 40 * math.sin(lt * 2 + ph)
+        w, h = 22, 12 * abs(math.sin(lt * sp + ph)) + 3
+        d.rectangle((x - w / 2, y - h / 2, x + w / 2, y + h / 2), fill=cols[k % len(cols)])
+    big = str(sc.get("big") or sc.get("keyword") or "")
+    if big:
+        q = ease_back((lt - 0.2) / 0.4)
+        if q > 0:
+            s = int(70 * clamp(q, 0, 1.2))
+            if s > 8:
+                _pill(d, SX, SY + 120, big, s, ctx["accent"], (255, 255, 255, 255), anchor="m")
 
 
 def motif_wave(d, lt, t, ctx, sc):
+    """목소리 파형 — 무대 아래쪽 가로 띠로 (가운데를 비운다) + 마이크 칩."""
     rms = ctx["rms"]
     fi = int(t * FPS)
-    n = 29
-    bw, gx = 22, 12
-    x0 = CX - (n * bw + (n - 1) * gx) / 2
+    n, bw, gx = 46, 14, 8
+    x0 = SX - (n * bw + (n - 1) * gx) / 2
+    yc = SH - 150
     p = ease_out(lt / 0.5)
     for k in range(n):
         idx = min(len(rms) - 1, max(0, fi - abs(k - n // 2)))
-        amp = rms[idx] * (1 - abs(k - n // 2) / (n * 0.75))
-        h = (24 + 380 * amp) * p
+        amp = rms[idx] * (1 - abs(k - n // 2) / (n * 0.8))
+        h = (14 + 260 * amp) * p
         x = x0 + k * (bw + gx)
-        col = ctx["accent"] if abs(k - n // 2) < 3 else ctx["cyan"]
-        d.rounded_rectangle((x, CY - h / 2, x + bw, CY + h / 2), 11, fill=col)
-    f = font(44)
-    label = "● 지금 말하는 중" if int(t * 2) % 2 else "○ 지금 말하는 중"
-    d.text((CX - f.getlength(label) / 2, CY + 260), label, font=f, fill=(255, 255, 255, int(180 * p)))
+        d.rounded_rectangle((x, yc - h / 2, x + bw, yc + h / 2), 7, fill=ctx["accent"] if abs(k - n // 2) < 4 else _c(ctx["cyan"], 200))
+    label = ("● " if int(t * 2) % 2 else "○ ") + str(sc.get("who") or "지금 말하는 중")[:16]
+    _pill(d, 70, 40, label, 40, (10, 10, 18, int(200 * p)), (255, 255, 255, int(255 * p)))
+
+
+def motif_chat(d, lt, t, ctx, sc):
+    """대화 — 말풍선이 왼쪽 · 오른쪽 가장자리에 번갈아 쌓인다 (폰 화면 없이). items 가 말풍선 글."""
+    its = _items(sc, 4)
+    bubbles = its or ["", "", "", ""]
+    y = 30
+    for k, txt in enumerate(bubbles):
+        at = 0.2 + 0.5 * k
+        p = ease_back((lt - at) / 0.35)
+        if p <= 0:
+            break
+        f = font(40)
+        bw = min(640, (f.getlength(txt) + 80) if txt else 300 + 60 * (k % 2))
+        bh = 104
+        left = k % 2 == 0
+        x = 60 if left else W - 60 - bw
+        w = bw * clamp(p)
+        col = (255, 255, 255, 230) if left else ctx["accent2"]
+        d.rounded_rectangle((x if left else x + bw - w, y, (x + w) if left else x + bw, y + bh), 36, fill=col)
+        if p > 0.9:
+            tc = (20, 20, 30, 255) if left else (255, 255, 255, 255)
+            if txt:
+                d.text((x + 40, y + bh / 2), txt, font=f, fill=tc, anchor="lm")
+            else:
+                d.rounded_rectangle((x + 34, y + 34, x + bw - 60, y + 48), 7, fill=_c(tc, 160))
+                d.rounded_rectangle((x + 34, y + 62, x + bw * 0.55, y + 74), 6, fill=_c(tc, 160))
+        y += bh + 30
+    for k in range(3):
+        a = 0.5 + 0.5 * math.sin(t * 7 - k * 0.8)
+        d.ellipse((80 + k * 34 - 10, y + 10, 80 + k * 34 + 10, y + 30), fill=(255, 255, 255, int(80 + 150 * a)))
 
 
 def motif_subscribe(d, lt, t, ctx, sc):
+    """마지막 — 구독 버튼을 손가락이 누르고 좋아요 · 알림 칩이 뜬다 (무대 아래쪽)."""
+    cy = SY + 80
     p = ease_back(lt / 0.5)
     bw, bh = 560 * p, 150 * p
     clicked = lt > 1.6
     col = (90, 90, 100, 255) if clicked else (255, 0, 51, 255)
     if bw > 20:
-        d.rounded_rectangle((CX - bw / 2, CY - bh / 2, CX + bw / 2, CY + bh / 2), int(bh / 2), fill=col)
+        d.rounded_rectangle((SX - bw / 2, cy - bh / 2, SX + bw / 2, cy + bh / 2), int(bh / 2), fill=col)
     if p > 0.8:
-        f = font(76)
-        lab = "구독중 ✓" if clicked else "구독"
-        lab = lab.replace(" ✓", "") if clicked else lab
-        d.text((CX - f.getlength(lab) / 2 + (40 if clicked else 0), CY - 56), lab, font=f, fill=(255, 255, 255, 255))
-        if clicked:  # 체크 표시
-            d.line((CX - 200, CY, CX - 170, CY + 30, CX - 120, CY - 30), fill=(255, 255, 255, 255), width=12)
-    # 손가락 탭 → 물결
+        lab = "구독중" if clicked else "구독"
+        _ctext(d, SX + (40 if clicked else 0), cy, lab, 76, (255, 255, 255, 255))
+        if clicked:
+            d.line((SX - 200, cy, SX - 170, cy + 30, SX - 120, cy - 30), fill=(255, 255, 255, 255), width=12)
     if 1.0 < lt < 2.4:
         q = clamp((lt - 1.0) / 0.6)
-        hx, hy = CX + 160 - 60 * ease_out(q), CY + 200 - 150 * ease_out(q)
+        hx, hy = SX + 160 - 60 * ease_out(q), cy + 200 - 150 * ease_out(q)
         d.ellipse((hx - 34, hy - 34, hx + 34, hy + 34), fill=(255, 255, 255, 230))
         if lt > 1.6:
             rr = 40 + (lt - 1.6) * 260
             d.ellipse((hx - rr, hy - rr, hx + rr, hy + rr), outline=(255, 255, 255, int(200 * (1 - (lt - 1.6) / 0.8))), width=6)
-    # 종 + 좋아요
     if lt > 2.0:
         q = ease_back((lt - 2.0) / 0.4)
-        f = font(54)
         for k, lab in enumerate(("좋아요", "알림 설정")):
-            x = CX + (-1 if k == 0 else 1) * 150
-            y = CY + 170 + 20 * (1 - q)
-            w = f.getlength(lab) + 50
-            d.rounded_rectangle((x - w / 2, y, x + w / 2, y + 86), 43, fill=(255, 255, 255, int(220 * clamp(q))))
-            d.text((x - w / 2 + 25, y + 6), lab, font=f, fill=(20, 20, 30, 255))
+            _pill(d, SX + (-1 if k == 0 else 1) * 160, cy - 240 + 20 * (1 - q), lab, 50, (255, 255, 255, int(220 * clamp(q))), (20, 20, 30, 255), anchor="m")
 
 
-def motif_counter(d, lt, t, ctx, sc):
-    """큰 숫자가 0에서 목표까지 올라간다 (big 또는 대본 속 첫 숫자)."""
-    src = sc.get("big") or ctx["big"][min(len(ctx["big"]) - 1, sc["_i"])]
-    m = re.search(r"\d[\d,]*(?:\.\d+)?", src)
-    p = ease_out(lt / 1.1)
-    if m:
-        raw = m.group(0)
-        val = float(raw.replace(",", ""))
-        dec = len(raw.split(".")[1]) if "." in raw else 0
-        cur = val * p
-        num = f"{cur:,.{dec}f}" if "," in raw else f"{cur:.{dec}f}"
-        txt = src[:m.start()] + num + src[m.end():]
-    else:
-        txt = src
-    for k in range(48):  # 눈금 원
-        if k / 48 > p:
-            break
-        ang = -math.pi / 2 + k / 48 * 2 * math.pi
-        r0, r1 = 250, 250 + (34 if k % 4 == 0 else 18)
-        col = ctx["accent"] if k % 4 == 0 else (255, 255, 255, 150)
-        d.line((CX + math.cos(ang) * r0, CY + math.sin(ang) * r0, CX + math.cos(ang) * r1, CY + math.sin(ang) * r1), fill=col, width=6)
-    size = 150 if len(txt) <= 4 else 110 if len(txt) <= 6 else 80
-    s_ = 1 + 0.08 * math.sin(clamp((lt - 1.1) / 0.3) * math.pi)
-    fb = font(int(size * s_))
-    w = fb.getlength(txt)
-    d.text((CX - w / 2, CY - fb.size * 0.68), txt, font=fb, fill=(255, 255, 255, 255))
+MOTIF_FN = {"hook": motif_hook, "ring": motif_ring, "stamp": motif_stamp, "typing": motif_typing, "quote": motif_quote,
+            "bars": motif_bars, "hbars": motif_hbars, "line": motif_line, "counter": motif_counter, "progress": motif_progress,
+            "timeline": motif_timeline, "checklist": motif_checklist, "versus": motif_versus, "map": motif_map,
+            "nodes": motif_nodes, "dotwave": motif_dotwave, "grid3d": motif_grid3d, "confetti": motif_confetti,
+            "wave": motif_wave, "chat": motif_chat, "subscribe": motif_subscribe}
+MOTIF_ALIAS = {"slot": "counter", "split": "versus", "plexus": "nodes", "focus": "ring", "rank": "hbars"}
 
 
-def motif_versus(d, lt, t, ctx, sc):
-    """A vs B — 왼쪽·오른쪽 원이 밀려 들어오고 가운데 VS 가 터진다."""
-    vs = sc.get("vs") or [x.strip() for x in re.split(r"\s*(?:vs|VS|대)\s*", sc.get("big", "")) if x.strip()][:2]
-    if len(vs) < 2:
-        vs = ["A", "B"]
-    p = ease_back(lt / 0.5)
-    for k, (lab, col) in enumerate(zip(vs[:2], (ctx["accent"], ctx["accent2"]))):
-        side = -1 if k == 0 else 1
-        x = CX + side * (230 + 400 * (1 - clamp(p)))
-        r = 175
-        d.ellipse((x - r - 14, CY - r - 14, x + r + 14, CY + r + 14), fill=col[:3] + (70,))
-        d.ellipse((x - r, CY - r, x + r, CY + r), fill=col)
-        f = font(84 if len(lab) <= 3 else 60 if len(lab) <= 5 else 44)
-        d.text((x - f.getlength(lab) / 2, CY - f.size * 0.68), lab, font=f, fill=(255, 255, 255, 255))
-    if lt > 0.45:
-        q = ease_back((lt - 0.45) / 0.35)
-        d.polygon([(CX - 20, CY - 210), (CX + 40, CY - 30), (CX - 10, CY - 10), (CX + 20, CY + 210), (CX - 50, CY + 20), (CX, CY)],
-                  fill=(255, 216, 77, int(220 * clamp(q))))
-        size = int(120 * clamp(q, 0, 1.3))
-        if size > 10:
-            f = font(size)
-            d.text((CX - f.getlength("VS") / 2, CY - f.size * 0.7), "VS", font=f, fill=(255, 255, 255, 255),
-                   stroke_width=6, stroke_fill=(20, 20, 30, 255))
+def pick_motifs(scenes, order):
+    """장면 내용으로 모션을 고른다 — 지정한 motif 가 있으면 그대로, 없으면 내용(숫자 · % · vs · 연도 · 목록 · 인용)에 맞는 것 중
+    앞 장면과 다르고 덜 쓴 것. 첫 장면 hook, 마지막 subscribe."""
+    n, out, used = len(scenes), [], {}
+    for i, sc in enumerate(scenes):
+        m = MOTIF_ALIAS.get(sc.get("motif"), sc.get("motif"))
+        m = m if m in MOTIF_FN else None
+        text = f"{sc.get('big', '')} {sc.get('onscreen', '')}"
+        if m == "versus" and not sc.get("vs") and not re.search(r"vs|VS|대", sc.get("big", "")):
+            m = None  # 맞붙일 이름이 없으면 다시 고른다
+        if m is None:
+            if i == 0:
+                m = "hook"
+            elif i == n - 1:
+                m = "subscribe"
+            else:
+                cands = []
+                if sc.get("vs") or re.search(r"\bvs\b|VS", text):
+                    cands = ["versus"]
+                elif "%" in text:
+                    cands = ["progress", "line", "counter"]
+                elif len(set(re.findall(r"(?:19|20)\d\d", (sc.get("narration") or "") + text))) >= 2:
+                    cands = ["timeline"]
+                elif sc.get("items"):
+                    cands = ["checklist", "hbars", "timeline", "map", "chat"]
+                elif re.search(r"\d", text):
+                    cands = ["counter", "line", "bars", "hbars"]
+                elif re.search(r"[\"“”]|라고|말했|밝혔", sc.get("narration") or ""):
+                    cands = ["quote", "chat", "wave"]
+                cands += [x for x in order if x not in cands]
+                prev = out[-1] if out else None
+                m = min((x for x in cands if x != prev and x in MOTIF_FN), key=lambda x: (used.get(x, 0), cands.index(x)))
+        used[m] = used.get(m, 0) + 1
+        out.append(m)
+    return out
 
-
-MOTIF_FN = {"hook": motif_hook, "ring": motif_ring, "nodes": motif_nodes, "bars": motif_bars,
-            "chat": motif_chat, "wave": motif_wave, "subscribe": motif_subscribe,
-            "counter": motif_counter, "versus": motif_versus}
 
 # ───────────────────────── 모션 형식 (variant.motion) ─────────────────────────
 STYLES = {
     "neon": {"bg": ((12, 12, 30), (30, 10, 46)), "deco": ["blobs", "dots"], "trans": "wipe", "enter": "pop",
-             "caption": "stroke", "motifs": ["ring", "nodes", "bars", "chat", "wave"]},
+             "caption": "stroke", "motifs": ["line", "nodes", "checklist", "typing", "map", "confetti"]},
     "glitch": {"bg": ((3, 4, 8), (10, 6, 20)), "deco": ["lines", "scan"], "trans": "glitch", "enter": "type",
-               "caption": "box", "motifs": ["wave", "nodes", "counter", "chat", "bars"]},
+               "caption": "box", "motifs": ["typing", "nodes", "counter", "stamp", "wave", "grid3d"]},
     "kinetic": {"bg": "scene", "deco": ["stripes"], "trans": "zoom", "enter": "slam",
-                "caption": "accentbox", "motifs": ["counter", "bars", "versus", "ring", "wave"]},
+                "caption": "accentbox", "motifs": ["counter", "hbars", "versus", "stamp", "progress", "confetti"]},
     "cinema": {"bg": ((26, 16, 12), (6, 5, 6)), "deco": ["blobs", "grain", "letterbox"], "trans": "fade", "enter": "fadeup",
-               "caption": "plain", "motifs": ["ring", "wave", "versus", "nodes", "chat"]},
+               "caption": "plain", "motifs": ["quote", "timeline", "dotwave", "line", "map", "ring"]},
     "blueprint": {"bg": ((12, 34, 78), (5, 16, 44)), "deco": ["blueprint"], "trans": "slide", "enter": "slide",
-                  "caption": "box", "motifs": ["nodes", "bars", "versus", "counter", "ring"]},
+                  "caption": "box", "motifs": ["timeline", "line", "map", "checklist", "nodes", "progress"]},
     "aurora": {"bg": ((6, 28, 34), (20, 8, 40)), "deco": ["blobs", "grain"], "trans": "fade", "enter": "fadeup",
-               "caption": "stroke", "motifs": ["wave", "ring", "nodes", "chat", "bars"]},
+               "caption": "stroke", "motifs": ["dotwave", "nodes", "quote", "timeline", "wave", "line"]},
     "pop": {"bg": "scene", "deco": ["dots"], "trans": "wipe", "enter": "slam",
-            "caption": "accentbox", "motifs": ["counter", "versus", "bars", "chat", "ring"]},
+            "caption": "accentbox", "motifs": ["confetti", "counter", "versus", "stamp", "hbars", "chat"]},
     "terminal": {"bg": ((0, 6, 2), (2, 14, 6)), "deco": ["lines", "scan"], "trans": "glitch", "enter": "type",
-                 "caption": "box", "motifs": ["counter", "nodes", "wave", "bars", "chat"]},
+                 "caption": "box", "motifs": ["typing", "counter", "nodes", "checklist", "grid3d", "progress"]},
     "minimal": {"bg": ((26, 26, 30), (14, 14, 17)), "deco": [], "trans": "slide", "enter": "slide",
-                "caption": "plain", "motifs": ["bars", "counter", "ring", "versus", "nodes"]},
+                "caption": "plain", "motifs": ["hbars", "line", "checklist", "timeline", "progress", "ring"]},
 }
 
 
@@ -985,11 +1395,6 @@ class Renderer:
                                     [132, 120, 108, 96, 84], (255, 255, 255, 255), (255, 216, 77, 255), stroke=0)
             self.main.append(lay)
             self.kwrects.append(rects)
-            order = st["motifs"]
-            mot = sc.get("motif") if sc.get("motif") in MOTIF_FN else None
-            if 0 < i < n - 1 and (mot or order[(i - 1) % len(order)]) == "versus" and not sc.get("vs") and not re.search(r"vs|VS|대", sc.get("big", "")):
-                mot = "counter" if re.search(r"\d", sc.get("big", "") + sc.get("onscreen", "")) else "ring"  # 맞붙일 이름이 없으면
-            self.motifs.append(mot or ("hook" if i == 0 else "subscribe" if i == n - 1 else order[(i - 1) % len(order)]))
             clip = None
             for c in [sc.get("clip"), f"clips/scene{i + 1}.mp4", f"clips/scene{i + 1}.webm"]:
                 if c and (folder / c).is_file():
@@ -1005,6 +1410,12 @@ class Renderer:
                     img = src.resize((int(src.width * sc_), int(src.height * sc_)), Image.LANCZOS)
                     break
             self.images.append(img)
+        self.motifs = pick_motifs(short["scenes"], st["motifs"])
+        # 배경 루프 (motionzip 「배경 루프」 — 보케 · 오로라 · 빛줄기): 장면마다 번갈아, 옅게
+        loops = ["bokeh", "aurora", "rays", "none"]
+        seed = int((self.variant.get("seed") or 0)) % len(loops)
+        self.bgfx = [loops[(seed + k) % len(loops)] for k in range(n)]
+        self.bokeh = [blob_sprite(c, 220) for c in (accent, accent2, cyan)]
         self.cap_layers = {}
         self.head = self._head()
         # 실사 스토리 (주제 쇼츠): 실사 이미지·영상을 그대로 보여 주고 위에는 설명 자막 · 효과만
@@ -1143,14 +1554,28 @@ class Renderer:
         return self.clip_reader[1].next()
 
     def transition(self, f, d, t):
-        """장면 전환 — 스타일마다 다르게 (wipe · slide · fade · zoom · glitch)."""
-        kind = self.st["trans"]
-        for nxt in self.tl[1:]:
+        """장면 전환 — 스타일 전환(wipe · slide · fade · zoom · glitch)과 블라인드 · 라이트 릭을 경계마다 번갈아."""
+        base = self.st["trans"]
+        kinds = [base, "blinds", base, "leak"]  # 장면 경계마다 번갈아 (motionzip 「전환」 — 블라인드 · 라이트 릭)
+        for bi, nxt in enumerate(self.tl[1:]):
             b = nxt["start"]
             if not (b - 0.25 <= t < b + 0.25):
                 continue
+            kind = kinds[bi % len(kinds)]
             p = (t - (b - 0.25)) / 0.5
-            if kind == "wipe" and b - 0.2 <= t < b + 0.2:
+            if kind == "blinds" and b - 0.2 <= t < b + 0.2:
+                p = (t - (b - 0.2)) / 0.4
+                cov = 1 - abs(p * 2 - 1)  # 0 → 1 → 0
+                for k in range(8):
+                    y0 = k * H / 8
+                    d.rectangle((0, y0, W, y0 + H / 8 * cov), fill=(self.ctx["accent"] if k % 2 else self.ctx["accent2"])[:3] + (235,))
+            elif kind == "leak":
+                a = 1 - abs(t - b) / 0.25
+                x = -W * 0.3 + (t - (b - 0.25)) / 0.5 * W * 1.6
+                for k, r in enumerate((700, 480, 300)):
+                    d.ellipse((x - r, H * 0.35 - r, x + r, H * 0.35 + r), fill=(255, 150 - 30 * k, 60, int(60 * a)))
+                f = Image.blend(f, Image.new("RGB", (W, H), (255, 236, 210)), clamp(a) * 0.35)
+            elif kind == "wipe" and b - 0.2 <= t < b + 0.2:
                 p = (t - (b - 0.2)) / 0.4
                 x = -W * 0.7 + p * W * 2.4
                 d.polygon([(x, 0), (x + W * 0.55, 0), (x + W * 0.25, H), (x - W * 0.3, H)], fill=self.ctx["accent"][:3] + (235,))
@@ -1183,6 +1608,41 @@ class Renderer:
                 f = Image.fromarray(arr)
             d = ImageDraw.Draw(f, "RGBA")
         return f
+
+    def bg_loop(self, f, i, t):
+        kind = self.bgfx[i]
+        if kind == "bokeh":
+            for k in range(12):
+                b = self.bokeh[k % 3]
+                x = (k * 97 + 40 * math.sin(t * 0.5 + k)) % W
+                y = H - ((t * (30 + 6 * k) + k * 173) % (H + 300)) + 150
+                paste_center(f, b, x, y, alpha=0.35, scale=0.5 + 0.12 * (k % 4))
+        elif kind == "aurora":
+            d = ImageDraw.Draw(f, "RGBA")
+            for k, col in enumerate((self.ctx["cyan"], self.ctx["accent2"], self.ctx["accent"])):
+                top = [(x, 260 + k * 110 + 70 * math.sin(x / 210 + t * (0.6 + 0.2 * k) + k)) for x in range(0, W + 60, 60)]
+                d.polygon(top + [(W, top[-1][1] + 180), (0, top[0][1] + 180)], fill=col[:3] + (22,))
+        elif kind == "rays":
+            d = ImageDraw.Draw(f, "RGBA")
+            for k in range(7):
+                a = -0.4 + k * 0.22 + 0.06 * math.sin(t * 0.4 + k)
+                x1, x2 = W * 0.85 + math.tan(a) * H, W * 0.85 + math.tan(a + 0.07) * H
+                d.polygon([(W * 0.85, -40), (x1, H), (x2, H)], fill=(255, 255, 255, 12))
+
+    def draw_motif(self, f, i, lt, t, sc, media=False):
+        """장면 그래픽을 무대(y 220~900) 층에 그려 얹는다. 배경에 이미지 · 영상이 있으면 왼쪽 위 작은 카드로 줄여 그림을 가리지 않는다."""
+        lay = Image.new("RGBA", (W, SH), (0, 0, 0, 0))
+        MOTIF_FN[self.motifs[i]](ImageDraw.Draw(lay), lt, t, self.ctx, sc)
+        if not media:
+            f.paste(lay, (0, ST_Y), lay)
+            return
+        cw, ch = 500, int(500 * SH / W)
+        card = Image.new("RGBA", (cw + 24, ch + 24), (0, 0, 0, 0))
+        ImageDraw.Draw(card).rounded_rectangle((0, 0, cw + 23, ch + 23), 26, fill=(8, 8, 16, 150), outline=self.ctx["accent"][:3] + (140,), width=3)
+        small = lay.resize((cw, ch), Image.BILINEAR)
+        card.paste(small, (12, 12), small)
+        a = ease_out(lt / 0.3)
+        paste_center(f, card, 60 + card.width / 2, ST_Y + 10 + card.height / 2 - 20 * (1 - a), alpha=a)
 
     def scene_at(self, t):
         for i, sc in enumerate(self.tl):
@@ -1221,6 +1681,8 @@ class Renderer:
             o = int(t * 60) % ss
             g = img_s.crop((o, 0, o + W, H))
             f.paste(g, (0, 0), g)
+        if clip is None and img is None:
+            self.bg_loop(f, i, t)
         d = ImageDraw.Draw(f, "RGBA")
         if self.letterbox:
             d.rectangle((0, 0, W, 190), fill=(0, 0, 0, 255))
@@ -1236,7 +1698,7 @@ class Renderer:
 
         # 장면 모션 (제품 영상 위에는 그리지 않는다 — 제품이 가려지지 않게)
         if not product:
-            MOTIF_FN[self.motifs[i]](d, lt, t, self.ctx, sc)
+            self.draw_motif(f, i, lt, t, sc, media=clip is not None or self.images[i] is not None)
 
         # 큰 글자 (등장: 아래에서 튀어 오름 · 퇴장: 페이드)
         dur = win["end"] - win["start"]

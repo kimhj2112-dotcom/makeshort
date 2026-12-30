@@ -21,7 +21,10 @@
       "onscreen": "화면 큰 글자 12자 안팎",
       "visual": "장면 설명",
       "keyword": "강조 단어 (onscreen 안에 있으면 형광펜, 자막 안에 있으면 노란색)",
-      "motif": "hook | bars | ring | nodes | chat | wave | subscribe",
+      "motif": "hook | ring | stamp | typing | quote | bars | hbars | line | counter | progress | timeline | checklist | versus | map | nodes | dotwave | grid3d | confetti | wave | chat | subscribe (비우면 내용으로 자동)",
+      "items": ["짧은 말 2~4개 (checklist · hbars · timeline · map · chat · typing · stamp · nodes)"],
+      "who": "quote · wave 의 말한 사람 (선택)",
+      "stamp": "stamp 도장 글 (선택 · 없으면 big)",
       "big": "그래픽 가운데 큰 글자 (4자 이내, 선택)",
       "image": "images/scene1.png (선택 · 있으면 켄번스 배경)",
       "source_label": "화면 아래 작은 출처 (선택)"
@@ -56,7 +59,8 @@
 - `"overlay": "captions"` (주제 쇼츠 · 실사 스토리) — 실사 이미지(`images/sceneN.png`)·영상 클립을 그대로 보여 주고, 위에는 **설명 자막**(`onscreen`, 화면 위쪽) · 자막 · 효과(컷 직후 줌 펀치 · 컷 섬광 · 스타일 전환 · 그레인 · 위아래 그림자)만 얹는다. 모션그래픽 도형 · 가운데 큰 글자 · 채널 라벨은 그리지 않는다.
   장면 `"camera"`: static · zoom_in · push_in · zoom_out · pan_left · pan_right · tilt_up · tilt_down · orbit · shake · pop · slide_in — 실사 이미지를 이 움직임으로 (계획의 덩어리 미리보기와 같은 움직임)
 - `"clip_style": "product"` (쇼핑 쇼츠) — 클립을 거의 어둡게 하지 않고, 장면 모션을 그리지 않고, 큰 글자를 화면 위쪽(420px)에 둔다
-- 새 motif: `counter`(숫자 카운트업), `versus`(장면에 `"vs": ["A", "B"]`)
+- 장면 그래픽 21종은 위쪽 무대(y 220~900)에만 그린다 — 큰 글자 · 자막을 가리지 않고, 배경 이미지 · 영상이 있으면 왼쪽 위 카드로 줄어든다. 장면마다 배경 루프(보케 · 오로라 · 빛줄기)와 전환(스타일 전환 · 블라인드 · 라이트 릭)이 번갈아 들어간다
+- `counter`(슬롯머신 숫자), `versus`(좌우 패널, 장면에 `"vs": ["A", "B"]`)
 - `bars` 장면에 `"trend": "down"` 을 주면 마지막(강조) 막대만 뚝 떨어진다 (감소를 말할 때)
 
 내레이션을 직접 녹음했거나 일레븐랩스(Yeonhee)로 만들었으면 `narration_override.mp3` 로 넣는다 — 장면 길이는 글자 수 비율로 나눈다.

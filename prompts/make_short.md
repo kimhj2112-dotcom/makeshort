@@ -90,8 +90,9 @@
 
 - 답 전문을 `research/gemini_script.md` 에 저장하고 JSON을 꺼낸다.
 - **사실 확인**: `sources` 의 기사 원문을 WebFetch(또는 web-fetch 에이전트)로 열어 대본의 수치·날짜·이름이 맞는지 본다. 틀린 문장은 고친다. 결과를 `research/factcheck.md` 에 3~6줄.
-- 장면마다 `motif` 와 `big` 을 붙인다 (SCRIPT_RULES 5절). 첫 장면 `hook`, 마지막 `subscribe`.
-  가운데 장면 motif 는 hook·subscribe 를 뺀 `ring · nodes · bars · chat · wave · counter(숫자 카운트업) · versus(A vs B, 장면에 "vs":["A","B"])` 중에서 **이번 모션 형식에 어울리게** 고르고, 지난 쇼츠의 `render.motifs` 순서와 같지 않게 한다.
+- 장면마다 `motif` 와 `big` 을 붙인다 (SCRIPT_RULES 5절의 21종). 첫 장면 `hook`, 마지막 `subscribe`.
+  가운데 장면은 **그 장면 내용을 보여 주는** 모션으로 고른다 — 숫자 `counter`·`line`·`bars`, 퍼센트 `progress`, 연도·단계 `timeline`, 목록 `checklist`·`hbars`(장면에 `"items"`), 찬반 `versus`(`"vs":["A","B"]`)·`chat`, 인용 `quote`(`"who"`), 장소 `map`, 사실 확인 `stamp`, 검색·키워드 `typing`, 연결·기술 `nodes`, 분위기 `dotwave`·`grid3d`, 반전·결과 `confetti`.
+  **한 편에서 같은 모션을 두 번 쓰지 않고** 원 모양 하나로 몰리지 않게 섞는다. 지난 쇼츠의 `render.motifs` 순서와 같지 않게 한다. 그래픽은 위쪽 무대에만 그려지니 `items` · `big` 은 짧게(8자 안팎).
 - `variant` (위 JSON 그대로) 를 short.json 에 넣는다. `accent`·`accent2` 는 variant 값과 같게.
 - **모션그래픽 프롬프트** — `variant.motion_prompt` 가 있으면 사용자가 원하는 화면 느낌이다. 템플릿 다음, 자동 뽑기보다 우선한다.
   render.py 가 직접 읽지는 않으므로 이렇게 옮긴다: ① 색 이야기가 있으면 `accent`·`accent2`(variant · short.json 둘 다)를 그 색의 #hex 로,

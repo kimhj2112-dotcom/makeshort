@@ -44,7 +44,10 @@
 
 이미지 2안 비교 4기준: ① 의도 부합 ② 디테일·품질 ③ 워터마크·글자 깨짐 ④ 비율·배경. 고른 이유 1줄을 `candidates.reason` 에.
 
-모션 종류(`motif`): `hook`(첫 장면 큰 숫자) · `bars`(순위·증가) · `ring`(핵심 단어 하나) · `nodes`(AI·연결) · `chat`(대화·찬반) · `wave`(말·소리) · `subscribe`(마지막). 큰 글자는 `big` (4자 이내).
+모션 종류(`motif`, motionzip 카테고리를 코드로 옮긴 21종): `hook`(첫 장면 · 쾅 꽂히는 큰 숫자/단어 + 브래킷) · `ring`(핵심 단어 하나 · 브래킷 + 빛 스윕) · `stamp`(고무도장 쾅 — 사실 확인 · 결론) · `typing`(검색창 타이핑 + 노란 바 + 결과 줄) · `quote`(인용 · 따옴표 + 말한 사람 로워서드, `who`) · `bars`(세로 막대 + 오르는 화살표) · `hbars`(가로 순위 막대, `items` 이름표) · `line`(선 그래프 · 증가/감소 `trend`) · `counter`(슬롯머신 숫자) · `progress`(퍼센트 진행 바) · `timeline`(연도 · 단계) · `checklist`(체크 목록) · `versus`(좌우 패널 A vs B, `vs`) · `map`(지도 경로 · 나라 · 도시) · `nodes`(플렉서스 네트워크 · AI 연결) · `dotwave`(점 격자 물결 · 차분한 설명) · `grid3d`(신스웨이브 바닥 · 미래) · `confetti`(색종이 · 반전 · 결과) · `wave`(목소리 파형 띠) · `chat`(좌우 말풍선, `items` 가 말) · `subscribe`(마지막).
+큰 글자는 `big` (4자 이내). 목록이 필요한 모션은 장면에 `"items": ["짧은 말", ...]`(2~4개, 각 8자 안팎), 인용은 `"who"`, 도장 글은 `"stamp"`.
+**화면을 가리지 않는다** — 장면 그래픽은 위쪽 무대(y 220~900)에만 그려지고, 큰 글자 · 자막 자리와 화면 가운데 큰 원 같은 덩어리는 쓰지 않는다. 배경에 이미지 · 영상이 있으면 그래픽이 왼쪽 위 작은 카드로 줄어든다.
+고르는 법: 그 장면 **내용을 보여 주는** 모션 (숫자 → counter · line · bars, % → progress, 연도 · 단계 → timeline, 목록 → checklist · hbars, 찬반 → versus · chat, 인용 → quote, 장소 → map). 한 편에서 같은 모션을 두 번 쓰지 않고, 지난 쇼츠(`render.motifs`)와 순서가 겹치지 않게. motif 를 비우면 render.py 가 내용으로 골라 준다.
 
 ## 6. 평가 (AI 제작 4원칙 · Evaluation → Hill climbing)
 `review` 에 1~5점 + 한 줄 근거. 3점 이하는 고쳐서 다시 렌더 (최대 2회).
