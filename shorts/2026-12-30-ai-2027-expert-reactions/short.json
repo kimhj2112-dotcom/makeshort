@@ -1,0 +1,361 @@
+{
+  "slug": "2026-12-30-ai-2027-expert-reactions",
+  "date": "2026-12-30",
+  "topic": "2027년 AI, 전문가들 뭐래? 가속 vs 신중 vs 경고 반응 3개",
+  "category": "AI 전망",
+  "accent": "#ff8a00",
+  "accent2": "#3a86ff",
+  "badge": "다들 뭐래?",
+  "channel_label": "AI 반응 모음 30초",
+  "why_selected": "사용자 힌트 '2027년에 대한 정보'에 맞춰, 이번 달 나온 스탠퍼드 HAI·MIT 미디어랩의 2027 전망과 SNS에서 다시 퍼지는 AI 2027 시나리오를 한데 모았어요. 찬반이 갈려 '반응 모음' 형식과 댓글 투표에 잘 맞고, 지난 쇼츠(클로드 연기·RSA·스타마인드 등)와 소재가 겹치지 않아요.",
+  "title": "2027년 AI, 전문가 셋이 정반대로 갈렸다",
+  "hook": "2027년 AI, 전문가 셋의 예측이 정반대예요. 누구 말이 맞을까요?",
+  "scenes": [
+    {
+      "narration": "2027년 AI, 전문가 셋의 예측이 정반대예요. 누구 말이 맞을까요?",
+      "onscreen": "2027년 AI, 정반대?",
+      "keyword": "정반대",
+      "big": "2027",
+      "motif": "hook",
+      "visual": "어두운 미래 도시 위로 빛나는 홀로그램 숫자 자리, 갈라지는 세 갈래 빛길",
+      "source_label": ""
+    },
+    {
+      "narration": "가속파 AI 2027 팀은 초인적 AI 충격이 산업혁명보다 크대요.",
+      "onscreen": "산업혁명보다 크다",
+      "keyword": "산업혁명",
+      "big": "찬성",
+      "motif": "counter",
+      "visual": "거대한 기계 톱니가 빛나는 신경망으로 바뀌며 위로 치솟는 장면(상징)",
+      "source_label": "AI 2027 (ai-2027.com, 2025)"
+    },
+    {
+      "narration": "신중파 스탠퍼드는 22~25세 초급 일자리부터 줄고 있대요.",
+      "onscreen": "22~25세 일자리↓",
+      "keyword": "초급 일자리",
+      "big": "22~25",
+      "motif": "bars",
+      "visual": "세대별 막대그래프 — 22~25세 막대만 내려감",
+      "source_label": "스탠퍼드 HAI 2027 전망 (2026-12-18)",
+      "trend": "down"
+    },
+    {
+      "narration": "경고파 MIT 미디어랩은 AI 범죄 조직과 로봇 사고까지 우려했어요.",
+      "onscreen": "AI 범죄·로봇 사고",
+      "keyword": "로봇 사고",
+      "big": "반대",
+      "motif": "chat",
+      "visual": "붉은 경고등이 깜빡이는 어두운 창고 속 인간형 로봇 실루엣(상징)",
+      "source_label": "MIT 미디어랩 '12 Predictions for AI 2027'"
+    },
+    {
+      "narration": "가속이냐 브레이크냐, 정답은 아직 아무도 몰라요.",
+      "onscreen": "가속 vs 브레이크",
+      "keyword": "브레이크",
+      "big": "VS",
+      "motif": "versus",
+      "visual": "화면을 사선으로 나눈 주황(가속) vs 파랑(브레이크) 맞대결",
+      "source_label": "",
+      "vs": [
+        "가속",
+        "브레이크"
+      ]
+    },
+    {
+      "narration": "여러분은 가속파, 브레이크파? 댓글 남기고 구독해 주세요!",
+      "onscreen": "당신은 어느 파?",
+      "keyword": "어느 파",
+      "big": "",
+      "motif": "subscribe",
+      "visual": "댓글 투표 버튼 두 개 + 구독 버튼",
+      "source_label": ""
+    }
+  ],
+  "cta": "여러분은 가속파예요, 브레이크파예요? 댓글 남기고 구독해 주세요!",
+  "description": "2027년 AI를 두고 AI 2027 시나리오(가속), 스탠퍼드 HAI(신중), MIT 미디어랩(경고)의 전망이 정반대로 갈렸어요.\n여러분은 가속파인가요, 브레이크파인가요? 댓글로 알려 주세요.",
+  "hashtags": [
+    "#shorts",
+    "#2027AI",
+    "#AI전망",
+    "#인공지능",
+    "#AI뉴스"
+  ],
+  "sources": [
+    {
+      "title": "AI 2027 (Kokotajlo 외, 2025-04-03)",
+      "url": "https://ai-2027.com/"
+    },
+    {
+      "title": "Stanford HAI — What Will Happen in AI in 2027? Eight Predictions (2026-12-18)",
+      "url": "https://hai.stanford.edu/news/what-will-happen-in-ai-in-2027-eight-predictions-from-stanford-hai-experts"
+    },
+    {
+      "title": "MIT Media Lab — 12 Predictions for AI 2027",
+      "url": "https://www.media.mit.edu/projects/ai2027-prediction/overview/"
+    }
+  ],
+  "variant": {
+    "version": 7,
+    "angle": "reaction",
+    "motion": "kinetic",
+    "music": "trap",
+    "voice": "warm_f",
+    "route": "pure_motion",
+    "accent": "#ff8a00",
+    "accent2": "#3a86ff",
+    "seed": 6460,
+    "route_planned": "leonardo_image",
+    "voice_used": {
+      "engine": "elevenlabs",
+      "name": "Sarah - Approachable and Informative",
+      "model": "Eleven Multilingual v2"
+    },
+    "music_file": "music/bgm.mp3"
+  },
+  "research": {
+    "topic_from": [
+      "gemini",
+      "meta_ai",
+      "hint"
+    ],
+    "script_from": "gemini",
+    "shorts_trends": [
+      "첫 0~3초 질문·충격으로 훅, 완독률 중시",
+      "중앙 큰 자막 컷당 8~15자",
+      "2~3초마다 시각 변화",
+      "30~40초·마지막 3~5초 양극화 질문+CTA",
+      "해시태그 중앙값 5개"
+    ]
+  },
+  "factcheck": "스탠퍼드 HAI(2026-12-18) 22~25세 초급 일자리 감소 원문 확인, '전문가 8인'은 '전문가들'로 고침. MIT 미디어랩 로봇 사고는 '우려'로만 표현(페이지가 검증된 예측 아님을 밝힘). AI 2027 '산업혁명보다 큰 충격' 원문 확인, 근거 없는 SNS 가상 헤드라인은 제외.",
+  "plan": {
+    "id": "20261230-063553-2b90",
+    "user_edited": false,
+    "revisions": [],
+    "spent": {
+      "engine": "leonardo",
+      "shots": [],
+      "total_tokens": 0,
+      "total_seconds": 0,
+      "tokens_left_before": null,
+      "tokens_left_after": null,
+      "login_needed": true
+    }
+  },
+  "notes": [
+    "Leonardo AI 로그인 안 됨(Sign Up/Sign In 화면) → 토큰 0 사용, 6장면 모두 자체 모션그래픽. variant.route 는 실제 결과대로 pure_motion (계획은 leonardo_image).",
+    "목소리: 일레븐랩스 웹(로그인 계정, API 키 없음) Sarah · Multilingual v2 · 223자 (생성 전 남은 크레딧 9,562).",
+    "말 속도(override_speed 1.195) 때문에 줄임 — 장면 2: \"가속파 AI 2027 팀은 초인적 AI 충격이 산업혁명보다 클 거래요.\" → \"가속파 AI 2027 팀은 초인적 AI 충격이 산업혁명보다 크대요.\"",
+    "말 속도(override_speed 1.195) 때문에 줄임 — 장면 3: \"신중파 스탠퍼드는 22~25세 초급 일자리부터 줄고 있다고 봐요.\" → \"신중파 스탠퍼드는 22~25세 초급 일자리부터 줄고 있대요.\"",
+    "말 속도(override_speed 1.195) 때문에 줄임 — 장면 5: \"결국 가속이냐 브레이크냐, 정답은 아직 아무도 몰라요.\" → \"가속이냐 브레이크냐, 정답은 아직 아무도 몰라요.\"",
+    "말 속도(override_speed 1.195) 때문에 줄임 — 장면 6: \"여러분은 가속파예요, 브레이크파예요? 댓글 남기고 구독해 주세요!\" → \"여러분은 가속파, 브레이크파? 댓글 남기고 구독해 주세요!\"",
+    "줄인 대본으로 일레븐랩스 다시 생성 (211자, 32.3초). 일레븐랩스 크레딧 9,562 → 9,128 정도 (두 번 생성, 총 434자)."
+  ],
+  "override_speed": 1.133,
+  "render": {
+    "duration": 30.0,
+    "fps": 30,
+    "size": "1080x1920",
+    "voice": "elevenlabs:narration_override.mp3",
+    "music": "file:music/bgm.mp3",
+    "motion_style": "kinetic",
+    "clips": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "timeline": [
+      {
+        "speech_start": 0.2,
+        "speech_end": 5.499,
+        "start": 0.0,
+        "end": 5.499
+      },
+      {
+        "speech_start": 5.499,
+        "speech_end": 10.455,
+        "start": 5.499,
+        "end": 10.455
+      },
+      {
+        "speech_start": 10.455,
+        "speech_end": 15.07,
+        "start": 10.455,
+        "end": 15.07
+      },
+      {
+        "speech_start": 15.07,
+        "speech_end": 20.198,
+        "start": 15.07,
+        "end": 20.198
+      },
+      {
+        "speech_start": 20.198,
+        "speech_end": 23.958,
+        "start": 20.198,
+        "end": 23.958
+      },
+      {
+        "speech_start": 23.958,
+        "speech_end": 28.402,
+        "start": 23.958,
+        "end": 30.0
+      }
+    ],
+    "captions": [
+      {
+        "start": 0.2,
+        "end": 2.062,
+        "text": "2027년 AI 전문가",
+        "scene": 0
+      },
+      {
+        "start": 2.062,
+        "end": 3.923,
+        "text": "셋의 예측이 정반대예요",
+        "scene": 0
+      },
+      {
+        "start": 3.923,
+        "end": 5.499,
+        "text": "누구 말이 맞을까요?",
+        "scene": 0
+      },
+      {
+        "start": 5.499,
+        "end": 7.481,
+        "text": "가속파 AI 2027 팀은",
+        "scene": 1
+      },
+      {
+        "start": 7.481,
+        "end": 8.898,
+        "text": "초인적 AI 충격이",
+        "scene": 1
+      },
+      {
+        "start": 8.898,
+        "end": 10.455,
+        "text": "산업혁명보다 크대요",
+        "scene": 1
+      },
+      {
+        "start": 10.455,
+        "end": 11.795,
+        "text": "신중파 스탠퍼드는",
+        "scene": 2
+      },
+      {
+        "start": 11.795,
+        "end": 13.135,
+        "text": "22~25세 초급",
+        "scene": 2
+      },
+      {
+        "start": 13.135,
+        "end": 15.07,
+        "text": "일자리부터 줄고 있대요",
+        "scene": 2
+      },
+      {
+        "start": 15.07,
+        "end": 16.922,
+        "text": "경고파 MIT 미디어랩은",
+        "scene": 3
+      },
+      {
+        "start": 16.922,
+        "end": 18.631,
+        "text": "AI 범죄 조직과 로봇",
+        "scene": 3
+      },
+      {
+        "start": 18.631,
+        "end": 20.198,
+        "text": "사고까지 우려했어요",
+        "scene": 3
+      },
+      {
+        "start": 20.198,
+        "end": 21.853,
+        "text": "가속이냐 브레이크냐",
+        "scene": 4
+      },
+      {
+        "start": 21.853,
+        "end": 23.357,
+        "text": "정답은 아직 아무도",
+        "scene": 4
+      },
+      {
+        "start": 23.357,
+        "end": 23.958,
+        "text": "몰라요",
+        "scene": 4
+      },
+      {
+        "start": 23.958,
+        "end": 25.292,
+        "text": "여러분은 가속파",
+        "scene": 5
+      },
+      {
+        "start": 25.292,
+        "end": 27.217,
+        "text": "브레이크파? 댓글 남기고",
+        "scene": 5
+      },
+      {
+        "start": 27.217,
+        "end": 29.002000000000002,
+        "text": "구독해 주세요!",
+        "scene": 5
+      }
+    ],
+    "motifs": [
+      "hook",
+      "counter",
+      "bars",
+      "chat",
+      "versus",
+      "subscribe"
+    ],
+    "visual_mode": "motion"
+  },
+  "files": {
+    "video": "final.mp4",
+    "thumb": "thumb.jpg",
+    "srt": "captions.srt",
+    "audio": "audio.wav"
+  },
+  "review": [
+    {
+      "item": "훅",
+      "score": 4,
+      "why": "첫 2초 '2027년 AI, 정반대?' 숫자+갈등 질문. 화면 큰 2027과 형광펜 '정반대'."
+    },
+    {
+      "item": "정확성",
+      "score": 4,
+      "why": "세 출처 원문을 1부에서 확인(factcheck.md). MIT는 '우려'로만 표현. 장면 2 '크대요'는 원문 'exceed the Industrial Revolution' 그대로."
+    },
+    {
+      "item": "메시지 하나",
+      "score": 4,
+      "why": "'2027 AI 전망이 셋으로 갈렸다' 하나로 가속·신중·경고 → 댓글 투표."
+    },
+    {
+      "item": "화면",
+      "score": 4,
+      "why": "완성본 6컷 직접 확인 — 글자 겹침·잘림 없음. 3번 막대를 감소 모양으로 고쳐 '일자리↓'와 맞춤. AI 장면 이미지는 없음(Leonardo 로그인 필요)."
+    },
+    {
+      "item": "길이",
+      "score": 4,
+      "why": "30.0초, 일레븐랩스 속도 보정 1.133 (기준 1.15 이하), 장면 경계 계획과 1초 안쪽."
+    }
+  ]
+}

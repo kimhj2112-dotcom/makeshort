@@ -657,8 +657,9 @@ def motif_nodes(d, lt, t, ctx, sc):
 
 def motif_bars(d, lt, t, ctx, sc):
     rng = np.random.default_rng(5 + sc["_i"])
-    hs = sorted(rng.uniform(0.3, 0.75, 5))
-    hs[-1] = 1.0
+    down = sc.get("trend") == "down"  # 마지막 막대만 뚝 떨어지는 모양 (감소)
+    hs = sorted(rng.uniform(0.55, 0.95, 5)) if down else sorted(rng.uniform(0.3, 0.75, 5))
+    hs[-1] = 0.22 if down else 1.0
     bw, gapx, base = 120, 44, CY + 260
     x0 = CX - (5 * bw + 4 * gapx) / 2
     d.line((x0 - 30, base, x0 + 5 * bw + 4 * gapx + 30, base), fill=(255, 255, 255, 120), width=4)
@@ -673,8 +674,8 @@ def motif_bars(d, lt, t, ctx, sc):
         a = int(255 * ease_out((lt - 0.8) / 0.3))
         x = x0 + 4 * (bw + gapx) + bw / 2
         f = font(60)
-        lab = sc.get("big") or "UP"
-        d.text((x - f.getlength(lab) / 2, base - 460 - 90), lab, font=f, fill=ctx["accent"][:3] + (a,))
+        lab = sc.get("big") or ("DOWN" if down else "UP")
+        d.text((x - f.getlength(lab) / 2, base - 460 * hs[-1] - 90), lab, font=f, fill=ctx["accent"][:3] + (a,))
 
 
 def motif_chat(d, lt, t, ctx, sc):
