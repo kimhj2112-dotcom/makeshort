@@ -54,6 +54,7 @@
 - 사이트(`tools/variant.py`)가 최근 쇼츠와 겹치지 않게 뽑아 프롬프트로 준다. 목록: `python tools/variant.py --list`
 - `motion`: neon · glitch · kinetic · cinema · blueprint → 배경·장식·장면 전환·글자 등장·자막 상자가 바뀐다
 - `music`: lofi · synthwave · ambient · house · trap → 직접 합성. `music_file` / `music/bgm.mp3` 가 있으면 그 파일
+- `eleven` (선택): 사용자가 사이트에서 고른 일레븐랩스 목소리 `{"voice_id", "name", "gender", "model", "paid_plan"}` — `voice` 보다 우선. 못 만들면 edge-tts
 - `voice`: 일레븐랩스(`tools/eleven.py`, 키는 환경변수 `ELEVENLABS_API_KEY`) → 없으면 edge-tts 목소리·음높이
 - 장면 배경 영상: `scenes[i].clip` 또는 `clips/scene{i+1}.mp4` (메타AI·제미나이 클립) — 이미지보다 우선
 - `"overlay": "captions"` (주제 쇼츠 · 실사 스토리) — 실사 이미지(`images/sceneN.png`)·영상 클립을 그대로 보여 주고, 위에는 **설명 자막**(`onscreen`, 화면 위쪽) · 자막 · 효과(컷 직후 줌 펀치 · 컷 섬광 · 스타일 전환 · 그레인 · 위아래 그림자)만 얹는다. 모션그래픽 도형 · 가운데 큰 글자 · 채널 라벨은 그리지 않는다.

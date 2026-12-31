@@ -79,6 +79,7 @@ async function loadJobs() {
 const V_KINDS = [["angle", "주제 형식"], ["motion", "모션그래픽"], ["music", "배경음악"], ["voice", "목소리"], ["route", "AI 재료"]];
 let vCatalog = null, vNext = null;
 const vPinned = {};
+const voicePick = VoicePick($("#voicePick"), { chars: () => 220, unit: "쇼츠 1편" }); // 완성된 쇼츠 내레이션 평균 약 220자
 
 async function loadVariant() {
   const q = new URLSearchParams(vPinned).toString();
@@ -107,13 +108,15 @@ async function make(force = false, plan = false) {
     const meta = $("#meta").value.trim();
     const template = tplValue();
     if (template === false) { $("#tplBox").open = true; $("#tplUrl").focus(); return toast("템플릿 링크가 올바르지 않아요 (https:// 주소)"); }
-    const job = await post(plan ? "api/topic/plan" : "api/make", { topic: $("#topic").value.trim() || null, force, variant, meta, template });
+    const job = await post(plan ? "api/topic/plan" : "api/make", { topic: $("#topic").value.trim() || null, force, variant, meta, template, eleven: voicePick.value() });
     if (plan) { location.href = `topic.html?id=${encodeURIComponent(job.id)}`; return; }
     const L = job.variant_labels || {};
     toast(`v${job.variant?.version ?? ""} 시작${job.template ? ` · 템플릿(${job.template.kind_label})` : ""} · ${L.motion || ""} · ${L.music || ""} · ${L.voice || ""}`);
     if (meta && !job.meta) toast("서버가 예전 버전이라 메타AI 답은 빠졌어요. 서버 창을 닫고 start.bat 을 다시 실행해 주세요"); else $("#meta").value = "";
     if (template && !job.template) toast("서버가 예전 버전이라 템플릿은 빠졌어요. 서버 창을 닫고 start.bat 을 다시 실행해 주세요");
     if (motionPrompt && !job.variant?.motion_prompt) toast("서버가 예전 버전이라 모션그래픽 프롬프트는 빠졌어요. 서버 창을 닫고 start.bat 을 다시 실행해 주세요");
+    if (voicePick.value() && !job.variant?.eleven) toast("서버가 예전 버전이라 고른 목소리는 빠졌어요. 서버를 다시 켜 주세요");
+    voicePick.clear();
     for (const k in vPinned) delete vPinned[k];
     $("#vMotionPrompt").value = "";
     loadVariant();

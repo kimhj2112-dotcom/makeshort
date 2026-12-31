@@ -84,7 +84,7 @@ slug: plan.json 의 `topic.slug` (없으면 `{{DATE}}-<영문 키워드>`, 소�
 <!--chrome-->
    크롬 새 탭으로
 <!--/chrome-->
-   https://elevenlabs.io/app/speech-synthesis (로그인된 계정) 을 열어 모든 장면 내레이션을 한 덩어리로 붙여 넣고, `variant.voice` 후보 이름(또는 설명에 맞는 목소리)을 골라 Multilingual 로 생성 → `shorts/<slug>/narration_override.mp3`. `variant.voice_used = {"engine":"elevenlabs","name":"..."}`.
+   https://elevenlabs.io/app/speech-synthesis (로그인된 계정) 을 열어 모든 장면 내레이션을 한 덩어리로 붙여 넣고, `variant.voice` 후보 이름(또는 설명에 맞는 목소리)을 골라 Multilingual 로 생성 (`variant.eleven` 이 있으면(사용자가 사이트에서 직접 고름) **그 이름의 목소리와 모델 그대로** 고른다. 유료 플랜이 필요하다고 나오면 결제 · 업그레이드하지 않고 건너뛴다) → `shorts/<slug>/narration_override.mp3`. `variant.voice_used = {"engine":"elevenlabs","name":"..."}`.
    크레딧 부족·로그인 필요·실패면 건너뛴다 → render.py 가 edge-tts 로 대체. `notes` 에 이유 한 줄.
 3. 배경음악: `python {{MAKEMUSIC}} shorts/<slug>/music/bgm.mp3 "<variant.music 분위기를 영어로, 예: 116bpm synthwave, instrumental only, no vocals, 30 seconds>"` 를 **한 번만** (10분 제한. 곡당 약 0.08달러 — 사용자가 허락한 요금. 실패·종료 코드 2면 다시 하지 않는다 → render.py 가 프리셋으로 합성). 성공하면 `variant.music_file = "music/bgm.mp3"`.
 4. `--status rendering`. `python tools/render.py <slug>` → `final.mp4`.

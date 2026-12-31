@@ -1,10 +1,10 @@
 """일레븐랩스로 내레이션 만들기 → shorts/<slug>/narration_override.mp3
 
-  python tools/eleven.py <slug>              short.json variant.voice 에 맞는 목소리로
+  python tools/eleven.py <slug>              사이트에서 고른 목소리(variant.eleven) → 없으면 variant.voice 에 맞는 목소리로
   python tools/eleven.py <slug> --voice Brian
   python tools/eleven.py --list               내 계정에서 쓸 수 있는 목소리 목록
 
-API 키는 환경변수 ELEVENLABS_API_KEY 에서만 읽는다 (코드·파일·노트에 적지 않는다).
+API 키는 환경변수 ELEVENLABS_API_KEY 에서 읽는다 (elevoices.api_key) (코드·파일·노트에 적지 않는다).
 키가 없으면 종료 코드 2 → 에이전트는 ego 브라우저(elevenlabs.io, 로그인된 계정)로 만들거나 edge-tts 로 넘어간다.
 """
 import argparse
@@ -12,37 +12,14 @@ import json
 import os
 import sys
 import urllib.error
-import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from common import SHORTS, read_json, write_json  # noqa: E402
+from elevoices import VoiceError, api_key, call, synth  # noqa: E402
 from variant import VOICES  # noqa: E402
 
-API = "https://api.elevenlabs.io/v1"
 MODEL = os.environ.get("ELEVENLABS_MODEL", "eleven_multilingual_v2")
-
-
-def call(path, key, body=None):
-    req = urllib.request.Request(API + path, data=json.dumps(body).encode() if body else None,
-                                 headers={"xi-api-key": key, "Content-Type": "application/json"},
-                                 method="POST" if body else "GET")
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return r.read()
-
-
-def api_key():
-    """환경변수 → 없으면 Windows 사용자 환경변수(레지스트리)에서 바로 읽는다.
-    setx 로 등록한 직후에도 서버·Paseo 를 다시 켜지 않아도 되게."""
-    key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
-    if not key and os.name == "nt":
-        try:
-            import winreg
-            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
-                key = str(winreg.QueryValueEx(k, "ELEVENLABS_API_KEY")[0]).strip()
-        except OSError:
-            key = ""
-    return key
 
 
 def candidates(voices, want_names, version):
@@ -56,6 +33,22 @@ def candidates(voices, want_names, version):
     return out
 
 
+def chosen_voice(folder, short):
+    """사용자가 사이트에서 고른 목소리 그대로. 안 되면 다른 유료 목소리로 바꾸지 않고 멈춘다 (→ edge-tts)."""
+    var, el = short["variant"], short["variant"]["eleven"]
+    text = " ".join(sc["narration"].strip() for sc in short["scenes"])
+    speed = VOICES.get(var.get("voice"), VOICES["bright_f"]).get("speed", 1.0)
+    try:
+        mp3 = synth(text, el, speed, {"stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": True})
+    except (VoiceError, OSError) as e:
+        print(f"고른 목소리 {el.get('name')} 로 만들지 못했습니다: {e}")
+        sys.exit(4)
+    (folder / "narration_override.mp3").write_bytes(mp3)
+    var["voice_used"] = {"engine": "elevenlabs", "name": el.get("name"), "voice_id": el["voice_id"], "model": el.get("model")}
+    write_json(folder / "short.json", short)
+    print(f"일레븐랩스 {el.get('name')} → {folder / 'narration_override.mp3'} ({len(text)}자)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("slug", nargs="?")
@@ -66,6 +59,10 @@ def main():
     if not key:
         print("ELEVENLABS_API_KEY 없음 → ego 브라우저(elevenlabs.io) 또는 edge-tts 로 대신하세요")
         sys.exit(2)
+    if a.slug and not a.voice and not a.list:
+        short = read_json(SHORTS / a.slug / "short.json", None)
+        if short and (short.get("variant") or {}).get("eleven"):
+            return chosen_voice(SHORTS / a.slug, short)
     try:
         voices = json.loads(call("/voices", key)).get("voices", [])
     except urllib.error.HTTPError as e:

@@ -156,7 +156,7 @@ def describe(v):
     """사람이 읽는 요약 (사이트 · 프롬프트용)."""
     return {
         "angle": ANGLES[v["angle"]]["label"], "motion": MOTIONS[v["motion"]]["label"],
-        "music": MUSICS[v["music"]]["label"], "voice": VOICES[v["voice"]]["label"], "route": ROUTES[v["route"]]["label"],
+        "music": MUSICS[v["music"]]["label"], "voice": f"{v['eleven']['name']} (일레븐랩스)" if v.get("eleven") else VOICES[v["voice"]]["label"], "route": ROUTES[v["route"]]["label"],
     }
 
 
@@ -171,6 +171,8 @@ def prompt_block(v):
           if v.get("motion_prompt") else []),
         f"- 배경음악 `{v['music']}` — {MUSICS[v['music']]['label']}: {MUSICS[v['music']]['desc']}",
         f"- 목소리 `{v['voice']}` — {vo['label']} · 일레븐랩스 후보 목소리 {', '.join(vo['eleven']['names'])} ({vo['eleven']['hint']}) · 대체 edge-tts {vo['edge']['name']}",
+        *([f"- **사용자가 고른 일레븐랩스 목소리**: {v['eleven']['name']} (voice_id `{v['eleven']['voice_id']}` · 모델 `{v['eleven']['model']}`) — 위 후보보다 우선. 템플릿 말투로 `voice` 를 바꿔도 `eleven` 은 그대로 둔다"]
+          if v.get("eleven") else []),
         f"- AI 재료 경로 `{v['route']}` — {ROUTES[v['route']]['plan']}",
         "",
         "short.json 에 아래 JSON 을 **그대로** `\"variant\"` 로 넣는다 (render.py 가 읽는다):",

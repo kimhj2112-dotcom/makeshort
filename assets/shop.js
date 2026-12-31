@@ -4,6 +4,7 @@ const FLOW = document.body.dataset.flow || "shop";
 const PAGE = FLOW === "topic" ? "topic.html" : "shop.html";
 let current = new URLSearchParams(location.search).get("id") || "";
 let shownStatus = "";
+const voicePick = $("#voicePick") && VoicePick($("#voicePick"), { chars: () => 220, unit: "쇼츠 1편" }); // 쇼핑 쇼츠 화면에만 있다
 let dirty = false; // 대본을 고치는 중이면 다시 그리지 않는다
 
 const won = (n) => (n || n === 0) ? `${Math.round(n).toLocaleString("ko-KR")}원` : "–";
@@ -261,13 +262,13 @@ $("#btnPlan")?.addEventListener("click", async (e) => {
   ripple(e);
   const b = e.currentTarget; b.disabled = true;
   try {
-    const job = await post("api/shop/plan", { product: $("#productHint").value, ref_url: $("#refUrl").value, source: document.querySelector("input[name=source]:checked").value });
+    const job = await post("api/shop/plan", { product: $("#productHint").value, ref_url: $("#refUrl").value, source: document.querySelector("input[name=source]:checked").value, eleven: voicePick?.value() });
     current = job.id; history.replaceState(null, "", `shop.html?id=${encodeURIComponent(job.id)}`);
     toast("계획 에이전트를 시작했어요 (10~20분)");
     load();
   } catch (err) {
     if (err.status === 409 && confirm("이미 진행 중인 계획이 있어요. 하나 더 시작할까요?")) {
-      try { const job = await post("api/shop/plan", { product: $("#productHint").value, ref_url: $("#refUrl").value, source: document.querySelector("input[name=source]:checked").value, force: true }); current = job.id; load(); } catch (e2) { toast(e2.message); }
+      try { const job = await post("api/shop/plan", { product: $("#productHint").value, ref_url: $("#refUrl").value, source: document.querySelector("input[name=source]:checked").value, eleven: voicePick?.value(), force: true }); current = job.id; load(); } catch (e2) { toast(e2.message); }
     } else toast(err.message);
   } finally { b.disabled = false; }
 });

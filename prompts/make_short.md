@@ -129,12 +129,12 @@
 ## 4단계 — 렌더
 1. `python tools/render.py <slug> --still 1.2` 처럼 장면마다 스틸 한 장씩 뽑아 Read 로 본다 (글자 겹침·잘림·대비). 고칠 게 있으면 `onscreen`·`big`·`motif` 를 고친다.
 2. `--status voice` — **목소리 (일레븐랩스 우선)**:
-   1. `python tools/eleven.py <slug>` — 환경변수 `ELEVENLABS_API_KEY` 가 있으면 `variant.voice` 에 맞는 목소리로 `narration_override.mp3` 를 만든다.
+   1. `python tools/eleven.py <slug>` — 환경변수 `ELEVENLABS_API_KEY` 가 있으면 `variant.eleven`(사용자가 고른 목소리) → 없으면 `variant.voice` 에 맞는 목소리로 `narration_override.mp3` 를 만든다.
 <!--ego-->
-   2. 종료 코드 2(키 없음)면 ego 브라우저로 https://elevenlabs.io/app/speech-synthesis (로그인된 계정) 을 열어 모든 장면 내레이션을 한 덩어리로 붙여 넣고, 목소리 목록에서 `variant.voice` 후보 이름(또는 설명에 맞는 목소리)을 골라, 모델은 Multilingual 로 생성 → mp3 를 `shorts/<slug>/narration_override.mp3` 로 저장. `variant.voice_used = {"engine":"elevenlabs","name":"..."}`.
+   2. 종료 코드 2(키 없음)면 ego 브라우저로 https://elevenlabs.io/app/speech-synthesis (로그인된 계정) 을 열어 모든 장면 내레이션을 한 덩어리로 붙여 넣고, 목소리 목록에서 `variant.voice` 후보 이름(또는 설명에 맞는 목소리)을 골라, 모델은 Multilingual 로 생성 (`variant.eleven` 이 있으면(사용자가 사이트에서 직접 고름) **그 이름의 목소리와 모델 그대로** 고른다. 유료 플랜이 필요하다고 나오면 결제 · 업그레이드하지 않고 3으로) → mp3 를 `shorts/<slug>/narration_override.mp3` 로 저장. `variant.voice_used = {"engine":"elevenlabs","name":"..."}`.
 <!--/ego-->
 <!--chrome-->
-   2. 종료 코드 2(키 없음)면 크롬(Claude in Chrome) 새 탭으로 https://elevenlabs.io/app/speech-synthesis (로그인된 계정) 을 열어 모든 장면 내레이션을 한 덩어리로 붙여 넣고, 목소리 목록에서 `variant.voice` 후보 이름(또는 설명에 맞는 목소리)을 골라, 모델은 Multilingual 로 생성 → mp3 를 `shorts/<slug>/narration_override.mp3` 로 저장. `variant.voice_used = {"engine":"elevenlabs","name":"..."}`.
+   2. 종료 코드 2(키 없음)면 크롬(Claude in Chrome) 새 탭으로 https://elevenlabs.io/app/speech-synthesis (로그인된 계정) 을 열어 모든 장면 내레이션을 한 덩어리로 붙여 넣고, 목소리 목록에서 `variant.voice` 후보 이름(또는 설명에 맞는 목소리)을 골라, 모델은 Multilingual 로 생성 (`variant.eleven` 이 있으면(사용자가 사이트에서 직접 고름) **그 이름의 목소리와 모델 그대로** 고른다. 유료 플랜이 필요하다고 나오면 결제 · 업그레이드하지 않고 3으로) → mp3 를 `shorts/<slug>/narration_override.mp3` 로 저장. `variant.voice_used = {"engine":"elevenlabs","name":"..."}`.
 <!--/chrome-->
    3. 크레딧 부족·로그인 필요·실패면 건너뛴다 → render.py 가 `variant.voice` 의 edge-tts 목소리(음높이 포함)로 자동 대체. `notes` 에 이유 한 줄.
    그다음 `python tools/render.py <slug>` — 내레이션 · 배경음(variant.music) · 자막(srt) · 모션그래픽(variant.motion) → `final.mp4` (1080×1920, 30fps, 30초). 2~4분 걸린다. 일레븐랩스 음성이 길면 render.py 가 음높이 그대로 최대 1.25배까지 빠르게 맞춘다 (`override_speed` 가 1.15 넘으면 대본을 줄이고 다시 만든다).

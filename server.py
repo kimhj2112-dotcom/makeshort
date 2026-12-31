@@ -12,6 +12,8 @@ API
                                    "strength": "close" | "light", "note": "특히 따라 할 점"} | null}
                      → 생성 버전(주제 형식·모션·음악·목소리·AI 재료)을 뽑아 Paseo로 Claude 쇼츠 제작 에이전트 실행
   GET  /api/variants  고를 수 있는 프리셋 + 다음 버전 미리보기 (?motion=glitch 처럼 고정 가능)
+  GET  /api/eleven    일레븐랩스 목소리 목록 · 모델 · 요금제 가격 (키 값은 보내지 않음)
+                     → 고른 것은 /api/make · /api/topic/plan · /api/shop/plan 의 "eleven": {"voice_id", "model"} 로 보낸다
   POST /api/render   {"slug": "..."}                                → 이 PC에서 render.py 다시 실행 (대본 고친 뒤)
   GET  /api/settings  플랫폼별 내 업로드 주소
   POST /api/settings  {"upload_urls": {"youtube": "https://studio.youtube.com/channel/.../videos/upload", ...}}
@@ -48,6 +50,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "tools"))
 from common import INDEX_FILE, JOBS_FILE, ROOT, SHORTS, read_json, write_json  # noqa: E402
+import elevoices  # noqa: E402
 import variant as variants  # noqa: E402
 
 HOST = os.environ.get("MAKESHORT_HOST", "127.0.0.1")
@@ -499,6 +502,8 @@ class Handler(SimpleHTTPRequestHandler):
                     return self.send_json(404, {"error": "없는 계획입니다"})
                 return self.send_json(200, {"job": job, "plan": shop_plan(sid, flow),
                                             "animatic": (FLOWS[flow]["dir"] / sid / "animatic.mp4").is_file()})
+        if path == "/api/eleven":
+            return self.send_json(200, elevoices.catalog())
         if path == "/api/variants":
             from urllib.parse import parse_qs, urlparse
             q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
@@ -520,6 +525,11 @@ class Handler(SimpleHTTPRequestHandler):
             tpl, err = check_template(b.get("template"))
             if err:
                 return self.send_json(400, {"error": err})
+            eleven, err = elevoices.check(b.get("eleven"))
+            if err:
+                return self.send_json(400, {"error": err})
+            if eleven:
+                v["eleven"] = eleven
             if path == "/api/topic/plan":
                 v["route"] = "muse_video"  # 영상 재료는 승인 뒤 Muse Video 2
                 labels = variants.describe(v)
@@ -588,12 +598,15 @@ class Handler(SimpleHTTPRequestHandler):
             if err:
                 return self.send_json(400, {"error": "참고 쇼츠 링크: " + err})
             src = b.get("source") if b.get("source") in SHOP_SOURCES else "both"
+            eleven, err = elevoices.check(b.get("eleven"))
+            if err:
+                return self.send_json(400, {"error": err})
             code, data = launch("shop_plan", "shop_plan.md",
                                 {"DATE": datetime.now().strftime("%Y-%m-%d"), "PRODUCT_HINT": hint or "(없음)",
                                  "REF_URL": ref["url"] if ref else "(없음)", "SOURCE": src, "SOURCE_ASK": SHOP_SOURCES[src],
                                  "REVISE": "(없음)"},
                                 f"makeshort 쇼핑 쇼츠 계획 · {hint or '인기 상품 자동'}",
-                                {"topic": hint or "인기 상품 자동 선정", "source": src, **({"ref_url": ref["url"]} if ref else {})},
+                                {"topic": hint or "인기 상품 자동 선정", "source": src, **({"ref_url": ref["url"]} if ref else {}), **({"eleven": eleven} if eleven else {})},
                                 bool(b.get("force")))
             return self.send_json(code, data)
         sid = str(b.get("id") or "")
@@ -703,6 +716,9 @@ class Handler(SimpleHTTPRequestHandler):
         write_json(f["dir"] / sid / "plan.json", plan)
         set_job(sid, status="producing", approval=a, log=f"사용자 승인: {how}")
         v = plan.get("variant") if flow == "topic" and isinstance(plan.get("variant"), dict) else variants.pick({})
+        eleven = job.get("eleven") or (job.get("variant") or {}).get("eleven")
+        if eleven:  # 사용자가 고른 일레븐랩스 목소리는 계획을 다시 써도 그대로
+            v = {**v, "eleven": eleven}
         name = f["name"](plan) or sid
         code, data = launch(f["make_kind"], f["make_prompt"],
                             {"DATE": datetime.now().strftime("%Y-%m-%d"), "SHOP_ID": sid, "PLAN_ID": sid, "APPROVAL": approval_text(a),
