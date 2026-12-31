@@ -352,5 +352,20 @@
       "score": 4,
       "why": "30.0초, tts_rate 25 (권장 한도에 딱 걸림)"
     }
-  ]
+  ],
+  "uploads": {
+    "youtube": {
+      "status": "failed",
+      "url": "",
+      "at": "2027-01-01 06:36",
+      "privacy": "private",
+      "note": "세션에 makeshort 폴더 파일 권한이 없어 영상 파일을 넣지 못함"
+    },
+    "facebook": {
+      "status": "login_needed",
+      "url": "",
+      "at": "2027-01-01 06:36",
+      "privacy": ""
+    }
+  }
 }
