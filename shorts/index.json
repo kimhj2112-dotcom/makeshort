@@ -1,6 +1,52 @@
 {
   "shorts": [
     {
+      "slug": "2026-12-31-multi-agent-ai-wedding",
+      "title": "AI 17개를 한 팀으로 묶었더니 결혼식을 올렸다",
+      "topic": "AI 용어 '멀티 에이전트' — AI 17개를 한 팀으로 묶었더니 결혼식을 올린 이유",
+      "date": "2026-12-31",
+      "category": "AI 용어",
+      "accent": "#ff5a36",
+      "hook": "일하라고 모은 AI 17개가 갑자기 결혼식을 올렸어요. 왜일까요?",
+      "hashtags": [
+        "#shorts",
+        "#AI용어",
+        "#멀티에이전트",
+        "#AI에이전트",
+        "#오픈AI"
+      ],
+      "scenes": 6,
+      "chars": 231,
+      "duration": 30.0,
+      "visual_mode": "story:images",
+      "video": "shorts/2026-12-31-multi-agent-ai-wedding/final.mp4",
+      "thumb": "shorts/2026-12-31-multi-agent-ai-wedding/thumb.jpg",
+      "uploads": {},
+      "variant": {
+        "version": 9,
+        "angle": "explainer",
+        "motion": "minimal",
+        "music": "lofi",
+        "voice": "news_m",
+        "route": "leonardo_image",
+        "accent": "#ff5a36",
+        "accent2": "#3b82f6",
+        "seed": 4947,
+        "music_file": "music/bgm.mp3",
+        "voice_used": {
+          "engine": "edge-tts",
+          "name": "ko-KR-HyunsuMultilingualNeural"
+        }
+      },
+      "variant_labels": {
+        "angle": "1분 개념 설명",
+        "motion": "미니멀 모노",
+        "music": "로파이 테크 100bpm",
+        "voice": "또렷한 뉴스 앵커(남)",
+        "route": "Leonardo AI 이미지 (하루 150 토큰 무료)"
+      }
+    },
+    {
       "slug": "2026-12-30-korea-top10-apps-7-ai",
       "title": "인기 앱 10개 중 7개가 AI, 한국만 이래요",
       "topic": "한국 구글플레이 인기 앱 톱10 중 7개가 AI — 숫자 3개로 보는 한국인의 AI 사랑",
