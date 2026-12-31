@@ -108,7 +108,10 @@ async function make(force = false, plan = false) {
     const meta = $("#meta").value.trim();
     const template = tplValue();
     if (template === false) { $("#tplBox").open = true; $("#tplUrl").focus(); return toast("템플릿 링크가 올바르지 않아요 (https:// 주소)"); }
-    const job = await post(plan ? "api/topic/plan" : "api/make", { topic: $("#topic").value.trim() || null, force, variant, meta, template, eleven: voicePick.value() });
+    const story = storyValue();
+    if (story && !plan) { $("#storyBox").open = true; return toast("줄거리로 만들기는 「🔍 계획 세우기」로 해요 — 덩어리 모션까지 만든 뒤 영상 앱을 골라요"); }
+    const job = await post(plan ? "api/topic/plan" : "api/make", { topic: $("#topic").value.trim() || null, force, variant, meta, template, eleven: voicePick.value(), ...(story ? { story } : {}) });
+    if (plan && story) { if (!job.story) toast("서버가 예전 버전이라 줄거리는 빠졌어요. 서버를 다시 켜 주세요"); else { $("#storyText").value = ""; $("#storyNote").value = ""; storyCount(); } }
     if (plan) { location.href = `topic.html?id=${encodeURIComponent(job.id)}`; return; }
     const L = job.variant_labels || {};
     toast(`v${job.variant?.version ?? ""} 시작${job.template ? ` · 템플릿(${job.template.kind_label})` : ""} · ${L.motion || ""} · ${L.music || ""} · ${L.voice || ""}`);
@@ -126,6 +129,20 @@ async function make(force = false, plan = false) {
     toast(`실패: ${e.message}`);
   } finally { btn.disabled = false; loadJobs().catch(() => {}); }
 }
+
+// ── 📖 줄거리로 만들기 (선택) ── 주제 찾기를 건너뛰고 그 이야기대로 덩어리 모션까지
+function storyValue() {
+  const text = ($("#storyText")?.value || "").trim();
+  return text ? { text, seconds: $("#storySec").value, note: $("#storyNote").value.trim() } : null;
+}
+function storyCount() {
+  const n = ($("#storyText")?.value || "").trim().length;
+  if (!$("#storyCount")) return;
+  $("#storyCount").textContent = n ? `${n}자 · 계획 세우기를 누르면 이 줄거리로 덩어리 모션까지 만들어요` : "0자";
+  $("#storyOn").hidden = !n;
+  $("#btnPlan").textContent = n ? "📖 줄거리로 계획 세우기" : "🔍 계획 세우기";
+}
+$("#storyText")?.addEventListener("input", storyCount);
 
 // ── 숏폼 템플릿 링크 (선택) ── 링크의 형식(훅·컷·자막·색감…)을 참고해 만든다
 const TPL_KINDS = [

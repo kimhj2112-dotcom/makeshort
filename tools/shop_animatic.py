@@ -107,6 +107,9 @@ def estimate(plan):
         out["paid_usd"] = round(out["paid_seconds"] * USD_PER_SEC, 2)
         out["paid_krw"] = int(round(out["paid_usd"] * KRW_PER_USD, -1))
     out["flow"] = flow_estimate(muse)
+    # 영상 만들 앱 카드 — 앱마다 이 계획에 드는 크레딧 · 하루 무료로 되는지 (tools/apps.py)
+    from apps import estimate as app_estimate
+    out["apps"] = app_estimate(muse, flow=out["flow"], muse={"muse_seconds": secs, "free_seconds": free})
     return out
 
 

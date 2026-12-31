@@ -99,7 +99,12 @@ LEONARDO_REF = {
     "topic": "쓰지 않는다 (텍스트로 이미지). **계획 때 만든 실사 스토리 이미지(`images/scene<k>.png`)가 이미 있는 장면은 만들지 않는다** — "
              "없는 장면만 그 장면의 `image_prompt`(없으면 `muse_prompt`)로 실사 사진처럼 만든다.",
 }
-ENGINE_NAME = {"muse": "Muse", "flow": "구글 Flow", "leonardo": "Leonardo AI", "story": "실사 이미지 그대로"}
+ENGINE_NAME = {"muse": "Muse", "flow": "구글 Flow", "leonardo": "Leonardo AI", "story": "실사 이미지 그대로", "dreamina": "Dreamina"}
+# 무료 크레딧 앱 (Dreamina 등) — 장면 참조
+APP_REF = {
+    "shop": "제품 사진(`shop/{{SHOP_ID}}/product/` 의 파일, 절대 경로)을 시작 이미지로 올린다 — 받는 칸이 없으면 텍스트로만 만들고 note. 제품 색 · 모양이 사진과 다르면 쓰지 않는다.",
+    "topic": "그 장면의 실사 스토리 이미지 `shorts/<slug>/images/scene<k>.png`(절대 경로)를 시작 이미지(이미지 → 영상)로 올린다 — 없으면 텍스트로만. 인물 · 장소가 이미지와 크게 다르면 쓰지 않는다.",
+}
 PLATFORMS = {"youtube", "tiktok", "instagram", "facebook"}
 ACTIVE = {"queued", "planning", "producing", "topic", "scripting", "visuals", "voice", "rendering", "reviewing", "uploading"}
 SLUG_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+$")
@@ -394,7 +399,36 @@ def edit_script(flow, sid, b):
     return 200, {"plan": read_json(folder / "plan.json", None), "changed": changed}
 
 
+STORY_SECONDS = {"auto", "15", "30", "45", "60"}
+
+
+def check_story(st):
+    """줄거리로 만들기 — {"text": "줄거리 · 대본", "seconds": "auto|15|30|45|60", "note": "덧붙일 요청"} (없으면 None)."""
+    if not st:
+        return None, None
+    if not isinstance(st, dict):
+        return None, "줄거리 형식이 올바르지 않아요"
+    text = re.sub(r"[ \t]+", " ", str(st.get("text") or "")).strip()[:4000]
+    if not text:
+        return None, None
+    if len(text) < 10:
+        return None, "줄거리를 조금 더 적어 주세요 (10자 이상)"
+    sec = str(st.get("seconds") or "auto")
+    return {"text": text, "seconds": sec if sec in STORY_SECONDS else "auto",
+            "note": re.sub(r"\s+", " ", str(st.get("note") or "")).strip()[:300]}, None
+
+
+def story_block(st):
+    if not st:
+        return "(없음)"
+    sec = "대본 길이에 맞게 15~60초 중 자동" if st["seconds"] == "auto" else f"{st['seconds']}초 (사용자가 정함)"
+    return (f"\n> " + st["text"].replace("\n", "\n> ") + f"\n\n- 길이: {sec}\n- 덧붙인 요청: {st.get('note') or '(없음)'}\n")
+
+
 def approval_text(a):
+    if a.get("engine") == "dreamina":
+        return (f"영상 앱 **Dreamina** · `app_mode: free` — **오늘 남은 무료 크레딧(하루 {a.get('daily_free', 120)}) 안에서만** 장면 영상을 만든다."
+                " 모자라면 그 장면부터 이미지 그대로 둔다. 구매 · 충전 · 구독은 하지 않는다.")
     if a.get("engine") == "story":
         return ("영상 모델 없음 · `story_mode: free` — **계획 때 만든 실사 스토리 이미지를 그대로** 쓴다 (카메라 움직임 + 설명 자막 · 자막 · 효과)."
                 " Muse · Flow · Leonardo 크레딧 · 토큰은 한 번도 쓰지 않는다.")
@@ -487,6 +521,9 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(200, {"provider": PROVIDER, "mode": MODE or "default"})
         if path == "/api/jobs":
             return self.send_json(200, {"jobs": jobs_view()})
+        if path == "/api/apps":  # 영상 만들 앱 카드 — 하루 무료 몫 · 단가 · 최근 잔액
+            import apps as vapps
+            return self.send_json(200, vapps.public())
         if path == "/api/settings":
             return self.send_json(200, get_settings())
         for flow in FLOWS:
@@ -531,14 +568,18 @@ class Handler(SimpleHTTPRequestHandler):
             if eleven:
                 v["eleven"] = eleven
             if path == "/api/topic/plan":
-                v["route"] = "muse_video"  # 영상 재료는 승인 뒤 Muse Video 2
+                story, err = check_story(b.get("story"))
+                if err:
+                    return self.send_json(400, {"error": err})
+                v["route"] = "muse_video"  # 영상 재료는 승인 뒤 고른 앱으로
                 labels = variants.describe(v)
                 code, data = launch("topic_plan", "topic_plan.md",
                                     {"MAKE_STEPS": make_steps(), "DATE": datetime.now().strftime("%Y-%m-%d"),
                                      "TOPIC_HINT": topic or "(없음)", "VARIANT": variants.prompt_block(v),
-                                     "TEMPLATE": template_block(tpl), "REVISE": "(없음)"},
-                                    f"makeshort 주제 쇼츠 계획 v{v['version']} · {topic or '자동 선정'}",
-                                    {"topic": topic or "주제 자동 선정", "variant": v, "variant_labels": labels,
+                                     "TEMPLATE": template_block(tpl), "REVISE": "(없음)", "STORY": story_block(story)},
+                                    f"makeshort 주제 쇼츠 계획 v{v['version']} · " + (f"줄거리 · {story['text'][:30]}" if story else topic or "자동 선정"),
+                                    {"topic": topic or (story["text"][:40] if story else "주제 자동 선정"), "variant": v, "variant_labels": labels,
+                                     **({"story": story} if story else {}),
                                      **({"template": tpl} if tpl else {})}, bool(b.get("force")),
                                     str(b.get("meta") or "").strip()[:20000])
                 return self.send_json(code, data)
@@ -650,7 +691,8 @@ class Handler(SimpleHTTPRequestHandler):
             v = plan.get("variant") or job.get("variant") or variants.pick({})
             replace = {"MAKE_STEPS": make_steps(), "DATE": plan.get("date") or datetime.now().strftime("%Y-%m-%d"),
                        "TOPIC_HINT": (plan.get("topic") or {}).get("name") or job.get("topic") or "(없음)",
-                       "VARIANT": variants.prompt_block(v), "TEMPLATE": template_block(job.get("template"))}
+                       "VARIANT": variants.prompt_block(v), "TEMPLATE": template_block(job.get("template")),
+                       "STORY": story_block(job.get("story"))}
         else:
             replace = {"DATE": plan.get("date") or datetime.now().strftime("%Y-%m-%d"), "PRODUCT_HINT": f["name"](plan) or "(없음)",
                        "REF_URL": "(없음)", "SOURCE": "both", "SOURCE_ASK": SHOP_SOURCES["both"]}
@@ -688,6 +730,24 @@ class Handler(SimpleHTTPRequestHandler):
                  "max_seconds": 0, "images": have, "usd": 0, "krw": 0}
             replace["FLOW_STEP"] = (PROMPTS / "story_only.md").read_text(encoding="utf-8")
             how = f"실사 스토리 이미지 그대로 ({have}장 · 무료)"
+        elif engine == "dreamina":
+            if mode != "free":
+                return self.send_json(400, {"error": "Dreamina 는 하루 무료 크레딧으로만 만들어요"})
+            import apps as vapps
+            cfg = vapps.VIDEO_APPS["dreamina"]
+            bal = vapps.balances().get("dreamina")
+            a = {"engine": "dreamina", "mode": "free", "at": datetime.now().isoformat(timespec="seconds"),
+                 "max_seconds": est["muse_seconds"], "daily_free": cfg["daily_free"], "usd": 0, "krw": 0,
+                 "units": ((est.get("apps") or {}).get("dreamina") or {}).get("units")}
+            fill = {"APP_ID": "dreamina", "APP_NAME": cfg["name"], "APP_URL": cfg["url"], "APP_MODEL": cfg["model"],
+                    "APP_CLIP_MAX": str(cfg["clip_max"]), "APP_CLIP": str(cfg["clip_cost"]), "APP_UNIT": cfg["unit"],
+                    "APP_DAILY": str(cfg["daily_free"]), "APP_REF": APP_REF[flow],
+                    "APP_BALANCE": f"{bal['value']} ({bal['at'][:16]} · {bal['from']})" if bal else "모름 — 화면에서 읽기"}
+            text = pick_browser((PROMPTS / "app_clips.md").read_text(encoding="utf-8"))
+            for k, v in fill.items():
+                text = text.replace("{{" + k + "}}", v)
+            replace["FLOW_STEP"] = text
+            how = f"Dreamina 하루 무료 크레딧만 ({cfg['daily_free']})"
         elif engine == "leonardo":
             if mode != "free":
                 return self.send_json(400, {"error": "Leonardo AI 는 무료 토큰(하루 150)으로만 만들어요"})

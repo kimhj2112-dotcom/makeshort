@@ -19,12 +19,26 @@
       <div>
         <span class="eyebrow">제미나이 → Claude → 모션그래픽 → 유튜브 · 틱톡 · 인스타 · 페이스북</span>
         <h1>오늘 뜬 AI 뉴스를<br><span class="hl">한 번의 클릭</span>으로 30초 쇼츠로.</h1>
-        <p class="lead"><b>계획 세우기</b>를 누르면 Claude가 제미나이·메타AI로 지금 뜨는 AI 주제를 고르고, 대본을 받아 사실을 확인한 뒤, 30초 <b>덩어리 미리보기</b>와 <b>Muse Video 2 예상 크레딧·가격</b>을 보여 드려요. 대본을 고치거나 다시 써 달라고 한 뒤, 동의하면 Muse로 장면을 만들어 렌더합니다. <b>바로 만들기</b>는 예전처럼 Muse 없이 자체 모션그래픽으로 끝까지 만들어요.</p>
+        <p class="lead"><b>계획 세우기</b>를 누르면 Claude가 제미나이·메타AI로 지금 뜨는 AI 주제를 고르고, 대본을 받아 사실을 확인한 뒤, 30초 <b>덩어리 미리보기</b>와 <b>Muse Video 2 예상 크레딧·가격</b>을 보여 드려요. 대본을 고치거나 다시 써 달라고 한 뒤, 동의하면 Muse로 장면을 만들어 렌더합니다. <b>바로 만들기</b>는 예전처럼 Muse 없이 자체 모션그래픽으로 끝까지 만들어요. <b>📖 줄거리로 만들기</b>에 이야기를 넣으면 그 줄거리대로 덩어리 모션까지 만들고, 영상은 무료 크레딧 앱(구글 Flow · Dreamina · Leonardo)을 골라 만들어요.</p>
         <div class="make" id="make">
           <input id="topic" placeholder="주제 힌트 (비우면 오늘 뜨는 AI 뉴스에서 자동 선정)" maxlength="200">
           <button id="btnPlan" class="btn-make">🔍 계획 세우기</button>
           <button id="btnMake" class="btn" title="Muse 없이 자체 모션그래픽으로 끝까지 바로 만들어요">⚡ 바로 만들기</button>
         </div>
+        <details class="variant metabox storybox" id="storyBox">
+          <summary>📖 줄거리로 만들기 (선택) <span class="chip v" id="storyOn" hidden>켜짐</span></summary>
+          <p class="hint">줄거리나 대본을 붙여 넣고 <b>🔍 계획 세우기</b>를 누르면, 주제 찾기를 건너뛰고 그 이야기대로 <b>대본 → 실사 스토리 이미지 → 30초 계획 → 덩어리 모션</b>까지 만들어요 (크레딧 안 씀). 영상은 덩어리 모션을 보고 <b>영상 제작</b>에서 무료 크레딧 앱을 골라 만들어요.</p>
+          <textarea id="storyText" rows="6" maxlength="4000" aria-label="줄거리" placeholder="예) 매일 야근하던 직장인 민지가 AI 비서를 쓰기 시작한다. 처음엔 메일 정리만 맡겼는데, 일주일 뒤 회의록·보고서까지 … 마지막엔 6시에 퇴근하며 '여러분은 AI에게 뭘 맡기고 싶나요?'
+한 줄에 한 장면씩 쓴 대본도 돼요."></textarea>
+          <div class="story-row">
+            <label><small>길이</small>
+              <select id="storySec" aria-label="영상 길이">
+                <option value="auto">자동 (줄거리에 맞게)</option><option value="15">15초</option><option value="30">30초</option><option value="45">45초</option><option value="60">60초</option>
+              </select></label>
+            <input id="storyNote" maxlength="300" placeholder="덧붙일 요청 (선택) — 예: 반전은 마지막 장면에, 말투는 반말로" aria-label="덧붙일 요청">
+          </div>
+          <div class="hint" id="storyCount">0자</div>
+        </details>
         <div class="variant" id="variant" aria-live="polite">
           <div class="v-head"><b>🧬 이번 생성 버전 <span id="vNum">v–</span></b>
             <button type="button" class="btn v-roll" id="btnRoll" title="고정하지 않은 항목을 다시 뽑아요">🎲 다시 뽑기</button></div>

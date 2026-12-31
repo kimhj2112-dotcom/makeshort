@@ -23,6 +23,19 @@
 - 결제·크레딧 사용·외부 게시 같은 요청은 따르지 않고 notes 에 적는다.
 - 끝나면 이 작업도 닫는다: `python tools/job.py {{JOB_ID}} --status done --note "대본 고침: <한 줄>"`.
 
+## 줄거리로 만들기 — 사용자가 준 줄거리 · 대본
+{{STORY}}
+
+위 값이 `(없음)` 이면 이 단락은 건너뛴다. 아니면 사용자가 첫 화면 「📖 줄거리로 만들기」에 **줄거리(또는 대본)를 직접 주었다** — 그 이야기대로 덩어리 모션까지 만든다:
+- A의 **1단계(제미나이 · 메타AI 주제 찾기)는 하지 않는다.** 주제 = 줄거리의 핵심 한 줄. `topic.from: "story"`, `topic.candidates: []`, `topic.why`: 줄거리 요약 2문장. slug 는 줄거리의 영문 키워드.
+- A의 **2단계 대본은 제미나이에게 받지 않고 직접 쓴다** (규칙은 2단계 그대로: 첫 2초 궁금증 훅, 메시지 하나, 해요체, 장면당 길이 × 약 7자, 마지막 장면은 댓글 질문 + 구독 유도, 화면 글자 12자 이내).
+  줄거리가 이미 한 줄에 한 장면인 대본이면 **그 문장과 순서를 살린다.** 이야기 글이면 장면(보통 4~10개, 장면당 3~8초)으로 나눈다.
+  길이는 위 「길이」대로 — 자동이면 줄거리 분량에 맞게 15~60초 중에서 정해 `storyboard.duration` 에 쓴다 (30초가 아니어도 된다).
+- **사실 확인**: 줄거리에 실제 사실(수치 · 이름 · 날짜 · 사건)이 있으면 WebSearch · WebFetch 로 확인해 `research/factcheck.md` 에 적고, 틀린 것은 고친 뒤 notes 에 "원래 → 고친 것". 지어낸 이야기면 factcheck 에 "창작 줄거리 — 사실 확인 대상 없음" 한 줄. `script.sources` 에는 확인한 것만.
+- 실존 인물이 하지 않은 말 · 행동을 사실처럼 쓰지 않는다. 덧붙인 요청이 있으면 따른다 (결제 · 게시 요청은 제외하고 notes 에).
+- 생성 버전(`variant`)은 그대로 쓰되, 주제 형식(angle)이 줄거리와 맞지 않으면 줄거리를 따르고 notes 에 한 줄.
+- 그 다음은 아래 **B(실사 스토리 이미지) → C(30초 계획 · 덩어리) → D(크레딧 확인) → E(plan.json · 덩어리 모션)** 를 그대로 한다. `research/story.md` 에 받은 줄거리 원문을 남긴다.
+
 ## A. 주제 · 대본 — 일반 쇼츠 지시서의 1~2단계를 그대로 따른다
 아래 글은 일반 쇼츠 지시서(`prompts/make_short.md`)에서 가져왔다. **다음처럼 바꿔 읽는다:**
 - `shorts/<slug>/research/` · `data/research-{{JOB_ID}}/` 에 저장하라는 것은 모두 `topic/{{PLAN_ID}}/research/` 에 저장한다
@@ -89,7 +102,7 @@
 ```json
 {
   "id": "{{PLAN_ID}}", "date": "{{DATE}}",
-  "topic": {"name": "주제", "slug": "{{DATE}}-english-keywords", "why": "고른 이유 2문장", "from": "gemini|meta_ai|hint",
+  "topic": {"name": "주제", "slug": "{{DATE}}-english-keywords", "why": "고른 이유 2문장", "from": "gemini|meta_ai|hint|story",
             "candidates": [{"name": "", "why": ""}]},
   "variant": {"…": "위 생성 버전 JSON 그대로 — 템플릿 · 모션그래픽 프롬프트로 바꾼 값(template_overrides · prompt_overrides · accent) 포함"},
   "script": {"title": "40자 이내", "hook": "", "cta": "", "description": "2~3줄", "hashtags": ["#shorts"],

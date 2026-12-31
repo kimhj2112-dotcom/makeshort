@@ -80,6 +80,8 @@ ROUTES = {
     # 주제 쇼츠 계획 흐름 전용 (사이트가 직접 넣는다 — 자동으로는 뽑지 않으므로 retired 로 둔다)
     "muse_video": {"retired": True, "label": "Muse Video 2 장면 (승인한 만큼)",
                    "plan": "계획 때 고른 장면을 사용자가 승인한 범위 안에서 Muse Video 2 로 → clips/"},
+    "dreamina": {"retired": True, "label": "Dreamina 무료 크레딧 영상",
+                 "plan": "Dreamina 하루 무료 크레딧 안에서 실사 이미지를 시작 이미지로 장면 영상 → clips/"},
     "story_image": {"retired": True, "label": "실사 스토리 이미지 그대로 (무료)",
                     "plan": "계획 때 대본에 맞춰 만든 실사 이미지를 카메라 움직임으로 보여 주고 설명 자막 · 효과만 얹기 → images/"},
     "pure_motion": {"label": "자체 모션그래픽만",

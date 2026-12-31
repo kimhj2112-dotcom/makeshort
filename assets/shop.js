@@ -31,6 +31,64 @@ function table(head, rows) {
   return `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 
+// ── 🎬 영상 제작 — 무료 크레딧 앱 아이콘 (tools/apps.py · makelong 「영상 만들 앱 고르기」와 같은 앱 · 단가) ──
+let APPS = null;      // /api/apps — 앱 목록 · 하루 무료 몫 · 최근 잔액 (myfolder 직접 확인 값 포함)
+let pickedApp = null; // 고른 카드
+const APP_FALLBACK = { apps: {  // 서버가 예전 버전일 때
+  story: { icon: "🖼️", name: "실사 이미지 그대로", kind: "none", unit: "", daily_free: null, topic_only: true, note: "크레딧을 쓰지 않아요" },
+  flow: { icon: "🎬", name: "구글 Flow", kind: "video", unit: "크레딧", daily_free: 50, note: "하루 무료 50 · 클립당 10" },
+  dreamina: { icon: "🎞️", name: "Dreamina", kind: "video", unit: "크레딧", daily_free: 120, note: "하루 무료 120 · 한 편 약 40(추정)" },
+  leonardo: { icon: "🎨", name: "Leonardo AI", kind: "image", unit: "토큰", daily_free: 150, note: "하루 무료 150 토큰 · 이미지" },
+  muse: { icon: "🎥", name: "Muse Video 2", kind: "video", unit: "초", daily_free: null, note: "무료 분량은 화면에서만" } }, balances: {} };
+const appInfo = () => APPS || APP_FALLBACK;
+
+function appCards(plan, e, fl, free) {
+  const { apps, balances } = appInfo();
+  const ids = Object.keys(apps).filter((id) => !(apps[id].topic_only && FLOW !== "topic"));
+  const est = e.apps || {};
+  const usable = (id) => id !== "story" || storyCount(plan) > 0;
+  if (!pickedApp || !ids.includes(pickedApp) || !usable(pickedApp))
+    pickedApp = (FLOW === "topic" && storyCount(plan)) ? "story" : ["flow", "dreamina", "leonardo", "muse"].find((id) => est[id]?.free_today) || "flow";
+  const cards = ids.map((id) => {
+    const c = apps[id], x = est[id] || {}, bal = balances?.[id];
+    const u = x.units;
+    const cost = c.kind === "none" ? "크레딧 0" : u == null ? "단가는 화면에서" : `이 계획 ≈ <b>${u}</b> ${c.unit}`;
+    const daily = c.kind === "none" ? `이미지 ${storyCount(plan)}장` : c.daily_free ? `하루 무료 ${c.daily_free} ${c.unit}` : x.daily_free != null ? `무료 ${x.daily_free}초 (화면)` : "무료 분량 모름";
+    let badge = x.free_today ? "🆓 오늘 무료로 다 돼요" : x.days ? `🆓 무료로 ${x.days}일` : "무료 확인 필요";
+    let cls = x.free_today ? "v" : "";
+    if (bal && typeof u === "number" && c.kind !== "none" && bal.value < u) { badge = `남은 ${bal.value} — 모자라면 그 장면은 이미지로`; cls = ""; }
+    if (!usable(id)) badge = "실사 이미지가 아직 없어요";
+    return `<button type="button" class="app-card ${pickedApp === id ? "on" : ""}" data-app="${esc(id)}" aria-pressed="${pickedApp === id}" ${usable(id) ? "" : "disabled"}>
+      <span class="app-ic" aria-hidden="true">${c.icon}</span><b>${esc(c.name)}</b>
+      <small>${daily}</small><small>${cost}</small><span class="chip ${cls}">${badge}</span>
+      ${bal ? `<small class="hint">남은 ${bal.value} · ${esc(String(bal.at).slice(5, 16).replace("T", " "))} · ${esc(bal.from)}</small>` : ""}</button>`;
+  }).join("");
+  const FLOW_MODEL = { veo31: "Veo 3.1 Lite", veo31_then_omni: "Veo 3.1 Lite → Omni 1.2 Flash", omni12_flash: "Omni 1.2 Flash" };
+  const flowCredits = (m) => !fl ? null : m === "veo31" ? fl.veo_credits : fl.omni_credits;
+  const c = apps[pickedApp];
+  const btns = {
+    story: `<button class="btn-make" id="okStory">🖼️ 실사 이미지 그대로 만들기 (무료)</button>`,
+    flow: fl ? `<select id="flowModel">${Object.entries(FLOW_MODEL).map(([k, v]) => `<option value="${k}">${v} (${flowCredits(k)} 크레딧)</option>`).join("")}</select>
+      <button class="btn-make" id="okFlowFree">🆓 하루 무료 몫(${fl.daily_free})만</button>
+      <button class="btn" id="okFlow">💳 최대 <span id="flowMax">${fl.veo_credits}</span> 크레딧까지</button>` : `<span class="hint">미리보기를 다시 만들면 Flow 크레딧이 계산돼요</span>`,
+    dreamina: `<button class="btn-make" id="okDream">🆓 하루 무료 크레딧(${apps.dreamina?.daily_free ?? 120})만으로 만들기</button>`,
+    leonardo: `<button class="btn-make" id="okLeo">🆓 하루 무료 토큰(150)만으로 이미지 만들기</button>`,
+    muse: `<button class="btn-make" id="okFree" ${free && e.free_cover_seconds > 0 ? "" : "disabled title='무료 분량을 확인하지 못했어요'"}>🆓 무료 분량만</button>
+      <button class="btn" id="okBudget">💳 최대 ${usd(e.usd)}까지</button>`,
+  }[pickedApp] || "";
+  const how = {
+    story: "계획 때 만든 실사 이미지를 미리보기와 같은 카메라 움직임으로 보여 주고 설명 자막 · 효과만 얹어요.",
+    flow: "실사 이미지를 시작 프레임으로 움직이는 영상을 만들어요. 「무료 몫만」은 매일 들어오는 무료 크레딧 안에서만 — 넘는 장면은 이미지 그대로.",
+    dreamina: "실사 이미지를 시작 이미지로 영상을 만들어요. 오늘 남은 무료 크레딧 안에서만 — 모자라면 그 장면부터 이미지 그대로. Dreamina 에 한 번 로그인해 두세요.",
+    leonardo: "이미지가 없는 장면만 세로 이미지로 만들어요 (무료 계정은 결과물이 공개돼요). app.leonardo.ai 에 한 번 로그인해 두세요.",
+    muse: "「무료 분량만」은 크레딧이 차감되는 장면을 만들지 않아요. 💳 는 예상 금액을 넘으면 멈춰요.",
+  }[pickedApp] || "";
+  return `<div class="app-cards" role="group" aria-label="영상 만들 앱">${cards}</div>
+    <div class="app-pick"><b>${c.icon} ${esc(c.name)}</b> <span class="hint">${esc(c.note || "")}</span>
+      <p class="hint">${how} 구매 · 충전 · 구독은 하지 않아요.${FLOW === "topic" ? " 대본은 아래 표에서 먼저 고칠 수 있어요." : ""}</p>
+      <div class="upload-row">${btns}<button class="btn" id="cancel">취소</button></div></div>`;
+}
+
 function renderEstimate(job, plan) {
   const e = plan.estimate || {}, s = e.screen || {}, a = plan.approval || job.approval;
   const free = "free_cover_seconds" in e;
@@ -50,40 +108,21 @@ function renderEstimate(job, plan) {
     ["비교: 구글 Flow Omni 1.2 Flash", flowRow(fl.omni_credits, fl.omni_krw, fl.omni_free_today) + `<br><span class="hint">720p 초당 3 크레딧 · 10초까지 · 구독 단가 = 월 요금 ÷ 월 크레딧 · 충전은 Pro·Ultra 만 · ${esc(fl.source)}</span>`],
   );
   else lines.push(["비교: 구글 Flow", `<span class="hint">미리보기를 다시 만들면 Flow 가격이 같이 나와요</span>`]);
-  lines.push(["무료: Leonardo AI 이미지", `장면 ${e.muse_clips ?? "–"}개를 세로 9:16 <b>정지 이미지</b>로 · 🆓 하루 150 토큰 안에서만<br><span class="hint">영상 대신 이미지에 천천히 확대·이동 효과를 줘요 · 무료 계정은 결과물·프롬프트가 커뮤니티에 공개돼요 · 장당 토큰은 Leonardo 화면에서 읽어요</span>`]);
   let action = "";
   const FLOW_MODEL = { veo31: "Veo 3.1 Lite", veo31_then_omni: "Veo 3.1 Lite → Omni 1.2 Flash", omni12_flash: "Omni 1.2 Flash" };
   const flowCredits = (m) => !fl ? null : m === "veo31" ? fl.veo_credits : fl.omni_credits;
   const flowWon = (m) => !fl ? null : m === "veo31" ? fl.veo_krw : fl.omni_krw;
-  if (a) action = `<div class="linkbox">✅ ${esc(a.at?.replace("T", " ") || "")} 승인 — ${a.engine === "story" ? `실사 스토리 이미지 그대로 (${a.images || 0}장 · 무료)` : a.engine === "leonardo" ? `Leonardo AI 무료 토큰만 (하루 ${a.daily_free || 150})` : a.engine === "flow"
+  if (a) action = `<div class="linkbox">✅ ${esc(a.at?.replace("T", " ") || "")} 승인 — ${a.engine === "story" ? `실사 스토리 이미지 그대로 (${a.images || 0}장 · 무료)` : a.engine === "dreamina" ? `Dreamina 하루 무료 크레딧만 (${a.daily_free || 120})` : a.engine === "leonardo" ? `Leonardo AI 무료 토큰만 (하루 ${a.daily_free || 150})` : a.engine === "flow"
     ? `구글 Flow ${esc(FLOW_MODEL[a.model] || a.model)} · ${a.mode === "free" ? "하루 무료 몫만" : `최대 ${a.max_credits} 크레딧`}`
     : a.mode === "free" ? "Muse 무료 분량만" : `Muse 예상 ${usd(a.usd)}(${a.max_seconds}초)까지`}${plan.spent ? (plan.spent.engine === "leonardo" ? ` · 쓴 것: 이미지 ${(plan.spent.shots || []).length}장 / ${plan.spent.total_tokens ?? 0} 토큰` : ` · 쓴 것: ${plan.spent.total_seconds ?? 0}초 / ${plan.spent.total_credits ?? 0} 크레딧`) : ""}</div>`;
-  else if (job.status === "awaiting_approval") action = `${FLOW === "topic" ? `
-    <div class="upload-row">
-      <button class="btn-make" id="okStory" ${storyCount(plan) ? "" : "disabled title='실사 스토리 이미지가 아직 없어요'"}>🖼️ 실사 이미지 그대로 만들기 (무료 · ${storyCount(plan)}장)</button>
-    </div>
-    <p class="hint">계획 때 대본에 맞춰 만든 실사 이미지를 미리보기와 같은 카메라 움직임으로 보여 주고, 위에 설명 자막 · 자막 · 효과만 얹어요. 크레딧을 쓰지 않아요. 아래 Muse · Flow를 고르면 그 실사 이미지를 시작 프레임으로 움직이는 영상을 만들어요.</p>` : ""}
-    <div class="upload-row">
-      <button class="btn-make" id="okFree" ${free && e.free_cover_seconds > 0 ? "" : "disabled title='무료 분량을 확인하지 못했어요'"}>🆓 Muse 무료 분량만</button>
-      <button class="btn-make" id="okBudget" style="background:var(--accent)">💳 Muse Video 2로 만들기 (최대 ${usd(e.usd)})</button>
-      <button class="btn" id="cancel">취소</button>
-    </div>
-    <p class="hint">「Muse 무료 분량만」은 크레딧이 차감되는 장면을 만들지 않고 모션그래픽으로 둬요. 「Muse Video 2로 만들기」는 위 Muse ${e.muse_seconds}초${e.credits != null ? ` · ${e.credits} 크레딧` : ""}을 넘으면 멈춰요. 어느 쪽이든 크레딧 구매·결제는 하지 않습니다.${FLOW === "topic" ? " 대본은 아래 「30초 계획」에서 먼저 고칠 수 있어요." : ""}</p>
-    ${fl ? `<div class="upload-row">
-      <select id="flowModel">${Object.entries(FLOW_MODEL).map(([k, v]) => `<option value="${k}">구글 Flow · ${v} (${flowCredits(k)} 크레딧)</option>`).join("")}</select>
-      <button class="btn-make" id="okFlowFree">🆓 Flow 하루 무료 몫만</button>
-      <button class="btn-make" id="okFlow" style="background:var(--accent)">🎬 구글 Flow로 만들기 (최대 <span id="flowMax">${fl.veo_credits}</span> 크레딧)</button>
-    </div>
-    <p class="hint">구글 Flow는 내 구글 계정의 크레딧을 써요. 「하루 무료 몫만」은 매일 들어오는 ${fl.daily_free} 크레딧 안에서만 만들고, 넘는 장면은 모션그래픽으로 둬요. 「구글 Flow로 만들기」는 고른 모델의 예상 크레딧을 넘으면 멈춰요. 충전·구독은 하지 않아요.</p>` : ""}
-    <div class="upload-row">
-      <button class="btn-make" id="okLeo">🆓 Leonardo AI 이미지로 (하루 150 토큰 무료)</button>
-    </div>
-    <p class="hint">Leonardo AI 무료 플랜으로 장면을 세로 이미지로 만들어요. 오늘 남은 토큰 안에서만 만들고, 모자라면 그 장면은 모션그래픽으로 둬요. 업그레이드·토큰 구매는 하지 않아요. 크롬(윈도우는 ego)에서 app.leonardo.ai에 한 번 로그인해 두세요.</p>`;
-  $("#estimate").innerHTML = `<h3>예상 크레딧 · 가격</h3><div class="kv">${lines.map(([k, v]) => `<span class="hint">${k}</span><span>${v}</span>`).join("")}</div>${action}`;
+  else if (job.status === "awaiting_approval") action = appCards(plan, e, fl, free);
+  $("#estimate").innerHTML = (action && !a ? `<h3>🎬 영상 제작 — 무료 크레딧 앱 고르기</h3>${action}<details class="est-more"><summary>예상 크레딧 · 가격 자세히</summary>` : `<h3>예상 크레딧 · 가격</h3>`)
+    + `<div class="kv">${lines.map(([k, v]) => `<span class="hint">${k}</span><span>${v}</span>`).join("")}</div>` + (action && !a ? `</details>` : action);
+  $("#estimate").querySelectorAll(".app-card").forEach((el) => el.addEventListener("click", () => { pickedApp = el.dataset.app; renderEstimate(job, plan); }));
   const go = async (mode, btn, engine = "muse") => {
     if (dirty && !confirm("고친 대본을 아직 적용하지 않았어요. 고치기 전 대본으로 만들까요?")) return;
     const model = engine === "flow" ? $("#flowModel").value : undefined;
-    const msg = engine === "story" ? "실사 스토리 이미지 그대로(크레딧 없이) 영상을 만들까요?" : engine === "leonardo" ? "Leonardo AI 무료 토큰(하루 150) 안에서 장면 이미지를 만들까요?"
+    const msg = engine === "dreamina" ? `Dreamina 하루 무료 크레딧(${appInfo().apps.dreamina.daily_free}) 안에서 장면 영상을 만들까요?` : engine === "story" ? "실사 스토리 이미지 그대로(크레딧 없이) 영상을 만들까요?" : engine === "leonardo" ? "Leonardo AI 무료 토큰(하루 150) 안에서 장면 이미지를 만들까요?"
       : engine === "flow"
       ? (mode === "free" ? `구글 Flow ${FLOW_MODEL[model]}로 오늘 무료 몫(${fl.daily_free} 크레딧)만큼 만들까요?`
         : `구글 Flow ${FLOW_MODEL[model]}로 최대 ${flowCredits(model)} 크레딧(충전 단가 약 ${won(flowWon(model).topup)})까지 만들까요?`)
@@ -97,6 +136,7 @@ function renderEstimate(job, plan) {
   $("#okBudget")?.addEventListener("click", (ev) => go("budget", ev.currentTarget));
   $("#okLeo")?.addEventListener("click", (ev) => go("free", ev.currentTarget, "leonardo"));
   $("#okStory")?.addEventListener("click", (ev) => go("free", ev.currentTarget, "story"));
+  $("#okDream")?.addEventListener("click", (ev) => go("free", ev.currentTarget, "dreamina"));
   $("#okFlowFree")?.addEventListener("click", (ev) => go("free", ev.currentTarget, "flow"));
   $("#okFlow")?.addEventListener("click", (ev) => go("budget", ev.currentTarget, "flow"));
   $("#flowModel")?.addEventListener("change", (ev) => { $("#flowMax").textContent = flowCredits(ev.target.value); });
@@ -250,6 +290,7 @@ function render(job, plan, animatic) {
 
 async function load(force = false) {
   loadList();
+  if (!APPS) APPS = await api("api/apps").catch(() => null);
   if (!current || (dirty && !force)) return;
   try {
     const d = await api(`api/${FLOW}?id=${encodeURIComponent(current)}`);

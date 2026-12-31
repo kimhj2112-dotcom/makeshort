@@ -238,3 +238,23 @@ nav a[aria-current=page] { color: var(--ink); font-weight: 700; }
 
 /* 주제 쇼츠 · 실사 스토리 이미지 썸네일 */
 .story-thumb{width:72px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;display:block;border:1px solid rgba(255,255,255,.15)}
+
+/* 📖 줄거리로 만들기 */
+.storybox textarea{width:100%;box-sizing:border-box;margin-top:6px}
+.story-row{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:8px}
+.story-row label{display:flex;flex-direction:column;gap:4px}
+.story-row input{flex:1;min-width:220px}
+
+/* 🎬 영상 제작 — 무료 크레딧 앱 아이콘 카드 */
+.app-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 12px}
+.app-card{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:12px;border-radius:14px;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+.app-card:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(255,255,255,.35)}
+.app-card.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;background:rgba(255,255,255,.08)}
+.app-card:disabled{opacity:.45;cursor:not-allowed}
+.app-card .app-ic{font-size:28px;line-height:1}
+.app-card small{opacity:.85}
+.app-card .chip{margin-top:2px;white-space:normal}
+.app-pick{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);margin-bottom:10px}
+.est-more{margin-top:8px}
+.est-more summary{cursor:pointer;opacity:.8}
